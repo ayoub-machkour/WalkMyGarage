@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { SizeSide } from '../geometry/itemSize';
 import type { Side } from '../geometry/clearance';
 import type { Guide } from '../geometry/guides';
 import type { Hit } from '../geometry/hitTest';
@@ -25,6 +26,8 @@ export interface EditorState {
   editingWall: Id | null;
   /** Side of the selected object whose distance to the wall is being typed. */
   editingClearance: Side | null;
+  /** Which of the selected object's own dimensions is being typed in 2D. */
+  editingSize: SizeSide | null;
   /** Smart alignment guides shown while dragging an object. */
   guides: Guide[];
   /** Short message shown over the canvas (e.g. why an object does not move). */
@@ -53,6 +56,7 @@ export const useEditorStore = create<EditorState>()((set) => ({
   calibration: [],
   editingWall: null,
   editingClearance: null,
+  editingSize: null,
   guides: [],
   notice: null,
   showDimensions: true,
@@ -62,5 +66,5 @@ export const useEditorStore = create<EditorState>()((set) => ({
   extrudeItem: null,
   patch: (patch) => set(patch),
   resetTransient: () =>
-    set({ chainStart: null, typed: '', ghost: null, calibration: [], editingWall: null, editingClearance: null, guides: [] }),
+    set({ chainStart: null, typed: '', ghost: null, calibration: [], editingWall: null, editingClearance: null, editingSize: null, guides: [] }),
 }));

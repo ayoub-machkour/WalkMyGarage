@@ -4,6 +4,7 @@ import { useEditorStore } from '../../editor2d/editorStore';
 import { itemClearances, setClearance, type Side } from '../../geometry/clearance';
 import { ITEM_PAINT } from '../../model/defaults';
 import { deleteItem, duplicateItem, rotateItem, updateItem, type ItemPatch } from '../../model/items';
+import { MAX_STEPS, MIN_STEPS, setRiser, setStepCount, setTread, stepCount, stepSize } from '../../model/stairs';
 import { setItemSurface } from '../../model/surfaces';
 import type { Id } from '../../model/types';
 import { usePlanStore } from '../../store/planStore';
@@ -59,6 +60,10 @@ export function ItemPanel({ id }: { id: Id }) {
         />
       ))}
       <NumberField label="Rotation" unit="°" digits={0} value={toDeg(item.rotation)} onCommit={(v) => set({ rotation: toRad(((v % 360) + 360) % 360) })} />
+      <div className="field-group-title">Size</div>
+      <p className="muted size-note">
+        Width runs left to right, depth front to back, as drawn in 2D (the sizes show on the plan: double-click one to type it).
+      </p>
       <NumberField label="Width" value={item.width} min={0.02} onCommit={(width) => set({ width })} />
       <NumberField label="Depth" value={item.depth} min={0.02} onCommit={(depth) => set({ depth })} />
       <NumberField
@@ -69,6 +74,7 @@ export function ItemPanel({ id }: { id: Id }) {
         onCommit={(height) => set({ height })}
       />
       <NumberField label="Above floor" value={item.elevation} min={0} onCommit={(elevation) => set({ elevation })} />
+      {item.type === 'stairs' && <StairsControls id={id} />}
       <label className="check">
         <input type="checkbox" checked={item.locked} onChange={(e) => set({ locked: e.target.checked })} />
         Locked (cannot be dragged)
@@ -81,5 +87,34 @@ export function ItemPanel({ id }: { id: Id }) {
         onChange={(s) => apply((p) => setItemSurface(p, id, s))}
       />
     </Section>
+  );
+}
+
+/** Steps of a staircase: add or remove them one at a time, or set each step's height and depth. */
+function StairsControls({ id }: { id: Id }) {
+  const item = usePlanStore((s) => s.plan.items[id]);
+  const apply = usePlanStore((s) => s.apply);
+  if (!item) return null;
+  const n = stepCount(item);
+  const { riser, tread } = stepSize(item);
+  return (
+    <>
+      <div className="field-group-title">Steps</div>
+      <div className="row buttons">
+        <button className="btn" disabled={n <= MIN_STEPS} onClick={() => apply((p) => setStepCount(p, id, n - 1))} title="Remove one step">
+          − Step
+        </button>
+        <span className="step-count" role="status" aria-label="Number of steps">
+          {n} steps
+        </span>
+        <button className="btn" disabled={n >= MAX_STEPS} onClick={() => apply((p) => setStepCount(p, id, n + 1))} title="Add one step">
+          + Step
+        </button>
+      </div>
+      <NumberField label="Number of steps" unit="" digits={0} min={MIN_STEPS} max={MAX_STEPS} value={n} onCommit={(v) => apply((p) => setStepCount(p, id, v))} />
+      <NumberField label="Step height" value={riser} min={0.01} onCommit={(v) => apply((p) => setRiser(p, id, v))} />
+      <NumberField label="Step depth" value={tread} min={0.05} onCommit={(v) => apply((p) => setTread(p, id, v))} />
+      <p className="muted size-note">Adding a step makes the staircase one step taller and longer. Height and Depth above are the totals.</p>
+    </>
   );
 }

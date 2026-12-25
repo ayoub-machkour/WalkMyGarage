@@ -67,6 +67,11 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
   the doors to every room it can reach, turns all the way round in each room (several stops
   along a long hall) and shows the room name. Play or pause with Space, replay, drag the
   progress bar, speed it up to 4x, Esc to leave.
+- **Stairs steps:** select stairs and use **+ Step** / **- Step** (or type the number of
+  steps, 2 to 60). Each step keeps its size, so the height and depth grow by whole steps;
+  **Step height** and **Step depth** resize every step.
+- **Clear dimensions:** a selected item shows its width and depth as dimension lines on the
+  plan. Double-click a figure to type a new size, or use the Size group in the panel.
 - **Cutaway view:** the **Cutaway** button cuts walls at 1.2 m to look into the rooms.
 - **Measurements:** in any number field, Arrow Up / Down change the value by 1 cm
   (10 cm with Shift) and apply it at once.

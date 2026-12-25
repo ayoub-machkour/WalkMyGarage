@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { itemClearances, setClearance } from '../geometry/clearance';
+import { itemSizeLines } from '../geometry/itemSize';
+import { updateItem } from '../model/items';
 import { derivePlanGeometry } from '../geometry/derive';
 import { distance } from '../geometry/vec';
 import { setWallLength } from '../model/stretch';
@@ -10,6 +12,7 @@ import { TOOL_HINTS } from './hints';
 import { EmptyState } from './EmptyState';
 import { InlineInput } from './InlineInput';
 import { ClearanceLayer, clearanceLabelAt, GuidesLayer } from './layers/ClearanceLayer';
+import { ItemSizeLayer, sizeLabelAt } from './layers/ItemSizeLayer';
 import { DimensionsLayer, dimensionLine } from './layers/DimensionsLayer';
 import { DraftLayer } from './layers/DraftLayer';
 import { GridLayer } from './layers/GridLayer';
@@ -94,6 +97,11 @@ export function PlanEditor() {
     [plan, selectedItem, group, tool],
   );
   const editingClearance = clearances.find((c) => c.side === editor.editingClearance);
+  const sizeLines = useMemo(
+    () => (selectedItem && group.length === 0 && tool === 'select' ? itemSizeLines(selectedItem) : []),
+    [selectedItem, group, tool],
+  );
+  const editingSize = sizeLines.find((l) => l.side === editor.editingSize);
   const calibrationReady = tool === 'calibrate' && editor.calibration.length === 2 && plan.underlay;
 
   return (
@@ -142,6 +150,7 @@ export function PlanEditor() {
           onEdit={(id) => editor.patch({ editingWall: id })}
         />
         <ClearanceLayer vp={vp} clearances={clearances} onEdit={(side) => editor.patch({ editingClearance: side })} />
+        <ItemSizeLayer vp={vp} lines={sizeLines} onEdit={(side) => editor.patch({ editingSize: side })} />
         <GuidesLayer vp={vp} guides={editor.guides} />
         {tool === 'select' && (
           <HandlesLayer
@@ -188,6 +197,20 @@ export function PlanEditor() {
             editor.patch({ editingClearance: null });
           }}
           onCancel={() => editor.patch({ editingClearance: null })}
+        />
+      )}
+
+      {editingSize && selectedItem && (
+        <InlineInput
+          key={`${selectedItem.id}-${editingSize.side}`}
+          label={editingSize.side === 'width' ? 'Width' : 'Depth'}
+          at={sizeLabelAt(vp, editingSize)}
+          initial={editingSize.value}
+          onCommit={(value) => {
+            apply((p) => updateItem(p, selectedItem.id, { [editingSize.side]: value }));
+            editor.patch({ editingSize: null });
+          }}
+          onCancel={() => editor.patch({ editingSize: null })}
         />
       )}
 

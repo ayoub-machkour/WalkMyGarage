@@ -39,3 +39,37 @@ test('loads the garage template in 2D and 3D', async ({ page }) => {
   await page.waitForTimeout(1500);
   await page.screenshot({ path: 'test-results/garage.png' });
 });
+
+test('stairs get steps added and removed, and any object size can be typed on the plan', async ({ page }) => {
+  test.setTimeout(240_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('dialog', (d) => d.accept());
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.getByRole('button', { name: 'Add Stairs', exact: true }).click();
+
+  const steps = page.getByRole('status', { name: 'Number of steps' });
+  await expect(steps).toHaveText('17 steps');
+  const height = page.getByRole('textbox', { name: 'Height m', exact: true });
+  const before = Number(await height.inputValue());
+  await page.getByRole('button', { name: '+ Step' }).click();
+  await expect(steps).toHaveText('18 steps');
+  expect(Number(await height.inputValue())).toBeGreaterThan(before);
+  await page.getByRole('button', { name: '− Step' }).click();
+  await page.getByRole('button', { name: '− Step' }).click();
+  await expect(steps).toHaveText('16 steps');
+  const count = page.getByRole('textbox', { name: 'Number of steps', exact: true });
+  await count.fill('10');
+  await count.press('Enter');
+  await expect(steps).toHaveText('10 steps');
+
+  // The object's own width is on the plan: double-click it and type a new one.
+  await page.locator('[data-size="width"]').dblclick();
+  const edit = page.getByRole('textbox', { name: 'Width', exact: true });
+  await edit.fill('1.4');
+  await edit.press('Enter');
+  await expect(page.getByRole('textbox', { name: 'Width m', exact: true })).toHaveValue('1.40');
+  expect(errors).toEqual([]);
+});

@@ -74,6 +74,8 @@ export interface Item {
   readonly elevation: number;
   /** Locked items cannot be dragged (structural columns are locked by default). */
   readonly locked: boolean;
+  /** Stairs only: number of steps. Without it, one step about every 17.5 cm of height. */
+  readonly steps?: number;
   /** Replaces the model's own materials when set (e.g. a glass table, a marble column). */
   readonly surface?: Surface;
 }

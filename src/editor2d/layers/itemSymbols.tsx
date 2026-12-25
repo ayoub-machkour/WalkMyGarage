@@ -34,7 +34,7 @@ const SW = 1.3;
  * Top-view symbol drawn in item-local pixels: centred on 0,0, width along x,
  * depth along y, "back" of the item towards -y. `scale` is pixels per metre.
  */
-export function itemSymbol(type: string, w: number, d: number, scale: number): ReactNode {
+export function itemSymbol(type: string, w: number, d: number, scale: number, steps?: number): ReactNode {
   const hw = w / 2;
   const hd = d / 2;
   const m = (metres: number) => metres * scale;
@@ -57,8 +57,7 @@ export function itemSymbol(type: string, w: number, d: number, scale: number): R
     case 'round-column':
       return <ellipse rx={hw} ry={hd} fill={palette.wall2d} />;
     case 'stairs': {
-      const TREAD = 0.28;
-      const n = Math.max(2, repeatCount(d / (TREAD * scale)));
+      const n = steps ?? Math.max(2, repeatCount(d / (0.28 * scale)));
       return (
         <g>
           {body(C.paper, C.line, 0)}

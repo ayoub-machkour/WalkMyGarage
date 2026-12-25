@@ -28,6 +28,11 @@ const num = (v: unknown, fallback: number, min: number, max: number) => (isNum(v
 const bool = (v: unknown, fallback: boolean) => (typeof v === 'boolean' ? v : fallback);
 
 /** `{ surface }` when the raw value is a valid surface, else nothing (the field stays absent). */
+/** A stair step count from a file: a whole number in the allowed range, otherwise ignored. */
+function withSteps(raw: unknown): { steps?: number } {
+  return typeof raw === 'number' && Number.isInteger(raw) && raw >= 2 && raw <= 60 ? { steps: raw } : {};
+}
+
 function withSurface(raw: unknown): { surface?: Surface } {
   const surface = parseSurface(raw);
   return surface ? { surface } : {};
@@ -122,6 +127,7 @@ function parseItem(id: string, raw: unknown): Item {
     height: height as number,
     elevation: Math.max(0, elevation as number),
     locked: bool(raw.locked, false),
+    ...withSteps(raw.steps),
     ...withSurface(raw.surface),
   };
 }

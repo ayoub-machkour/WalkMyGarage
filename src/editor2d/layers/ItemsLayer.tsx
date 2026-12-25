@@ -1,3 +1,4 @@
+import { stepCount } from '../../model/stairs';
 import type { Id, Item } from '../../model/types';
 import { palette } from '../../ui/theme';
 import { rotationHandle } from '../itemHandles';
@@ -52,7 +53,7 @@ export function ItemsLayer({ vp, items, selected, hovered }: Props) {
         return (
           <g key={item.id} opacity={item.id === hovered && !selected.has(item.id) ? 0.85 : 1}>
             <g transform={`translate(${c.x} ${c.y}) rotate(${deg(item.rotation)})`}>
-              {itemSymbol(item.type, item.width * vp.scale, item.depth * vp.scale, vp.scale)}
+              {itemSymbol(item.type, item.width * vp.scale, item.depth * vp.scale, vp.scale, item.type === 'stairs' ? stepCount(item) : undefined)}
             </g>
           </g>
         );

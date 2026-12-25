@@ -382,3 +382,16 @@ button, input, select { font: inherit; color: inherit; }
 .tour-bar .tour-exit { background: var(--accent); }
 .tour-time { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .viewer-views button:disabled { opacity: 0.4; cursor: default; }
+
+.size-label {
+  font-size: 11px;
+  font-weight: 600;
+  stroke: #fbfaf7;
+  stroke-width: 4px;
+  paint-order: stroke;
+  cursor: text;
+  font-variant-numeric: tabular-nums;
+}
+
+.size-note { font-size: 11px; margin: 0 0 4px; line-height: 1.35; }
+.step-count { flex: 1; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
