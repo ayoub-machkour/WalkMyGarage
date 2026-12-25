@@ -22,11 +22,17 @@ export function savePlan(plan: Plan, storage: Storage | undefined = globalThis.l
   }
 }
 
+export interface Debounced<A extends unknown[]> {
+  (...args: A): void;
+  cancel: () => void;
+}
+
 /** Trailing-edge debounce for auto-save. */
-export function debounce<A extends unknown[]>(fn: (...args: A) => void, ms: number): (...args: A) => void {
+export function debounce<A extends unknown[]>(fn: (...args: A) => void, ms: number): Debounced<A> {
   let timer: ReturnType<typeof setTimeout> | undefined;
-  return (...args: A) => {
+  const run = (...args: A) => {
     clearTimeout(timer);
     timer = setTimeout(() => fn(...args), ms);
   };
+  return Object.assign(run, { cancel: () => clearTimeout(timer) });
 }

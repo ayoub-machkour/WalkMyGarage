@@ -1,5 +1,5 @@
 import { DEFAULT_SETTINGS } from './defaults';
-import type { Plan } from './types';
+import type { CorniceProfile, CorniceSettings, Opening, Plan, PlanSettings, Underlay } from './types';
 
 export const FILE_FORMAT = 'walkmygarage-plan';
 
@@ -7,14 +7,83 @@ export function serializePlan(plan: Plan): string {
   return JSON.stringify({ format: FILE_FORMAT, plan }, null, 2);
 }
 
-const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+type Json = Record<string, unknown>;
+
+const isRecord = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const PROFILES: readonly CorniceProfile[] = ['ogee', 'cove', 'step', 'flat'];
+/** Only inline raster images: a plan file must never make the browser fetch a URL. */
+const IMAGE_DATA_URL = /^data:image\/(png|jpeg|webp|gif|bmp);base64,[a-z0-9+/=\s]+$/i;
+const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 
 function check(condition: boolean, message: string): asserts condition {
   if (!condition) throw new Error(`Invalid plan file: ${message}`);
 }
 
-/** Parse and validate a plan file (or a bare plan object); fills missing settings. */
+/** Number within [min, max], else the fallback. */
+const num = (v: unknown, fallback: number, min: number, max: number) => (isNum(v) && v >= min && v <= max ? v : fallback);
+const bool = (v: unknown, fallback: boolean) => (typeof v === 'boolean' ? v : fallback);
+
+function parseCornice(raw: unknown): CorniceSettings {
+  const c = isRecord(raw) ? raw : {};
+  const d = DEFAULT_SETTINGS.cornice;
+  return {
+    exterior: bool(c.exterior, d.exterior),
+    interior: bool(c.interior, d.interior),
+    profile: PROFILES.includes(c.profile as CorniceProfile) ? (c.profile as CorniceProfile) : d.profile,
+    height: num(c.height, d.height, 0.01, 5),
+    projection: num(c.projection, d.projection, 0.01, 5),
+    color: typeof c.color === 'string' && HEX_COLOR.test(c.color) ? c.color : d.color,
+  };
+}
+
+function parseSettings(raw: unknown): PlanSettings {
+  const s = isRecord(raw) ? raw : {};
+  const d = DEFAULT_SETTINGS;
+  return {
+    defaultWallHeight: num(s.defaultWallHeight, d.defaultWallHeight, 0.3, 20),
+    defaultWallThickness: num(s.defaultWallThickness, d.defaultWallThickness, 0.05, 2),
+    gridSize: num(s.gridSize, d.gridSize, 0.01, 1),
+    showRoof: bool(s.showRoof, d.showRoof),
+    roofThickness: num(s.roofThickness, d.roofThickness, 0.02, 2),
+    cornice: parseCornice(s.cornice),
+  };
+}
+
+function parseUnderlay(raw: unknown): Underlay | null {
+  if (!isRecord(raw)) return null;
+  const { src, x, y, scale, widthPx, heightPx, opacity, visible } = raw;
+  if (typeof src !== 'string' || !IMAGE_DATA_URL.test(src)) return null;
+  if (![x, y, scale, widthPx, heightPx].every(isNum) || !((scale as number) > 0)) return null;
+  return {
+    src,
+    x: x as number,
+    y: y as number,
+    scale: scale as number,
+    widthPx: widthPx as number,
+    heightPx: heightPx as number,
+    opacity: num(opacity, 0.5, 0, 1),
+    visible: bool(visible, true),
+  };
+}
+
+function parseOpening(id: string, o: unknown, wallIds: ReadonlySet<string>): Opening {
+  check(isRecord(o) && o.id === id && typeof o.wallId === 'string' && wallIds.has(o.wallId), `bad opening ${id}`);
+  check(o.kind === 'door' || o.kind === 'window', `opening ${id} has an unknown kind`);
+  check([o.offset, o.width, o.height, o.sill].every(isNum), `opening ${id} has bad dimensions`);
+  return {
+    id,
+    wallId: o.wallId,
+    kind: o.kind,
+    offset: o.offset as number,
+    width: o.width as number,
+    height: o.height as number,
+    sill: o.sill as number,
+    flip: bool(o.flip, false),
+  };
+}
+
+/** Parse and strictly validate a plan file (or a bare plan object). */
 export function parsePlan(text: string): Plan {
   let raw: unknown;
   try {
@@ -26,28 +95,36 @@ export function parsePlan(text: string): Plan {
   check(isRecord(body), 'missing plan object');
   check(body.version === 1, 'unsupported version');
   check(isRecord(body.nodes) && isRecord(body.walls), 'missing nodes or walls');
-  const nodes = body.nodes as Record<string, Record<string, unknown>>;
-  for (const [id, n] of Object.entries(nodes)) {
+
+  const nodes: Plan['nodes'] = {};
+  for (const [id, n] of Object.entries(body.nodes)) {
     check(isRecord(n) && n.id === id && isNum(n.x) && isNum(n.y), `bad node ${id}`);
+    (nodes as Record<string, unknown>)[id] = { id, x: n.x, y: n.y };
   }
-  const walls = body.walls as Record<string, Record<string, unknown>>;
-  for (const [id, w] of Object.entries(walls)) {
+  const walls: Plan['walls'] = {};
+  for (const [id, w] of Object.entries(body.walls)) {
     check(isRecord(w) && w.id === id, `bad wall ${id}`);
-    check(typeof w.a === 'string' && w.a in nodes && typeof w.b === 'string' && w.b in nodes, `wall ${id} references a missing corner`);
-    check(isNum(w.thickness) && isNum(w.height), `wall ${id} has bad dimensions`);
+    check(typeof w.a === 'string' && w.a in nodes && typeof w.b === 'string' && w.b in nodes && w.a !== w.b, `wall ${id} references a missing corner`);
+    check(isNum(w.thickness) && w.thickness > 0 && isNum(w.height) && w.height > 0, `wall ${id} has bad dimensions`);
+    (walls as Record<string, unknown>)[id] = { id, a: w.a, b: w.b, thickness: w.thickness, height: w.height };
   }
-  const openings = isRecord(body.openings) ? (body.openings as Record<string, Record<string, unknown>>) : {};
-  for (const [id, o] of Object.entries(openings)) {
-    check(isRecord(o) && o.id === id && typeof o.wallId === 'string' && o.wallId in walls, `bad opening ${id}`);
+  const wallIds = new Set(Object.keys(walls));
+  const openings: Record<string, Opening> = {};
+  for (const [id, o] of Object.entries(isRecord(body.openings) ? body.openings : {})) {
+    openings[id] = parseOpening(id, o, wallIds);
   }
-  const settings = isRecord(body.settings) ? body.settings : {};
-  const cornice = isRecord(settings.cornice) ? settings.cornice : {};
+  const roomNames: Record<string, string> = {};
+  for (const [key, name] of Object.entries(isRecord(body.roomNames) ? body.roomNames : {})) {
+    if (typeof name === 'string') roomNames[key] = name.slice(0, 80);
+  }
   return {
-    ...(body as unknown as Plan),
-    name: typeof body.name === 'string' ? body.name : 'Imported plan',
-    openings: openings as unknown as Plan['openings'],
-    roomNames: isRecord(body.roomNames) ? (body.roomNames as Record<string, string>) : {},
-    underlay: isRecord(body.underlay) ? (body.underlay as unknown as Plan['underlay']) : null,
-    settings: { ...DEFAULT_SETTINGS, ...settings, cornice: { ...DEFAULT_SETTINGS.cornice, ...cornice } } as Plan['settings'],
+    version: 1,
+    name: typeof body.name === 'string' ? body.name.slice(0, 120) : 'Imported plan',
+    nodes,
+    walls,
+    openings,
+    roomNames,
+    settings: parseSettings(body.settings),
+    underlay: parseUnderlay(body.underlay),
   };
 }

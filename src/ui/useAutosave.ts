@@ -6,8 +6,13 @@ import { usePlanStore } from '../store/planStore';
 export function useAutosave(delayMs = 600) {
   useEffect(() => {
     const save = debounce(savePlan, delayMs);
-    return usePlanStore.subscribe((state, prev) => {
-      if (state.plan !== prev.plan && !state.pending) save(state.plan);
+    const unsubscribe = usePlanStore.subscribe((state, prev) => {
+      const changed = state.plan !== prev.plan || (prev.pending && !state.pending);
+      if (changed && !state.pending) save(state.plan);
     });
+    return () => {
+      unsubscribe();
+      save.cancel();
+    };
   }, [delayMs]);
 }

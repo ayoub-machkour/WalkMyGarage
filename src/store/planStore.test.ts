@@ -66,3 +66,44 @@ describe('serialization', () => {
     expect(loadSavedPlan(localStorage)).toEqual(plan);
   });
 });
+
+describe('parsePlan hardening', () => {
+  const minimal = { version: 1, nodes: {}, walls: {} };
+  const underlay = { x: 0, y: 0, scale: 0.01, widthPx: 10, heightPx: 10, opacity: 0.5, visible: true };
+
+  it('drops underlays that point at external URLs', () => {
+    const remote = parsePlan(JSON.stringify({ ...minimal, underlay: { ...underlay, src: 'https://example.com/pixel.png' } }));
+    expect(remote.underlay).toBeNull();
+    const inline = parsePlan(JSON.stringify({ ...minimal, underlay: { ...underlay, src: 'data:image/png;base64,AAAA' } }));
+    expect(inline.underlay?.src).toBe('data:image/png;base64,AAAA');
+    const svg = parsePlan(JSON.stringify({ ...minimal, underlay: { ...underlay, src: 'data:image/svg+xml;base64,AAAA' } }));
+    expect(svg.underlay).toBeNull();
+  });
+
+  it('replaces out-of-range or wrongly typed settings with defaults', () => {
+    const plan = parsePlan(
+      JSON.stringify({ ...minimal, settings: { gridSize: -1, showRoof: 'yes', cornice: { profile: 'baroque', color: 'red', height: 1e9 } } }),
+    );
+    expect(plan.settings.gridSize).toBe(0.1);
+    expect(plan.settings.showRoof).toBe(false);
+    expect(plan.settings.cornice.profile).toBe('ogee');
+    expect(plan.settings.cornice.color).toBe('#efe6d6');
+    expect(plan.settings.cornice.height).toBe(0.35);
+  });
+
+  it('rejects openings with unknown kinds or non-numeric sizes', () => {
+    const base = {
+      version: 1,
+      nodes: { a: { id: 'a', x: 0, y: 0 }, b: { id: 'b', x: 3, y: 0 } },
+      walls: { w: { id: 'w', a: 'a', b: 'b', thickness: 0.2, height: 3 } },
+    };
+    const opening = { id: 'o', wallId: 'w', kind: 'door', offset: 1, width: 0.9, height: 2, sill: 0 };
+    expect(() => parsePlan(JSON.stringify({ ...base, openings: { o: { ...opening, kind: 'portal' } } }))).toThrow('unknown kind');
+    expect(() => parsePlan(JSON.stringify({ ...base, openings: { o: { ...opening, width: '1' } } }))).toThrow('bad dimensions');
+  });
+
+  it('keeps only string room names', () => {
+    const plan = parsePlan(JSON.stringify({ ...minimal, roomNames: { a: 'Salon', b: { evil: true } } }));
+    expect(plan.roomNames).toEqual({ a: 'Salon' });
+  });
+});
