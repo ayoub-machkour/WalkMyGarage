@@ -102,7 +102,7 @@ export function itemSymbol(type: string, w: number, d: number, scale: number): R
       const arm = type === 'bench' ? 0 : Math.min(m(0.16), w * 0.14);
       const back = d * 0.24;
       const inner = w - 2 * arm;
-      const cushions = Math.max(1, Math.round(inner / m(0.7)));
+      const cushions = Math.min(8, repeatCount(inner / m(0.7)));
       return (
         <g>
           {body(fill, C.line, Math.min(w, d) * 0.12)}

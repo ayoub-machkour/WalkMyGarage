@@ -5,12 +5,19 @@ import { Arc, BarX, Box, Cyl, Legs, MAT, RBox, Sphere, type MaterialProps } from
 
 type P = { hl: boolean };
 
+/**
+ * Bounded count for decorative repeats. Nested repeats (bottles on shelves) must stay
+ * small so an oversized object from a file cannot multiply into a huge mesh count.
+ */
+const few = (n: number, max: number) => Math.min(max, repeatCount(n));
+const MAX_ON_SHELF = 24;
+
 /** Small bottles and cups in fixed patterns, so shelves look stocked without randomness. */
 const BOTTLE_COLORS = ['#2f5d3a', '#6b3a22', '#c9b27a', '#3a4f6b', '#8a2c2c', '#d9c9a0'];
 const CAKE_COLORS = ['#e8b4b8', '#c98b5a', '#f3e0b5', '#7a4a2e', '#b8d0a0', '#f1c6a8'];
 
 function Bottles({ w, y, z, depth, p }: { w: number; y: number; z: number; depth: number; p: P }) {
-  const n = repeatCount((w - 0.1) / 0.11);
+  const n = few((w - 0.1) / 0.11, MAX_ON_SHELF);
   return Array.from({ length: n }, (_, i) => {
     const x = -w / 2 + 0.08 + (i * (w - 0.16)) / Math.max(1, n - 1);
     const tall = i % 3 === 1 ? 0.3 : 0.24;
@@ -25,7 +32,7 @@ function Bottles({ w, y, z, depth, p }: { w: number; y: number; z: number; depth
 }
 
 function Cups({ w, y, z, p }: { w: number; y: number; z: number; p: P }) {
-  const n = repeatCount((w - 0.1) / 0.13);
+  const n = few((w - 0.1) / 0.13, MAX_ON_SHELF);
   return Array.from({ length: n }, (_, i) => {
     const x = -w / 2 + 0.07 + (i * (w - 0.14)) / Math.max(1, n - 1);
     return <Cyl key={i} p={[x, y + 0.045, z]} r={0.04} r2={0.032} h={0.09} m={MAT.ceramic} {...p} seg={14} />;
@@ -34,7 +41,7 @@ function Cups({ w, y, z, p }: { w: number; y: number; z: number; p: P }) {
 
 /** Vertical fluted (reeded) front, very common on contemporary café counters. */
 function Fluting({ w, h, y, z, m, p }: { w: number; h: number; y: number; z: number; m: MaterialProps; p: P }) {
-  const n = repeatCount(w / 0.06);
+  const n = few(w / 0.06, 80);
   return Array.from({ length: n }, (_, i) => (
     <Cyl key={i} p={[-w / 2 + (i + 0.5) * (w / n), y, z]} r={w / n / 2} h={h} m={m} {...p} seg={10} />
   ));
@@ -108,7 +115,7 @@ export function itemModel(item: Item, hl: boolean): ReactNode {
       const upholstery = item.type === 'bench' ? MAT.leather : item.type === 'armchair' ? MAT.velvet : MAT.fabric;
       const arm = item.type === 'bench' ? 0 : Math.min(0.16, w * 0.14);
       const inner = w - 2 * arm;
-      const cushions = Math.max(1, Math.round(inner / 0.7));
+      const cushions = few(inner / 0.7, 8);
       const cw = inner / cushions;
       return (
         <>
@@ -197,7 +204,7 @@ export function itemModel(item: Item, hl: boolean): ReactNode {
       const base = Math.min(0.85, h * 0.62);
       const top = h - base;
       const glassD = d - 0.1;
-      const cakes = repeatCount((w - 0.2) / 0.22);
+      const cakes = few((w - 0.2) / 0.22, 12);
       return (
         <>
           <Box p={[0, base / 2, 0]} s={[w, base, d]} m={MAT.walnut} {...p} />
@@ -246,7 +253,7 @@ export function itemModel(item: Item, hl: boolean): ReactNode {
       );
     }
     case 'drinks-fridge': {
-      const shelves = repeatCount((h - 0.5) / 0.3);
+      const shelves = few((h - 0.5) / 0.3, 8);
       return (
         <>
           <Box p={[0, h / 2, -0.02]} s={[w, h, d - 0.04]} m={MAT.black} {...p} />
