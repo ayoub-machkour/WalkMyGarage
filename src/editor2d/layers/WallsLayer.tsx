@@ -8,12 +8,12 @@ interface Props {
   vp: Viewport;
   plan: Plan;
   geometry: PlanGeometry;
-  selectedWall: Id | null;
+  selectedWalls: ReadonlySet<Id>;
   hoveredWall: Id | null;
 }
 
 /** Walls cut at window-sill height: solid where full height, open at doors and windows. */
-export function WallsLayer({ vp, plan, geometry, selectedWall, hoveredWall }: Props) {
+export function WallsLayer({ vp, plan, geometry, selectedWalls, hoveredWall }: Props) {
   return (
     <g>
       {geometry.hubs.map((hub) => (
@@ -21,9 +21,10 @@ export function WallsLayer({ vp, plan, geometry, selectedWall, hoveredWall }: Pr
       ))}
       {geometry.walls.map((w) => {
         const height = plan.walls[w.id]!.height;
-        const color = w.id === selectedWall ? palette.wallSelected : palette.wall2d;
+        const selected = selectedWalls.has(w.id);
+        const color = selected ? palette.wallSelected : palette.wall2d;
         return (
-          <g key={w.id} data-wall={w.id} opacity={w.id === hoveredWall && w.id !== selectedWall ? 0.82 : 1}>
+          <g key={w.id} data-wall={w.id} opacity={w.id === hoveredWall && !selected ? 0.82 : 1}>
             {w.pieces
               .filter((p) => p.z0 === 0 && p.z1 === height)
               .map((p, i) => (

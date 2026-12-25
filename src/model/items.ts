@@ -93,3 +93,13 @@ export function itemContains(item: Item, p: Vec2, margin = 0): boolean {
   }
   return Math.abs(l.x) <= item.width / 2 + margin && Math.abs(l.y) <= item.depth / 2 + margin;
 }
+
+/** Move several objects by the same offset from their positions in `base`; locked ones stay. */
+export function moveItemsBy(plan: Plan, base: Plan, ids: readonly Id[], delta: Vec2): Plan {
+  let next = plan;
+  for (const id of ids) {
+    const from = base.items[id];
+    if (from && !from.locked) next = moveItem(next, id, { x: from.x + delta.x, y: from.y + delta.y });
+  }
+  return next;
+}

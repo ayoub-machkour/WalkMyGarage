@@ -7,13 +7,14 @@ import { itemName, itemSymbol } from './itemSymbols';
 interface Props {
   vp: Viewport;
   items: readonly Item[];
-  selected: Id | null;
+  /** Selected objects; the rotation handle shows only when exactly one is selected. */
+  selected: ReadonlySet<Id>;
   hovered: Id | null;
 }
 
 const deg = (rad: number) => (rad * 180) / Math.PI;
 
-function SelectionFrame({ vp, item }: { vp: Viewport; item: Item }) {
+function SelectionFrame({ vp, item, handle: withHandle }: { vp: Viewport; item: Item; handle: boolean }) {
   const c = toScreen(vp, item);
   const w = item.width * vp.scale + 8;
   const d = item.depth * vp.scale + 8;
@@ -23,7 +24,7 @@ function SelectionFrame({ vp, item }: { vp: Viewport; item: Item }) {
       <g transform={`translate(${c.x} ${c.y}) rotate(${deg(item.rotation)})`}>
         <rect x={-w / 2} y={-d / 2} width={w} height={d} fill="none" stroke={palette.accent} strokeWidth={1.5} strokeDasharray={item.locked ? '3 3' : '6 3'} />
       </g>
-      {!item.locked && (
+      {withHandle && !item.locked && (
         <>
           <line
             x1={c.x + Math.sin(item.rotation) * (d / 2)}
@@ -43,13 +44,13 @@ function SelectionFrame({ vp, item }: { vp: Viewport; item: Item }) {
 
 /** Furniture and structure, drawn as top-view symbols with optional labels. */
 export function ItemsLayer({ vp, items, selected, hovered }: Props) {
-  const selectedItem = items.find((i) => i.id === selected);
+  const selectedItems = items.filter((i) => selected.has(i.id));
   return (
     <g>
       {items.map((item) => {
         const c = toScreen(vp, item);
         return (
-          <g key={item.id} opacity={item.id === hovered && item.id !== selected ? 0.85 : 1}>
+          <g key={item.id} opacity={item.id === hovered && !selected.has(item.id) ? 0.85 : 1}>
             <g transform={`translate(${c.x} ${c.y}) rotate(${deg(item.rotation)})`}>
               {itemSymbol(item.type, item.width * vp.scale, item.depth * vp.scale, vp.scale)}
             </g>
@@ -61,7 +62,7 @@ export function ItemsLayer({ vp, items, selected, hovered }: Props) {
         const c = toScreen(vp, item);
         const w = item.width * vp.scale;
         const d = item.depth * vp.scale;
-        const active = item.id === hovered || item.id === selected;
+        const active = item.id === hovered || selected.has(item.id);
         const fits = w > 70 && d > 26;
         if (item.type === 'column' || !(fits || active)) return null;
         // Small objects get their name under the symbol so it never hides the drawing.
@@ -79,7 +80,9 @@ export function ItemsLayer({ vp, items, selected, hovered }: Props) {
           </text>
         );
       })}
-      {selectedItem && <SelectionFrame vp={vp} item={selectedItem} />}
+      {selectedItems.map((item) => (
+        <SelectionFrame key={item.id} vp={vp} item={item} handle={selectedItems.length === 1} />
+      ))}
     </g>
   );
 }

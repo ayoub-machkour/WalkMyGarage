@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import type { Plane } from 'three';
 import { derivePlanGeometry } from '../geometry/derive';
 import { updateSettings } from '../model/settings';
-import { usePlanStore } from '../store/planStore';
+import { selectedIds, usePlanStore } from '../store/planStore';
 import { registerSnapshotSource } from '../ui/snapshot';
 import { CameraRig } from './CameraRig';
 import { CUT_PLANES, CutPlanes } from './cutaway';
@@ -26,6 +26,10 @@ export function Viewer3D() {
   const plan = usePlanStore((s) => s.plan);
   const selection = usePlanStore((s) => s.selection);
   const select = usePlanStore((s) => s.select);
+  const group = usePlanStore((s) => s.group);
+  const toggleSelect = usePlanStore((s) => s.toggleSelect);
+  const selectedWalls = useMemo(() => new Set(selectedIds({ selection, group }, 'wall')), [selection, group]);
+  const selectedItems = useMemo(() => new Set(selectedIds({ selection, group }, 'item')), [selection, group]);
   const apply = usePlanStore((s) => s.apply);
   const realistic = useViewStore((s) => s.realistic);
   const toggleRealistic = useViewStore((s) => s.toggleRealistic);
@@ -63,10 +67,19 @@ export function Viewer3D() {
           onSelect={(id) => select({ kind: 'room', id })}
         />
         <CutPlanes.Provider value={cutaway ? CUT_PLANES : NO_PLANES}>
-          <Walls3D plan={plan} geometry={geometry} selectedWall={selection?.kind === 'wall' ? selection.id : null} onSelect={(id) => select({ kind: 'wall', id })} />
+          <Walls3D
+            plan={plan}
+            geometry={geometry}
+            selectedWalls={selectedWalls}
+            onSelect={(id, additive) => (additive ? toggleSelect('wall', id) : select({ kind: 'wall', id }))}
+          />
           <Openings3D plan={plan} selected={selection?.kind === 'opening' ? selection.id : null} onSelect={(id) => select({ kind: 'opening', id })} />
         </CutPlanes.Provider>
-        <Items3D items={Object.values(plan.items)} selected={selection?.kind === 'item' ? selection.id : null} onSelect={(id) => select({ kind: 'item', id })} />
+        <Items3D
+          items={Object.values(plan.items)}
+          selected={selectedItems}
+          onSelect={(id, additive) => (additive ? toggleSelect('item', id) : select({ kind: 'item', id }))}
+        />
         {!cutaway && <Cornice3D plan={plan} />}
         {!cutaway && <Roof3D plan={plan} />}
         <OrbitControls makeDefault enableDamping maxPolarAngle={Math.PI / 2 - 0.02} />

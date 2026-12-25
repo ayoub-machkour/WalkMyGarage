@@ -51,7 +51,8 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
 | D / N / G | Door / Window / Garage door tool |
 | Enter | Place a typed length while drawing |
 | Esc, double-click, right-click | Stop drawing |
-| Shift | Hold to disable snapping |
+| Shift + click | Add a wall or object to the selection (or remove it), in 2D or 3D |
+| Shift (while dragging) | Disable snapping |
 | Space + drag, middle drag | Pan; wheel zooms |
 | F | Fit plan |
 | Q / E | Rotate the selected object by 15° |

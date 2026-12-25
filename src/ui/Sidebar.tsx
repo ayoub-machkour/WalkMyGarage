@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { usePlanStore } from '../store/planStore';
+import { selectedIds, usePlanStore } from '../store/planStore';
 import { LibraryPanel } from './library/LibraryPanel';
+import { ItemGroupPanel, WallGroupPanel } from './panels/GroupPanel';
 import { ItemPanel } from './panels/ItemPanel';
 import { NodePanel } from './panels/NodePanel';
 import { OpeningPanel } from './panels/OpeningPanel';
@@ -11,6 +12,9 @@ import { WallPanel } from './panels/WallPanel';
 
 function SelectionPanel({ hint }: { hint: boolean }) {
   const selection = usePlanStore((s) => s.selection);
+  const group = usePlanStore((s) => s.group);
+  if (group.length > 0 && selection?.kind === 'wall') return <WallGroupPanel ids={selectedIds({ selection, group }, 'wall')} />;
+  if (group.length > 0 && selection?.kind === 'item') return <ItemGroupPanel ids={selectedIds({ selection, group }, 'item')} />;
   switch (selection?.kind) {
     case 'wall':
       return <WallPanel id={selection.id} />;

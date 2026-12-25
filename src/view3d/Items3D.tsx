@@ -8,8 +8,8 @@ import { useViewStore } from './viewStore';
 
 interface Props {
   items: readonly Item[];
-  selected: Id | null;
-  onSelect: (id: Id) => void;
+  selected: ReadonlySet<Id>;
+  onSelect: (id: Id, additive: boolean) => void;
 }
 
 /** Every placed object; plan rotation is clockwise on screen, i.e. -yaw in world. */
@@ -22,11 +22,11 @@ export function Items3D({ items, selected, onSelect }: Props) {
           key={item.id}
           position={[item.x, item.elevation, item.y]}
           rotation={[0, -item.rotation, 0]}
-          onClick={selectOnClick(() => onSelect(item.id))}
+          onClick={selectOnClick((additive) => onSelect(item.id, additive))}
         >
           <SurfaceOverride.Provider value={item.surface ?? null}>
             {(() => {
-              const isSelected = item.id === selected;
+              const isSelected = selected.has(item.id);
               const model = realistic ? realisticModel(item.type) : null;
               if (!model) return itemModel(item, isSelected);
               return <RealisticModel model={model} item={item} selected={isSelected} fallback={itemModel(item, false)} />;

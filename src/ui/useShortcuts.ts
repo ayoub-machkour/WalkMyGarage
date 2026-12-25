@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 import { useEditorStore } from '../editor2d/editorStore';
-import { deleteItem, duplicateItem, moveItem, rotateItem } from '../model/items';
+import { deleteItem, duplicateItem, moveItem, moveItemsBy, rotateItem } from '../model/items';
 import { deleteOpening } from '../model/openings';
 import { deleteWall } from '../model/walls';
-import { usePlanStore, type Tool } from '../store/planStore';
+import { selectedIds, usePlanStore, type GroupKind, type Tool } from '../store/planStore';
 
 const TOOL_KEYS: Record<string, Tool> = { v: 'select', r: 'rect', b: 'block', w: 'wall', d: 'door', n: 'window', g: 'shutter' };
 
@@ -40,6 +40,25 @@ function handleItemKey(e: KeyboardEvent, id: string): boolean {
   return false;
 }
 
+/** Several walls or objects selected: Delete removes them all, arrows nudge all objects. */
+function handleGroupKey(e: KeyboardEvent, kind: GroupKind): boolean {
+  if (e.ctrlKey || e.metaKey || e.altKey) return false;
+  const store = usePlanStore.getState();
+  const ids = selectedIds(store, kind);
+  const key = e.key.toLowerCase();
+  if (key === 'delete' || key === 'backspace') {
+    store.apply((p) => ids.reduce((acc, id) => (kind === 'item' ? deleteItem(acc, id) : deleteWall(acc, id)), p));
+    return true;
+  }
+  const nudge = NUDGE[key];
+  if (nudge && kind === 'item') {
+    const step = e.shiftKey ? 0.01 : 0.1;
+    store.apply((p) => moveItemsBy(p, p, ids, { x: nudge[0] * step, y: nudge[1] * step }));
+    return true;
+  }
+  return false;
+}
+
 /** Global keyboard shortcuts. Tool-specific keys (typed lengths) are handled by the tools first. */
 export function useShortcuts() {
   useEffect(() => {
@@ -57,7 +76,9 @@ export function useShortcuts() {
         return store.redo();
       }
       const sel = store.selection;
-      if (sel?.kind === 'item' && store.plan.items[sel.id]) {
+      if (store.group.length > 0 && sel && (sel.kind === 'item' || sel.kind === 'wall')) {
+        if (handleGroupKey(e, sel.kind)) return e.preventDefault();
+      } else if (sel?.kind === 'item' && store.plan.items[sel.id]) {
         if (handleItemKey(e, sel.id)) return e.preventDefault();
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;

@@ -122,3 +122,26 @@ test('the block tool draws a footprint and extrudes it to a typed height', async
   await page.locator('.viewer3d').screenshot({ path: 'test-results/block.png' });
   expect(errors).toEqual([]);
 });
+
+test('Shift-click selects several walls and changes them together', async ({ page }) => {
+  page.on('dialog', (d) => d.accept());
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await newRoom(page, '5x4');
+  const walls = page.locator('[data-wall]');
+  await walls.nth(0).click();
+  await walls.nth(1).click({ modifiers: ['Shift'] });
+  await walls.nth(2).click({ modifiers: ['Shift'] });
+  await expect(page.getByText('3 walls selected')).toBeVisible();
+  const height = page.getByRole('textbox', { name: 'Height m', exact: true });
+  await height.fill('2.4');
+  await height.press('Enter');
+  await material(page).selectOption({ label: 'Brick' });
+  await walls.nth(1).click({ modifiers: ['Shift'] });
+  await expect(page.getByText('2 walls selected')).toBeVisible();
+  // A plain click goes back to one wall, which kept the shared changes.
+  await walls.nth(1).click();
+  await expect(page.getByRole('textbox', { name: 'Height m', exact: true })).toHaveValue('2.40');
+  await expect(material(page)).toHaveValue('brick');
+});

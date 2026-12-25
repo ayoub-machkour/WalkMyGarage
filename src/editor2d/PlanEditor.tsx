@@ -3,7 +3,7 @@ import { itemClearances, setClearance } from '../geometry/clearance';
 import { derivePlanGeometry } from '../geometry/derive';
 import { distance } from '../geometry/vec';
 import { setWallLength } from '../model/stretch';
-import { usePlanStore } from '../store/planStore';
+import { selectedIds, usePlanStore } from '../store/planStore';
 import { calibrateUnderlay } from '../model/underlay';
 import { useEditorStore } from './editorStore';
 import { TOOL_HINTS } from './hints';
@@ -33,6 +33,9 @@ export function PlanEditor() {
   const plan = usePlanStore((s) => s.plan);
   const tool = usePlanStore((s) => s.tool);
   const selection = usePlanStore((s) => s.selection);
+  const group = usePlanStore((s) => s.group);
+  const selectedWalls = useMemo(() => new Set(selectedIds({ selection, group }, 'wall')), [selection, group]);
+  const selectedItems = useMemo(() => new Set(selectedIds({ selection, group }, 'item')), [selection, group]);
   const editor = useEditorStore();
   const { viewport: vp } = editor;
   const svgRef = useRef<SVGSVGElement>(null);
@@ -83,8 +86,8 @@ export function PlanEditor() {
   const editing = editor.editingWall && plan.walls[editor.editingWall] ? editor.editingWall : null;
   const selectedItem = selection?.kind === 'item' ? plan.items[selection.id] : undefined;
   const clearances = useMemo(
-    () => (selectedItem && tool === 'select' ? itemClearances(plan, selectedItem) : []),
-    [plan, selectedItem, tool],
+    () => (selectedItem && group.length === 0 && tool === 'select' ? itemClearances(plan, selectedItem) : []),
+    [plan, selectedItem, group, tool],
   );
   const editingClearance = clearances.find((c) => c.side === editor.editingClearance);
   const calibrationReady = tool === 'calibrate' && editor.calibration.length === 2 && plan.underlay;
@@ -113,14 +116,14 @@ export function PlanEditor() {
           vp={vp}
           plan={plan}
           geometry={geometry}
-          selectedWall={selectedWall}
+          selectedWalls={selectedWalls}
           hoveredWall={hover.kind === 'wall' ? hover.id : null}
         />
         <OpeningsLayer vp={vp} plan={plan} selected={selection?.kind === 'opening' ? selection.id : null} />
         <ItemsLayer
           vp={vp}
           items={Object.values(plan.items)}
-          selected={selection?.kind === 'item' ? selection.id : null}
+          selected={selectedItems}
           hovered={hover.kind === 'item' ? hover.id : null}
         />
         <DimensionsLayer

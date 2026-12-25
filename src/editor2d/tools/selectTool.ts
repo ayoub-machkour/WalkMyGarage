@@ -3,12 +3,12 @@ import { findRooms } from '../../geometry/rooms';
 import { hitTest } from '../../geometry/hitTest';
 import { snapPoint, snapToGrid } from '../../geometry/snap';
 import { distance, dot, perp, scale, sub } from '../../geometry/vec';
-import { moveItem, updateItem } from '../../model/items';
+import { moveItem, moveItemsBy, updateItem } from '../../model/items';
 import { offsetOf, updateOpening } from '../../model/openings';
 import { wallDirection } from '../../model/queries';
 import type { Id, Plan, Vec2 } from '../../model/types';
 import { mergeIfOverlapping, moveNode, moveNodes } from '../../model/walls';
-import { usePlanStore } from '../../store/planStore';
+import { selectedIds, usePlanStore } from '../../store/planStore';
 import { useEditorStore } from '../editorStore';
 import { rotationHandle, rotationTowards } from '../itemHandles';
 import { pan } from '../viewport';
@@ -23,12 +23,16 @@ const GUIDE_PX = 8;
 type Drag =
   | { kind: 'node'; id: Id }
   | { kind: 'item'; id: Id; grab: Vec2 }
+  | { kind: 'items'; ids: Id[]; base: Plan; origin: Vec2 }
   | { kind: 'rotate'; id: Id }
   | { kind: 'wall'; id: Id; base: Plan; origin: Vec2 }
   | { kind: 'opening'; id: Id }
   | { kind: 'pan'; last: Vec2 };
 
-/** Select and drag corners, walls (perpendicular slide) and openings; pan on empty space. */
+/**
+ * Select and drag corners, walls (perpendicular slide), openings and objects; pan on empty space.
+ * Shift-click adds walls or objects to the selection; dragging one of several selected objects moves them all.
+ */
 export function createSelectTool(): ToolHandler {
   let drag: Drag | null = null;
   let screenLast: Vec2 | null = null;
@@ -40,7 +44,7 @@ export function createSelectTool(): ToolHandler {
       const vp = useEditorStore.getState().viewport;
       useEditorStore.getState().patch({ notice: null });
       const sel = store.selection;
-      if (sel?.kind === 'item') {
+      if (sel?.kind === 'item' && store.group.length === 0) {
         const item = store.plan.items[sel.id];
         if (item && !item.locked && distance(rotationHandle(item, vp.scale), input.point) <= input.radius * 1.4) {
           store.begin();
@@ -50,6 +54,18 @@ export function createSelectTool(): ToolHandler {
       }
       const hit = hitTest(store.plan, input.point, input.radius);
       screenLast = { x: input.point.x * vp.scale + vp.ox, y: input.point.y * vp.scale + vp.oy };
+      if (input.free && (hit.kind === 'wall' || hit.kind === 'item')) {
+        store.toggleSelect(hit.kind, hit.id);
+        return;
+      }
+      if (hit.kind === 'item') {
+        const ids = selectedIds(store, 'item');
+        if (ids.length > 1 && ids.includes(hit.id)) {
+          store.begin();
+          drag = { kind: 'items', ids, base: store.plan, origin: input.point };
+          return;
+        }
+      }
       switch (hit.kind) {
         case 'node':
           store.select({ kind: 'node', id: hit.id });
@@ -132,6 +148,13 @@ export function createSelectTool(): ToolHandler {
           const at = { x: aligned.snappedX ? aligned.at.x : grid2.x, y: aligned.snappedY ? aligned.at.y : grid2.y };
           editor.patch({ guides: aligned.guides });
           store.preview((p) => moveItem(p, id, at));
+          break;
+        }
+        case 'items': {
+          const { ids, base, origin } = drag;
+          const raw = sub(input.point, origin);
+          const delta = input.free ? raw : snapToGrid(raw, grid);
+          store.preview((p) => moveItemsBy(p, base, ids, delta));
           break;
         }
         case 'rotate': {

@@ -14,12 +14,17 @@ export type Selection =
   | { kind: 'item'; id: Id }
   | null;
 
+/** Kinds that can be multi-selected with Shift-click. */
+export type GroupKind = 'wall' | 'item';
+
 export interface PlanState {
   plan: Plan;
   history: History<Plan>;
   /** Snapshot taken when a drag started; committed as one undo step. */
   pending: Plan | null;
   selection: Selection;
+  /** Further walls or objects selected with Shift-click, of the same kind as `selection`. */
+  group: readonly Id[];
   tool: Tool;
   /** Apply an edit as its own undo step. */
   apply: (edit: (plan: Plan) => Plan) => void;
@@ -33,7 +38,23 @@ export interface PlanState {
   redo: () => void;
   load: (plan: Plan) => void;
   select: (selection: Selection) => void;
+  /** Shift-click: add a wall or object to the selection, or take it out again. */
+  toggleSelect: (kind: GroupKind, id: Id) => void;
   setTool: (tool: Tool) => void;
+}
+
+/** Every selected wall or object id of `kind`: the main selection first, then the group. */
+export function selectedIds(state: Pick<PlanState, 'selection' | 'group'>, kind: GroupKind): Id[] {
+  return state.selection?.kind === kind ? [state.selection.id, ...state.group] : [];
+}
+
+/** Keep only group members that still exist. */
+function validGroup(plan: Plan, selection: Selection, group: readonly Id[]): readonly Id[] {
+  if (!selection || group.length === 0) return group.length ? [] : group;
+  const table = selection.kind === 'wall' ? plan.walls : selection.kind === 'item' ? plan.items : null;
+  if (!table) return [];
+  const kept = group.filter((id) => table[id]);
+  return kept.length === group.length ? group : kept;
 }
 
 /** Drop a selection whose target no longer exists. */
@@ -59,37 +80,57 @@ export function createPlanStore(initial: Plan) {
     history: emptyHistory<Plan>(),
     pending: null,
     selection: null,
+    group: [],
     tool: 'select',
 
     apply: (edit) => {
       const { plan, history, selection } = get();
       const next = edit(plan);
       if (next === plan) return;
-      set({ plan: next, history: record(history, plan), selection: validSelection(next, selection) });
+      const valid = validSelection(next, selection);
+      set({ plan: next, history: record(history, plan), selection: valid, group: validGroup(next, valid, get().group) });
     },
     begin: () => set((s) => ({ pending: s.pending ?? s.plan })),
     preview: (edit) => set((s) => ({ plan: edit(s.plan) })),
     commit: () => {
-      const { pending, plan, history, selection } = get();
+      const { pending, plan, history, selection, group } = get();
       if (!pending) return;
+      const valid = validSelection(plan, selection);
       set({
         pending: null,
         history: pending === plan ? history : record(history, pending),
-        selection: validSelection(plan, selection),
+        selection: valid,
+        group: validGroup(plan, valid, group),
       });
     },
     undo: () => {
       const { history, plan, selection } = get();
       const step = undo(history, plan);
-      if (step) set({ plan: step.value, history: step.history, selection: validSelection(step.value, selection) });
+      if (step) {
+        const valid = validSelection(step.value, selection);
+        set({ plan: step.value, history: step.history, selection: valid, group: validGroup(step.value, valid, get().group) });
+      }
     },
     redo: () => {
       const { history, plan, selection } = get();
       const step = redo(history, plan);
-      if (step) set({ plan: step.value, history: step.history, selection: validSelection(step.value, selection) });
+      if (step) {
+        const valid = validSelection(step.value, selection);
+        set({ plan: step.value, history: step.history, selection: valid, group: validGroup(step.value, valid, get().group) });
+      }
     },
-    load: (plan) => set((s) => ({ plan, history: record(s.history, s.plan), selection: null, pending: null })),
-    select: (selection) => set({ selection }),
+    load: (plan) => set((s) => ({ plan, history: record(s.history, s.plan), selection: null, group: [], pending: null })),
+    select: (selection) => set({ selection, group: [] }),
+    toggleSelect: (kind, id) => {
+      const { selection, group } = get();
+      if (selection?.kind !== kind) return set({ selection: { kind, id }, group: [] });
+      if (selection.id === id) {
+        // Removing the main selection promotes the next one.
+        const [next, ...rest] = group;
+        return set({ selection: next ? { kind, id: next } : null, group: rest });
+      }
+      set({ group: group.includes(id) ? group.filter((g) => g !== id) : [...group, id] });
+    },
     setTool: (tool) => set({ tool }),
   }));
 }

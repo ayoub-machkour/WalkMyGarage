@@ -13,7 +13,7 @@ interface WallMeshProps {
   plan: Plan;
   wall: WallGeometry;
   selected: boolean;
-  onSelect: (id: Id) => void;
+  onSelect: (id: Id, additive: boolean) => void;
 }
 
 function WallMesh({ plan, wall, selected, onSelect }: WallMeshProps) {
@@ -25,7 +25,7 @@ function WallMesh({ plan, wall, selected, onSelect }: WallMeshProps) {
       geometry={geometry}
       castShadow={!isGlass(surface.material)}
       receiveShadow
-      onClick={selectOnClick(() => onSelect(wall.id))}
+      onClick={selectOnClick((additive) => onSelect(wall.id, additive))}
     >
       <SurfaceMaterial surface={surface} highlight={selected} />
     </mesh>
@@ -49,15 +49,15 @@ function Hubs({ geometry, surface }: { geometry: PlanGeometry; surface: Surface 
 interface Props {
   plan: Plan;
   geometry: PlanGeometry;
-  selectedWall: Id | null;
-  onSelect: (id: Id) => void;
+  selectedWalls: ReadonlySet<Id>;
+  onSelect: (id: Id, additive: boolean) => void;
 }
 
-export function Walls3D({ plan, geometry, selectedWall, onSelect }: Props) {
+export function Walls3D({ plan, geometry, selectedWalls, onSelect }: Props) {
   return (
     <group>
       {geometry.walls.map((w) => (
-        <WallMesh key={w.id} plan={plan} wall={w} selected={w.id === selectedWall} onSelect={onSelect} />
+        <WallMesh key={w.id} plan={plan} wall={w} selected={selectedWalls.has(w.id)} onSelect={onSelect} />
       ))}
       <Hubs geometry={geometry} surface={plan.settings.wallSurface} />
     </group>
