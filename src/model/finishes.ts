@@ -10,6 +10,10 @@ export type FloorFinish =
   | 'concrete'
   | 'epoxy'
   | 'zellige'
+  | 'zellige-star'
+  | 'zellige-diamond'
+  | 'zellige-herringbone'
+  | 'zellige-blue'
   | 'terracotta'
   | 'checker';
 
@@ -21,7 +25,11 @@ export const FLOOR_FINISHES: { id: FloorFinish; label: string }[] = [
   { id: 'terrazzo', label: 'Terrazzo' },
   { id: 'concrete', label: 'Polished concrete' },
   { id: 'epoxy', label: 'Grey epoxy resin' },
-  { id: 'zellige', label: 'Zellige tiles' },
+  { id: 'zellige', label: 'Zellige, red and indigo squares' },
+  { id: 'zellige-star', label: 'Zellige, eight-point stars' },
+  { id: 'zellige-diamond', label: 'Zellige, green and white diamonds' },
+  { id: 'zellige-herringbone', label: 'Zellige, green herringbone (bejmat)' },
+  { id: 'zellige-blue', label: 'Zellige, Fès blue mosaic' },
   { id: 'terracotta', label: 'Terracotta tiles' },
   { id: 'checker', label: 'Black and white checker' },
 ];

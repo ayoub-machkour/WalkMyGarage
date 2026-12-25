@@ -34,7 +34,9 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
   door, window, garage door, column or piece of furniture: paint, plaster, concrete,
   brick, stone, marble, terrazzo, zellige, terracotta, oak, walnut, clear or frosted glass
   (drawn see-through), mirror, steel, black metal, aluminium, brass, fabric or leather.
-  Ten floor finishes per room; click a floor in 3D to change it.
+  Fourteen floor finishes per room, including five zellige styles (eight-point stars,
+  green and white diamonds, green bejmat herringbone, Fès blue mosaic, red and indigo
+  squares); click a floor in 3D to change it.
 - **Block tool (B):** draw a rectangle like a sketch (click two corners or type 3x0.8),
   then type its height to extrude it into a solid: counters, podiums, built-in benches.
   Give it any material like any other object.

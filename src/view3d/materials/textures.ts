@@ -87,6 +87,34 @@ function veins(ctx: CanvasRenderingContext2D, px: number, rand: () => number, co
   }
 }
 
+/**
+ * One glazed zellige piece: hand-cut tiles vary in tone and catch the light unevenly,
+ * so each gets its own shade and a soft highlight.
+ */
+function glaze(ctx: CanvasRenderingContext2D, rand: () => number, [h, s, l]: [number, number, number], path: () => void) {
+  ctx.fillStyle = hsl(h + (rand() - 0.5) * 6, s + (rand() - 0.5) * 10, l + (rand() - 0.5) * 10);
+  ctx.beginPath();
+  path();
+  ctx.fill();
+  ctx.fillStyle = `rgba(255,255,255,${0.04 + rand() * 0.08})`;
+  ctx.fill();
+}
+
+/** Regular polygon path (stars are two overlapping squares). */
+function polygon(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, sides: number, turn: number) {
+  for (let i = 0; i < sides; i++) {
+    const a = turn + (i / sides) * Math.PI * 2;
+    if (i === 0) ctx.moveTo(cx + r * Math.cos(a), cy + r * Math.sin(a));
+    else ctx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a));
+  }
+  ctx.closePath();
+}
+
+const GREEN: [number, number, number] = [150, 55, 28];
+const WHITE: [number, number, number] = [40, 30, 92];
+// Leans towards cyan so it still reads cobalt under the warm studio light.
+const COBALT: [number, number, number] = [206, 80, 34];
+
 /** Everything drawn with UVs in metres: floors, walls and large surfaces. */
 export type TextureKind = FloorFinish | 'plaster' | 'brick';
 
@@ -200,6 +228,87 @@ const SPECS: Record<TextureKind, Spec> = {
       );
     },
   },
+  'zellige-star': {
+    // Khatem: eight-point stars on a white ground, small crosses filling the gaps.
+    size: 0.6,
+    draw(ctx, px, rand) {
+      ctx.fillStyle = '#e9e2d6';
+      ctx.fillRect(0, 0, px, px);
+      const n = 3;
+      const cell = px / n;
+      for (let i = 0; i <= n; i++) {
+        for (let j = 0; j <= n; j++) {
+          const cx = i * cell;
+          const cy = j * cell;
+          const tone = (i + j) % 2 ? GREEN : COBALT;
+          glaze(ctx, rand, tone, () => polygon(ctx, cx, cy, cell * 0.34, 4, 0));
+          glaze(ctx, rand, tone, () => polygon(ctx, cx, cy, cell * 0.34, 4, Math.PI / 4));
+          glaze(ctx, rand, [42, 75, 55], () => polygon(ctx, cx, cy, cell * 0.1, 8, Math.PI / 8));
+          glaze(ctx, rand, [8, 60, 30], () => polygon(ctx, cx + cell / 2, cy + cell / 2, cell * 0.16, 4, Math.PI / 4));
+        }
+      }
+    },
+  },
+  'zellige-diamond': {
+    // Green and white checkerboard laid on the diagonal, as in Fès riads. A checker of side a
+    // turned 45 degrees repeats every a * sqrt(2) along x and y, so n squares fit the image exactly.
+    size: 0.5,
+    draw(ctx, px, rand) {
+      ctx.fillStyle = '#d9d2c4';
+      ctx.fillRect(0, 0, px, px);
+      const n = 4;
+      const a = px / (n * Math.SQRT2);
+      const gap = Math.max(1.5, a * 0.06);
+      ctx.save();
+      ctx.rotate(Math.PI / 4);
+      for (let i = -2 * n; i <= 2 * n; i++) {
+        for (let j = -2 * n; j <= 2 * n; j++) {
+          const tone = (((i + j) % 2) + 2) % 2 ? GREEN : WHITE;
+          glaze(ctx, rand, tone, () => ctx.rect(i * a + gap / 2, j * a + gap / 2, a - gap, a - gap));
+        }
+      }
+      ctx.restore();
+    },
+  },
+  'zellige-herringbone': {
+    // Bejmat: 5 x 15 cm glazed bricks in herringbone. In 5 cm units, a horizontal brick at
+    // (i, i) and a vertical one below it step along the diagonal; bands repeat every (3, -3),
+    // so the whole pattern repeats every 6 units (30 cm) both ways.
+    size: 0.3,
+    draw(ctx, px, rand) {
+      ctx.fillStyle = '#d4cdbf';
+      ctx.fillRect(0, 0, px, px);
+      const u = px / 6;
+      const gap = Math.max(1.5, u * 0.08);
+      const brick = (x: number, y: number, w: number, h: number) =>
+        glaze(ctx, rand, GREEN, () => ctx.rect(x * u + gap / 2, y * u + gap / 2, w * u - gap, h * u - gap));
+      for (let band = -4; band <= 4; band++) {
+        for (let i = -10; i <= 10; i++) {
+          const x = i + 3 * band;
+          const y = i - 3 * band;
+          brick(x, y, 3, 1);
+          brick(x, y + 1, 1, 3);
+        }
+      }
+    },
+  },
+  'zellige-blue': {
+    // Small hand-cut squares in shades of cobalt, the Fès blue.
+    size: 0.4,
+    draw(ctx, px, rand) {
+      ctx.fillStyle = '#e8e2d8';
+      ctx.fillRect(0, 0, px, px);
+      const n = 8;
+      const s = px / n;
+      const gap = Math.max(2, s * 0.07);
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          const light = rand() > 0.85 ? 52 : 30;
+          glaze(ctx, rand, [COBALT[0], COBALT[1], light], () => ctx.rect(i * s + gap / 2, j * s + gap / 2, s - gap, s - gap));
+        }
+      }
+    },
+  },
   terracotta: {
     size: 1.2,
     draw(ctx, px, rand) {
@@ -300,6 +409,10 @@ export const FINISH_ROUGHNESS: Record<FloorFinish, number> = {
   terrazzo: 0.35,
   concrete: 0.45,
   zellige: 0.2,
+  'zellige-star': 0.38,
+  'zellige-diamond': 0.38,
+  'zellige-herringbone': 0.38,
+  'zellige-blue': 0.38,
   terracotta: 0.75,
   walnut: 0.5,
   marble: 0.15,

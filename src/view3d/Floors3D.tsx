@@ -28,7 +28,7 @@ function Floor({ room, finish, selected, onSelect }: FloorProps) {
         color={map ? '#ffffff' : palette.floor}
         roughness={FINISH_ROUGHNESS[finish]}
         emissive={selected ? palette.accent : '#000000'}
-        emissiveIntensity={selected ? 0.3 : 0}
+        emissiveIntensity={selected ? 0.15 : 0}
       />
     </mesh>
   );
