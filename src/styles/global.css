@@ -173,7 +173,7 @@ button, input, select { font: inherit; color: inherit; }
 .inline-input input { width: 64px; border: 0; outline: none; text-align: right; font-weight: 600; color: var(--text); }
 
 /* 3D */
-.viewer3d { position: absolute; inset: 0; background: linear-gradient(#f8f5f0, #ece6dc); }
+.viewer3d { position: absolute; inset: 0; background: #8fa1ac; }
 .viewer3d.loading { display: grid; place-items: center; color: var(--muted); }
 .viewer-overlay { position: absolute; top: 10px; right: 10px; display: flex; gap: 4px; }
 .viewer-overlay button {

@@ -1,4 +1,5 @@
 import type { CorniceProfile } from '../../model/types';
+import { FLOOR_FINISHES, type FloorFinish } from '../../model/finishes';
 import { updateCornice, updateSettings } from '../../model/settings';
 import { usePlanStore } from '../../store/planStore';
 import { NumberField } from '../NumberField';
@@ -34,6 +35,20 @@ export function PlanPanel() {
         <NumberField label="Thickness" value={settings.defaultWallThickness} min={0.05} max={2} onCommit={(v) => apply((p) => updateSettings(p, { defaultWallThickness: v }))} />
         <NumberField label="Height" value={settings.defaultWallHeight} min={0.3} max={20} onCommit={(v) => apply((p) => updateSettings(p, { defaultWallHeight: v }))} />
         <NumberField label="Grid" value={settings.gridSize} min={0.01} max={1} onCommit={(v) => apply((p) => updateSettings(p, { gridSize: v }))} />
+      </Section>
+      <Section title="Finishes">
+        <label className="field">
+          <span className="field-label">Wall paint</span>
+          <input type="color" value={settings.wallColor} onChange={(e) => apply((p) => updateSettings(p, { wallColor: e.target.value }))} />
+        </label>
+        <label className="field">
+          <span className="field-label">Default floor</span>
+          <select value={settings.defaultFloor} onChange={(e) => apply((p) => updateSettings(p, { defaultFloor: e.target.value as FloorFinish }))}>
+            {FLOOR_FINISHES.map((f) => (
+              <option key={f.id} value={f.id}>{f.label}</option>
+            ))}
+          </select>
+        </label>
       </Section>
       <Section title="Roof & cornice">
         <label className="check">

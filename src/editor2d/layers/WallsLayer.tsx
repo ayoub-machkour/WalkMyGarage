@@ -23,7 +23,7 @@ export function WallsLayer({ vp, plan, geometry, selectedWall, hoveredWall }: Pr
         const height = plan.walls[w.id]!.height;
         const color = w.id === selectedWall ? palette.wallSelected : palette.wall2d;
         return (
-          <g key={w.id} opacity={w.id === hoveredWall && w.id !== selectedWall ? 0.82 : 1}>
+          <g key={w.id} data-wall={w.id} opacity={w.id === hoveredWall && w.id !== selectedWall ? 0.82 : 1}>
             {w.pieces
               .filter((p) => p.z0 === 0 && p.z1 === height)
               .map((p, i) => (

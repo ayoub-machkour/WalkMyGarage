@@ -52,7 +52,7 @@ function column(plan: Plan, x: number, d: number, w = 0.25, depth = w): Plan {
 export function garagePlan(): Plan {
   let plan: Plan = {
     ...emptyPlan('Garage RN105 (approx.)'),
-    settings: { ...emptyPlan().settings, defaultWallHeight: HEIGHT, defaultWallThickness: SIDE_WALL },
+    settings: { ...emptyPlan().settings, defaultWallHeight: HEIGHT, defaultWallThickness: SIDE_WALL, defaultFloor: 'stone' },
   };
   const wall = (a: Vec2, b: Vec2, thickness = SIDE_WALL) => {
     plan = addWall(plan, a, b, { thickness, height: HEIGHT }).plan;

@@ -14,6 +14,8 @@ export const DEFAULT_SETTINGS: PlanSettings = {
     projection: 0.25,
     color: '#efe6d6',
   },
+  wallColor: '#f4efe7',
+  defaultFloor: 'oak',
 };
 
 export const DOOR_DEFAULTS = { width: 0.9, height: 2.1, sill: 0 } as const;
@@ -31,6 +33,7 @@ export function emptyPlan(name = 'Untitled plan'): Plan {
     openings: {},
     items: {},
     roomNames: {},
+    roomFloors: {},
     settings: DEFAULT_SETTINGS,
     underlay: null,
   };

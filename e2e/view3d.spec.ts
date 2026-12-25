@@ -8,7 +8,8 @@ test('renders the live 3D model without errors and follows 2D edits', async ({ p
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   const canvas = page.locator('.viewer3d canvas');
-  await expect(canvas).toBeVisible();
+  // The viewer is lazy-loaded; under parallel test load it can take a few seconds.
+  await expect(canvas).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(1500);
   await page.screenshot({ path: 'test-results/3d-default.png' });
 

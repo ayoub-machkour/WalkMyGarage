@@ -43,7 +43,10 @@ test('autosaves to browser storage', async ({ page }) => {
       const raw = localStorage.getItem('walkmygarage.plan.v1');
       return raw ? Object.keys(JSON.parse(raw).plan.walls).length : 0;
     });
-  await expect.poll(savedWalls).toBe(8);
+  // The wall must exist in 2D before storage can hold it.
+  await expect(page.locator('[data-wall]')).toHaveCount(8);
+  // Saving is debounced; headless WebGL renders on the CPU and can delay timers.
+  await expect.poll(savedWalls, { timeout: 15_000 }).toBe(8);
   await page.reload();
   expect(await savedWalls()).toBe(8);
 });

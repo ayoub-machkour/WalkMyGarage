@@ -1,3 +1,5 @@
+import type { FloorFinish } from './finishes';
+
 /** All lengths are in metres. Plan coordinates: x to the right, y downward (screen). */
 
 export type Id = string;
@@ -100,6 +102,9 @@ export interface PlanSettings {
   readonly showRoof: boolean;
   readonly roofThickness: number;
   readonly cornice: CorniceSettings;
+  /** Paint colour of all walls. */
+  readonly wallColor: string;
+  readonly defaultFloor: FloorFinish;
 }
 
 export interface Plan {
@@ -110,6 +115,8 @@ export interface Plan {
   readonly openings: Readonly<Record<Id, Opening>>;
   readonly items: Readonly<Record<Id, Item>>;
   readonly roomNames: Readonly<Record<string, string>>;
+  /** Floor finish per room key (rooms without one use settings.defaultFloor). */
+  readonly roomFloors: Readonly<Record<string, FloorFinish>>;
   readonly settings: PlanSettings;
   readonly underlay: Underlay | null;
 }

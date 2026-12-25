@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { findRooms } from '../../geometry/rooms';
+import { FLOOR_FINISHES, floorOf, setRoomFloor, type FloorFinish } from '../../model/finishes';
 import { renameRoom } from '../../model/settings';
 import { usePlanStore } from '../../store/planStore';
 import { roomLabel } from '../../editor2d/layers/RoomsLayer';
@@ -27,6 +28,14 @@ export function RoomPanel({ roomKey }: { roomKey: string }) {
           onBlur={(e) => apply((p) => renameRoom(p, roomKey, e.target.value))}
           onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
         />
+      </label>
+      <label className="field">
+        <span className="field-label">Floor</span>
+        <select value={floorOf(plan, roomKey)} onChange={(e) => apply((p) => setRoomFloor(p, roomKey, e.target.value as FloorFinish))}>
+          {FLOOR_FINISHES.map((f) => (
+            <option key={f.id} value={f.id}>{f.label}</option>
+          ))}
+        </select>
       </label>
       <dl className="stats">
         <dt>Floor area</dt>

@@ -1,4 +1,5 @@
 import { DEFAULT_SETTINGS } from './defaults';
+import { isFloorFinish, type FloorFinish } from './finishes';
 import { LIMITS } from './limits';
 import type { CorniceProfile, CorniceSettings, Item, Opening, Plan, PlanSettings, Underlay } from './types';
 
@@ -48,6 +49,8 @@ function parseSettings(raw: unknown): PlanSettings {
     showRoof: bool(s.showRoof, d.showRoof),
     roofThickness: num(s.roofThickness, d.roofThickness, 0.02, 2),
     cornice: parseCornice(s.cornice),
+    wallColor: typeof s.wallColor === 'string' && HEX_COLOR.test(s.wallColor) ? s.wallColor : d.wallColor,
+    defaultFloor: isFloorFinish(s.defaultFloor) ? s.defaultFloor : d.defaultFloor,
   };
 }
 
@@ -145,6 +148,10 @@ export function parsePlan(text: string): Plan {
   for (const [key, name] of Object.entries(isRecord(body.roomNames) ? body.roomNames : {})) {
     if (typeof name === 'string') roomNames[key] = name.slice(0, 80);
   }
+  const roomFloors: Record<string, FloorFinish> = {};
+  for (const [key, finish] of Object.entries(isRecord(body.roomFloors) ? body.roomFloors : {})) {
+    if (isFloorFinish(finish)) roomFloors[key] = finish;
+  }
   return {
     version: 1,
     name: typeof body.name === 'string' ? body.name.slice(0, 120) : 'Imported plan',
@@ -153,6 +160,7 @@ export function parsePlan(text: string): Plan {
     openings,
     items,
     roomNames,
+    roomFloors,
     settings: parseSettings(body.settings),
     underlay: parseUnderlay(body.underlay),
   };
