@@ -107,3 +107,27 @@ describe('parsePlan hardening', () => {
     expect(plan.roomNames).toEqual({ a: 'Salon' });
   });
 });
+
+describe('resource limits', () => {
+  const base = {
+    version: 1,
+    nodes: { a: { id: 'a', x: 0, y: 0 }, b: { id: 'b', x: 3, y: 0 } },
+    walls: { w: { id: 'w', a: 'a', b: 'b', thickness: 0.2, height: 3 } },
+  };
+
+  it('rejects absurdly large items and openings in files', () => {
+    const item = { id: 'i', type: 'stairs', x: 0, y: 0, rotation: 0, width: 1, depth: 2, height: 1e9, elevation: 0 };
+    expect(() => parsePlan(JSON.stringify({ ...base, items: { i: item } }))).toThrow('bad dimensions');
+    const opening = { id: 'o', wallId: 'w', kind: 'shutter', offset: 1, width: 1, height: 1e9, sill: 0 };
+    expect(() => parsePlan(JSON.stringify({ ...base, openings: { o: opening } }))).toThrow('bad dimensions');
+  });
+
+  it('clamps typed values and repeated geometry counts', async () => {
+    const { addItem, createItem, updateItem } = await import('../model/items');
+    const { repeatCount, LIMITS } = await import('../model/limits');
+    let plan = addItem(emptyPlan(), createItem('stairs', { x: 0, y: 0 }, 's'));
+    plan = updateItem(plan, 's', { height: 1e9 });
+    expect(plan.items.s!.height).toBe(LIMITS.itemSize);
+    expect(repeatCount(1e12)).toBe(LIMITS.repeats);
+  });
+});

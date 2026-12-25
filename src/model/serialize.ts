@@ -1,4 +1,5 @@
 import { DEFAULT_SETTINGS } from './defaults';
+import { LIMITS } from './limits';
 import type { CorniceProfile, CorniceSettings, Item, Opening, Plan, PlanSettings, Underlay } from './types';
 
 export const FILE_FORMAT = 'walkmygarage-plan';
@@ -71,6 +72,8 @@ function parseOpening(id: string, o: unknown, wallIds: ReadonlySet<string>): Ope
   check(isRecord(o) && o.id === id && typeof o.wallId === 'string' && wallIds.has(o.wallId), `bad opening ${id}`);
   check(o.kind === 'door' || o.kind === 'window' || o.kind === 'shutter', `opening ${id} has an unknown kind`);
   check([o.offset, o.width, o.height, o.sill].every(isNum), `opening ${id} has bad dimensions`);
+  const sized = (v: unknown) => (v as number) > 0 && (v as number) <= LIMITS.openingSize;
+  check(sized(o.width) && sized(o.height) && (o.sill as number) >= 0 && (o.sill as number) <= LIMITS.openingSize, `opening ${id} has bad dimensions`);
   return {
     id,
     wallId: o.wallId,
@@ -89,7 +92,9 @@ function parseItem(id: string, raw: unknown): Item {
   check(isRecord(raw) && raw.id === id && typeof raw.type === 'string' && raw.type.length <= 60, `bad item ${id}`);
   const { x, y, rotation, width, depth, height, elevation } = raw;
   check([x, y, rotation, width, depth, height, elevation].every(isNum), `item ${id} has bad dimensions`);
-  check((width as number) > 0 && (depth as number) > 0 && (height as number) > 0, `item ${id} has bad dimensions`);
+  const sized = (v: unknown) => (v as number) > 0 && (v as number) <= LIMITS.itemSize;
+  check(sized(width) && sized(depth) && sized(height), `item ${id} has bad dimensions`);
+  check((elevation as number) >= 0 && (elevation as number) <= LIMITS.itemElevation, `item ${id} has a bad elevation`);
   return {
     id,
     type: raw.type,

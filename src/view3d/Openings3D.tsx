@@ -1,4 +1,5 @@
 import { openingFrame } from '../geometry/wallPieces';
+import { repeatCount } from '../model/limits';
 import type { Opening, Plan } from '../model/types';
 import { palette } from '../ui/theme';
 
@@ -114,7 +115,7 @@ function Shutter({ plan, o, selected }: { plan: Plan; o: Opening; selected: bool
   const side = o.flip ? -1 : 1;
   const face = side * (thickness / 2 + 0.04);
   const head = o.sill + o.height;
-  const slats = o.closed ? Math.max(1, Math.round(o.height / SLAT)) : 0;
+  const slats = o.closed ? repeatCount(o.height / SLAT) : 0;
   const color = selected ? palette.accent : metal.color;
   return (
     <group position={[x, 0, z]} rotation={[0, yaw, 0]}>

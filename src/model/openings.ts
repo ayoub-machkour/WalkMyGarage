@@ -1,5 +1,6 @@
 import { add, dot, scale, sub } from '../geometry/vec';
 import { OPENING_DEFAULTS } from './defaults';
+import { LIMITS } from './limits';
 import { newId } from './ids';
 import { getWall, wallDirection, wallEnds, wallLength } from './queries';
 import type { Id, Opening, OpeningKind, Plan, Vec2 } from './types';
@@ -59,7 +60,7 @@ export function updateOpening(plan: Plan, id: Id, patch: OpeningPatch): Plan {
   const wall = getWall(plan, current.wallId);
   const merged = { ...current, ...patch };
   const len = wallLength(plan, wall);
-  const width = Math.max(0.2, Math.min(merged.width, len - 0.1));
+  const width = Math.max(0.2, Math.min(merged.width, len - 0.1, LIMITS.openingSize));
   const height = Math.max(0.2, Math.min(merged.height, wall.height));
   const sill = Math.max(0, Math.min(merged.sill, wall.height - height));
   const next: Opening = { ...merged, width, height, sill, offset: clampOffset(len, width, merged.offset) };

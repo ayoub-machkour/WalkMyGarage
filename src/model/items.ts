@@ -1,5 +1,6 @@
 import { catalogEntry } from '../catalog/catalog';
 import { newId } from './ids';
+import { clamp, LIMITS } from './limits';
 import type { Id, Item, Plan, Vec2 } from './types';
 
 export function createItem(type: string, at: Vec2, id: Id = newId('i')): Item {
@@ -30,10 +31,10 @@ export function updateItem(plan: Plan, id: Id, patch: ItemPatch): Plan {
   const next: Item = {
     ...item,
     ...patch,
-    width: Math.max(0.02, patch.width ?? item.width),
-    depth: Math.max(0.02, patch.depth ?? item.depth),
-    height: Math.max(0.005, patch.height ?? item.height),
-    elevation: Math.max(0, patch.elevation ?? item.elevation),
+    width: clamp(patch.width ?? item.width, 0.02, LIMITS.itemSize),
+    depth: clamp(patch.depth ?? item.depth, 0.02, LIMITS.itemSize),
+    height: clamp(patch.height ?? item.height, 0.005, LIMITS.itemSize),
+    elevation: clamp(patch.elevation ?? item.elevation, 0, LIMITS.itemElevation),
   };
   return { ...plan, items: { ...plan.items, [id]: next } };
 }

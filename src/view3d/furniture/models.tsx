@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { repeatCount } from '../../model/limits';
 import type { Item } from '../../model/types';
 import { Box, Cyl, Legs, MAT, Sphere } from './primitives';
 
@@ -15,7 +16,7 @@ export function itemModel(item: Item, hl: boolean): ReactNode {
     case 'round-column':
       return <Cyl p={[0, h / 2, 0]} r={w / 2} h={h} m={MAT.plaster} {...p} />;
     case 'stairs': {
-      const n = Math.max(3, Math.round(h / 0.175));
+      const n = Math.max(3, repeatCount(h / 0.175));
       const tread = d / n;
       return Array.from({ length: n }, (_, i) => {
         const top = ((i + 1) * h) / n;

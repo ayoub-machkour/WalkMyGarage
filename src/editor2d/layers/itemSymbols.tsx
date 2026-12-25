@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { catalogEntry } from '../../catalog/catalog';
+import { repeatCount } from '../../model/limits';
 import { palette } from '../../ui/theme';
 
 const LINE = '#6b6258';
@@ -25,7 +26,7 @@ export function itemSymbol(type: string, w: number, d: number, scale: number): R
       return <ellipse rx={hw} ry={hd} fill={palette.wall2d} />;
     case 'stairs': {
       const TREAD = 0.28;
-      const n = Math.max(2, Math.round(d / (TREAD * scale)));
+      const n = Math.max(2, repeatCount(d / (TREAD * scale)));
       return (
         <g>
           {box()}
