@@ -1,3 +1,4 @@
+import { drawOrder } from '../../model/platform';
 import { stepCount } from '../../model/stairs';
 import type { Id, Item } from '../../model/types';
 import { palette } from '../../ui/theme';
@@ -48,7 +49,7 @@ export function ItemsLayer({ vp, items, selected, hovered }: Props) {
   const selectedItems = items.filter((i) => selected.has(i.id));
   return (
     <g>
-      {items.map((item) => {
+      {drawOrder(items).map((item) => {
         const c = toScreen(vp, item);
         return (
           <g key={item.id} opacity={item.id === hovered && !selected.has(item.id) ? 0.85 : 1}>

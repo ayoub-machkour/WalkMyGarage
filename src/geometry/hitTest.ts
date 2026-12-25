@@ -1,4 +1,5 @@
 import { itemContains } from '../model/items';
+import { drawOrder } from '../model/platform';
 import { openingCenter } from '../model/openings';
 import { findNodeNear, wallEnds } from '../model/queries';
 import type { Id, Opening, Plan, Vec2 } from '../model/types';
@@ -42,7 +43,7 @@ export function hitTest(plan: Plan, p: Vec2, radius: number, rooms: readonly Roo
   }
 
   // Most recently added items sit on top.
-  const items = Object.values(plan.items);
+  const items = drawOrder(Object.values(plan.items));
   for (let i = items.length - 1; i >= 0; i--) {
     if (itemContains(items[i]!, p, radius * 0.5)) return { kind: 'item', id: items[i]!.id };
   }

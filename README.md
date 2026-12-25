@@ -76,6 +76,9 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
   fills your own drawing as a café (kitchen line and counter at the back, tables, TVs, AC
   units, cameras, glass shop front on a stone base, patio with tables and a tree). The
   original file is never changed; open the result with **Open...**.
+- **Base / podium:** the **Base / podium** item (Structure) is a raised floor you size
+  freely (width, depth, height). Anything standing on it, such as a sofa or a table, rises
+  to its top and follows when you change its height. Wall items (TVs, AC, cameras) stay put.
 - **Cutaway view:** the **Cutaway** button cuts walls at 1.2 m to look into the rooms.
 - **Measurements:** in any number field, Arrow Up / Down change the value by 1 cm
   (10 cm with Shift) and apply it at once.

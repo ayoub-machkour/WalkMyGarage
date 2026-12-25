@@ -1,4 +1,5 @@
 import type { Id, Item } from '../model/types';
+import { supportHeight } from '../model/platform';
 import { itemModel } from './furniture/models';
 import { SurfaceOverride } from './materials/SurfaceMaterial';
 import { RealisticModel } from './realistic/RealisticModel';
@@ -20,7 +21,7 @@ export function Items3D({ items, selected, onSelect }: Props) {
       {items.map((item) => (
         <group
           key={item.id}
-          position={[item.x, item.elevation, item.y]}
+          position={[item.x, item.elevation + supportHeight(item, items), item.y]}
           rotation={[0, -item.rotation, 0]}
           onClick={selectOnClick((additive) => onSelect(item.id, additive))}
         >

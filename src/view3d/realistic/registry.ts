@@ -26,7 +26,7 @@ const FILES: Record<string, ModelFile> = {
   'table-long': { file: 'table-square' },
   plant: { file: 'plant' },
   'pendant-lamp': { file: 'pendant-lamp' },
-  cctv: { file: 'cctv', quarterTurns: 2 },
+  cctv: { file: 'cctv' },
   'glass-cabinet': { file: 'glass-cabinet' },
   sideboard: { file: 'sideboard' },
   // Sketchfab, CC Attribution (credits in public/models/CREDITS-SKETCHFAB.md).

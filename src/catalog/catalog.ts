@@ -75,6 +75,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   { type: 'bed', name: 'Bed', category: 'living', width: 1.6, depth: 2.05, height: 0.9, keywords: 'lit' },
   { type: 'plant', name: 'Plant', category: 'decor', width: 0.5, depth: 0.5, height: 1.2, round: true, keywords: 'pot plante' },
   { type: 'tree', name: 'Tree', category: 'decor', width: 1.6, depth: 1.6, height: 4.0, round: true, keywords: 'arbre outdoor' },
+  { type: 'platform', name: 'Base / podium', category: 'structure', width: 3.0, depth: 2.0, height: 0.15, solid: false, keywords: 'base podium dais deck estrade plateforme socle raised floor' },
   { type: 'rug', name: 'Rug', category: 'decor', width: 2.0, depth: 1.4, height: 0.01, solid: false, keywords: 'tapis carpet' },
 ];
 

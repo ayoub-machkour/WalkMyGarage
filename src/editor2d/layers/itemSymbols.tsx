@@ -372,6 +372,13 @@ export function itemSymbol(type: string, w: number, d: number, scale: number, st
           <rect x={-hw - 3} y={-hd} width={w + 6} height={d} fill="none" stroke={C.soft} strokeWidth={0.8} strokeDasharray="1 2" />
         </g>
       );
+    case 'platform':
+      return (
+        <g>
+          {body('#e6dfd3', C.line, 1)}
+          {rect(-hw + 2, -hd + 2, w - 4, d - 4, 'none', C.soft, { strokeWidth: 0.8 })}
+        </g>
+      );
     case 'block':
       // A sketched footprint: solid fill with an inset dashed outline, like an extruded profile.
       return (
