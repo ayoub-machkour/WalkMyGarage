@@ -1,4 +1,5 @@
 import type { FloorFinish } from './finishes';
+import type { Surface } from './materials';
 
 /** All lengths are in metres. Plan coordinates: x to the right, y downward (screen). */
 
@@ -23,6 +24,8 @@ export interface Wall {
   readonly b: Id;
   readonly thickness: number;
   readonly height: number;
+  /** Own material; walls without one use the plan's wall material and colour. */
+  readonly surface?: Surface;
 }
 
 export type ShutterInfill = 'none' | 'glass' | 'door';
@@ -46,6 +49,8 @@ export interface Opening {
   readonly closed: boolean;
   /** Shutters: what fills the opening behind the curtain (shop front). */
   readonly infill: ShutterInfill;
+  /** Material of the main part: door leaf, window frame, shutter curtain. */
+  readonly surface?: Surface;
 }
 
 /** A placed object: structural column, stairs or furniture (see the catalog). */
@@ -65,6 +70,8 @@ export interface Item {
   readonly elevation: number;
   /** Locked items cannot be dragged (structural columns are locked by default). */
   readonly locked: boolean;
+  /** Replaces the model's own materials when set (e.g. a glass table, a marble column). */
+  readonly surface?: Surface;
 }
 
 export type CorniceProfile = 'cove' | 'ogee' | 'step' | 'flat';
@@ -102,8 +109,8 @@ export interface PlanSettings {
   readonly showRoof: boolean;
   readonly roofThickness: number;
   readonly cornice: CorniceSettings;
-  /** Paint colour of all walls. */
-  readonly wallColor: string;
+  /** Material of every wall that has no material of its own. */
+  readonly wallSurface: Surface;
   readonly defaultFloor: FloorFinish;
 }
 

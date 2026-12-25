@@ -27,7 +27,14 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
   on each side; double-click a distance (or use the panel) to type the exact value.
   While dragging, smart guides align it with other objects and wall faces.
 - **Garage doors:** motorised roller shutters with glass or door infill behind them.
-- **Realistic materials:** floor finishes per room, wall paint, soft shadows.
+- **Materials for everything:** pick a material and colour for any wall (or all walls),
+  door, window, garage door, column or piece of furniture: paint, plaster, concrete,
+  brick, stone, marble, terrazzo, zellige, terracotta, oak, walnut, clear or frosted glass
+  (drawn see-through), mirror, steel, black metal, aluminium, brass, fabric or leather.
+  Ten floor finishes per room; click a floor in 3D to change it.
+- **Cutaway view:** the **Cutaway** button cuts walls at 1.2 m to look into the rooms.
+- **Measurements:** in any number field, Arrow Up / Down change the value by 1 cm
+  (10 cm with Shift) and apply it at once.
 - **Undo/redo, auto-save** in the browser, JSON save/open, PNG export of both views.
 
 ## Shortcuts

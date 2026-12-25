@@ -1,8 +1,11 @@
 import { useGLTF } from '@react-three/drei';
-import { Component, Suspense, useMemo, type ReactNode } from 'react';
+import { useThree } from '@react-three/fiber';
+import { Component, Suspense, useEffect, useMemo, type ReactNode } from 'react';
 import { Box3, EdgesGeometry, BoxGeometry, type Mesh, type Object3D } from 'three';
 import type { Item } from '../../model/types';
 import { palette } from '../../ui/theme';
+import { lookMaterial } from '../materials/SurfaceMaterial';
+import { surfaceLook } from '../materials/surfaceLook';
 import { fitToBox, type Bounds } from './fit';
 import type { RealisticModelRef } from './registry';
 
@@ -41,6 +44,7 @@ function Loaded({ url, turn, item }: { url: string; turn: boolean; item: Item })
     });
     return copy;
   }, [scene]);
+  useSurfaceOn(instance, item);
   const fit = fitToBox(boundsOf(scene), item);
   // The fitted box is centred on the origin, so a half turn keeps it in place.
   return (
@@ -48,6 +52,34 @@ function Loaded({ url, turn, item }: { url: string; turn: boolean; item: Item })
       <primitive object={instance} scale={fit.scale} position={fit.position} />
     </group>
   );
+}
+
+/** Paints every mesh of a loaded model with the item's chosen surface, or restores the model's own materials. */
+function useSurfaceOn(instance: Object3D, item: Item) {
+  const material = item.surface?.material;
+  const color = item.surface?.color;
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    if (!material) return;
+    const override = lookMaterial(surfaceLook({ material, color: color ?? null }));
+    const own = new Map<Mesh, Mesh['material']>();
+    instance.traverse((o) => {
+      const mesh = o as Mesh;
+      if (!mesh.isMesh) return;
+      own.set(mesh, mesh.material);
+      mesh.material = override;
+      mesh.castShadow = override.opacity === 1;
+    });
+    invalidate();
+    return () => {
+      for (const [mesh, m] of own) {
+        mesh.material = m;
+        mesh.castShadow = true;
+      }
+      override.dispose();
+      invalidate();
+    };
+  }, [instance, material, color, invalidate]);
 }
 
 /** Outline of the object's box, drawn when it is selected. */

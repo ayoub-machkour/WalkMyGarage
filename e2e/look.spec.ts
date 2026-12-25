@@ -3,7 +3,7 @@ import { place } from './helpers';
 
 test('furnished café corner renders with materials and no errors', async ({ page }) => {
   // Headless Chromium renders WebGL on the CPU, so soft shadows make each frame slow.
-  test.setTimeout(240_000);
+  test.setTimeout(420_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));

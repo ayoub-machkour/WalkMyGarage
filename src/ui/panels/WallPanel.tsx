@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { wallLength } from '../../model/queries';
 import { setWallLength } from '../../model/stretch';
 import type { Id } from '../../model/types';
+import { setAllWallsSurface, setWallSurface, wallSurface } from '../../model/surfaces';
 import { deleteWall, updateWall } from '../../model/walls';
 import { usePlanStore } from '../../store/planStore';
 import { NumberField } from '../NumberField';
+import { SurfacePicker } from '../SurfacePicker';
 import { Section } from './Section';
 
 export function WallPanel({ id }: { id: Id }) {
@@ -23,6 +25,16 @@ export function WallPanel({ id }: { id: Id }) {
       </div>
       <NumberField label="Thickness" value={wall.thickness} min={0.05} max={2} onCommit={(v) => apply((p) => updateWall(p, id, { thickness: v }))} />
       <NumberField label="Height" value={wall.height} min={0.3} max={20} onCommit={(v) => apply((p) => updateWall(p, id, { height: v }))} />
+      <div className="field-group-title">Finish</div>
+      <SurfacePicker
+        value={wall.surface}
+        fallback={plan.settings.wallSurface}
+        defaultLabel="Same as all walls"
+        onChange={(s) => apply((p) => setWallSurface(p, id, s))}
+      />
+      <button className="btn" onClick={() => apply((p) => setAllWallsSurface(p, wallSurface(p, p.walls[id]!)))}>
+        Use this finish on all walls
+      </button>
     </Section>
   );
 }

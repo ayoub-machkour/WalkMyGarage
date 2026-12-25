@@ -1,6 +1,7 @@
 import { DEFAULT_SETTINGS } from './defaults';
 import { isFloorFinish, type FloorFinish } from './finishes';
 import { LIMITS } from './limits';
+import { parseSurface, type Surface } from './materials';
 import type { CorniceProfile, CorniceSettings, Item, Opening, Plan, PlanSettings, Underlay } from './types';
 
 export const FILE_FORMAT = 'walkmygarage-plan';
@@ -26,6 +27,12 @@ function check(condition: boolean, message: string): asserts condition {
 const num = (v: unknown, fallback: number, min: number, max: number) => (isNum(v) && v >= min && v <= max ? v : fallback);
 const bool = (v: unknown, fallback: boolean) => (typeof v === 'boolean' ? v : fallback);
 
+/** `{ surface }` when the raw value is a valid surface, else nothing (the field stays absent). */
+function withSurface(raw: unknown): { surface?: Surface } {
+  const surface = parseSurface(raw);
+  return surface ? { surface } : {};
+}
+
 function parseCornice(raw: unknown): CorniceSettings {
   const c = isRecord(raw) ? raw : {};
   const d = DEFAULT_SETTINGS.cornice;
@@ -49,7 +56,10 @@ function parseSettings(raw: unknown): PlanSettings {
     showRoof: bool(s.showRoof, d.showRoof),
     roofThickness: num(s.roofThickness, d.roofThickness, 0.02, 2),
     cornice: parseCornice(s.cornice),
-    wallColor: typeof s.wallColor === 'string' && HEX_COLOR.test(s.wallColor) ? s.wallColor : d.wallColor,
+    // Older files only had a paint colour.
+    wallSurface:
+      parseSurface(s.wallSurface) ??
+      (typeof s.wallColor === 'string' && HEX_COLOR.test(s.wallColor) ? { material: 'paint', color: s.wallColor } : d.wallSurface),
     defaultFloor: isFloorFinish(s.defaultFloor) ? s.defaultFloor : d.defaultFloor,
   };
 }
@@ -88,6 +98,7 @@ function parseOpening(id: string, o: unknown, wallIds: ReadonlySet<string>): Ope
     flip: bool(o.flip, false),
     closed: bool(o.closed, false),
     infill: o.infill === 'glass' || o.infill === 'door' ? o.infill : 'none',
+    ...withSurface(o.surface),
   };
 }
 
@@ -109,6 +120,7 @@ function parseItem(id: string, raw: unknown): Item {
     height: height as number,
     elevation: Math.max(0, elevation as number),
     locked: bool(raw.locked, false),
+    ...withSurface(raw.surface),
   };
 }
 
@@ -135,7 +147,7 @@ export function parsePlan(text: string): Plan {
     check(isRecord(w) && w.id === id, `bad wall ${id}`);
     check(typeof w.a === 'string' && w.a in nodes && typeof w.b === 'string' && w.b in nodes && w.a !== w.b, `wall ${id} references a missing corner`);
     check(isNum(w.thickness) && w.thickness > 0 && isNum(w.height) && w.height > 0, `wall ${id} has bad dimensions`);
-    (walls as Record<string, unknown>)[id] = { id, a: w.a, b: w.b, thickness: w.thickness, height: w.height };
+    (walls as Record<string, unknown>)[id] = { id, a: w.a, b: w.b, thickness: w.thickness, height: w.height, ...withSurface(w.surface) };
   }
   const wallIds = new Set(Object.keys(walls));
   const openings: Record<string, Opening> = {};

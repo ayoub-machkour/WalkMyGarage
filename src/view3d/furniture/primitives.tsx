@@ -1,5 +1,6 @@
 import { RoundedBox } from '@react-three/drei';
 import type { ReactNode } from 'react';
+import { SurfaceMaterial, useSurfaceOverride } from '../materials/SurfaceMaterial';
 import { surfaceTexture, type SurfaceKind } from '../materials/textures';
 
 export type V3 = [number, number, number];
@@ -48,7 +49,10 @@ export const MAT = {
 
 const HIGHLIGHT = '#c2673f';
 
+/** A model part's own material, or the item's chosen surface when one is set. */
 export function Mat({ m, highlight }: { m: MaterialProps; highlight?: boolean }) {
+  const override = useSurfaceOverride();
+  if (override) return <SurfaceMaterial surface={override} highlight={highlight} />;
   const map = m.tex ? surfaceTexture(m.tex) : null;
   const transparent = m.opacity !== undefined && m.opacity < 1;
   return (

@@ -41,34 +41,109 @@ function tiles(ctx: CanvasRenderingContext2D, px: number, rand: () => number, n:
   }
 }
 
-const SPECS: Record<FloorFinish | 'plaster', Spec> = {
+/** Wood planks 20 cm wide, staggered, with grain; `tone` is [hue, saturation, lightness]. */
+function planks(ctx: CanvasRenderingContext2D, px: number, rand: () => number, [hue, sat, light]: [number, number, number]) {
+  const rows = 12;
+  const h = px / rows;
+  for (let r = 0; r < rows; r++) {
+    let x = -rand() * px * 0.5;
+    while (x < px) {
+      const len = px * (0.35 + rand() * 0.4);
+      ctx.fillStyle = hsl(hue + rand() * 6, sat + rand() * 10, light + rand() * 9);
+      ctx.fillRect(x, r * h, len, h);
+      for (let g = 0; g < 7; g++) {
+        ctx.strokeStyle = `rgba(60, 35, 20, ${0.05 + rand() * 0.1})`;
+        ctx.lineWidth = 1 + rand() * 1.5;
+        const y = r * h + rand() * h;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.bezierCurveTo(x + len * 0.3, y + (rand() - 0.5) * 6, x + len * 0.7, y + (rand() - 0.5) * 6, x + len, y);
+        ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(50, 30, 20, 0.35)';
+      ctx.fillRect(x, r * h, 1.5, h);
+      x += len;
+    }
+    ctx.fillStyle = 'rgba(50, 30, 20, 0.3)';
+    ctx.fillRect(0, r * h, px, 1.5);
+  }
+}
+
+/** Marble veins across the whole image. */
+function veins(ctx: CanvasRenderingContext2D, px: number, rand: () => number, count: number) {
+  for (let v = 0; v < count; v++) {
+    ctx.strokeStyle = `rgba(${120 + rand() * 40}, ${120 + rand() * 30}, ${125 + rand() * 30}, ${0.15 + rand() * 0.25})`;
+    ctx.lineWidth = 0.6 + rand() * 2.2;
+    let x = rand() * px;
+    let y = 0;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    while (y < px) {
+      x += (rand() - 0.5) * 60;
+      y += 20 + rand() * 40;
+      ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+}
+
+/** Everything drawn with UVs in metres: floors, walls and large surfaces. */
+export type TextureKind = FloorFinish | 'plaster' | 'brick';
+
+const SPECS: Record<TextureKind, Spec> = {
   oak: {
     size: 2.4,
+    draw: (ctx, px, rand) => planks(ctx, px, rand, [30, 38, 58]),
+  },
+  walnut: {
+    size: 2.4,
+    draw: (ctx, px, rand) => planks(ctx, px, rand, [24, 34, 30]),
+  },
+  marble: {
+    size: 1.6,
     draw(ctx, px, rand) {
-      const rows = 12; // 20 cm planks
-      const h = px / rows;
-      for (let r = 0; r < rows; r++) {
-        let x = -rand() * px * 0.5;
-        while (x < px) {
-          const len = px * (0.35 + rand() * 0.4);
-          ctx.fillStyle = hsl(30 + rand() * 6, 38 + rand() * 10, 58 + rand() * 9);
-          ctx.fillRect(x, r * h, len, h);
-          for (let g = 0; g < 7; g++) {
-            ctx.strokeStyle = `rgba(110, 70, 40, ${0.05 + rand() * 0.08})`;
-            ctx.lineWidth = 1 + rand() * 1.5;
-            const y = r * h + rand() * h;
-            ctx.beginPath();
-            ctx.moveTo(x, y);
-            ctx.bezierCurveTo(x + len * 0.3, y + (rand() - 0.5) * 6, x + len * 0.7, y + (rand() - 0.5) * 6, x + len, y);
-            ctx.stroke();
-          }
-          ctx.fillStyle = 'rgba(80, 50, 30, 0.35)';
-          ctx.fillRect(x, r * h, 1.5, h);
-          x += len;
+      tiles(ctx, px, rand, 2, () => hsl(40, 12 + rand() * 4, 92 + rand() * 3), '#d9d4cc', 2);
+      veins(ctx, px, rand, 12);
+    },
+  },
+  checker: {
+    size: 0.8,
+    draw(ctx, px) {
+      const n = 4;
+      const s = px / n;
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          ctx.fillStyle = (i + j) % 2 ? '#24272a' : '#efebe4';
+          ctx.fillRect(i * s, j * s, s, s);
         }
-        ctx.fillStyle = 'rgba(80, 50, 30, 0.3)';
-        ctx.fillRect(0, r * h, px, 1.5);
       }
+    },
+  },
+  epoxy: {
+    size: 3.0,
+    draw(ctx, px, rand) {
+      ctx.fillStyle = '#9da3a6';
+      ctx.fillRect(0, 0, px, px);
+      speckle(ctx, px, rand, 700, ['rgba(255,255,255,0.08)', 'rgba(40,45,50,0.08)'], 2);
+    },
+  },
+  brick: {
+    size: 1.2,
+    draw(ctx, px, rand) {
+      // 24 x 7 cm bricks in running bond, 1 cm joints.
+      ctx.fillStyle = '#d7cbbd';
+      ctx.fillRect(0, 0, px, px);
+      const rows = 15;
+      const h = px / rows;
+      const w = h * (24 / 8);
+      const gap = Math.max(2, h * 0.14);
+      for (let r = 0; r < rows; r++) {
+        for (let x = r % 2 ? -w / 2 : 0; x < px; x += w) {
+          ctx.fillStyle = hsl(12 + rand() * 10, 45 + rand() * 15, 40 + rand() * 12);
+          ctx.fillRect(x + gap / 2, r * h + gap / 2, w - gap, h - gap);
+        }
+      }
+      speckle(ctx, px, rand, 1200, ['rgba(40,20,10,0.15)', 'rgba(255,230,210,0.12)'], 2);
     },
   },
   stone: {
@@ -152,20 +227,7 @@ const SURFACES: Record<SurfaceKind, Spec> = {
       ctx.fillStyle = '#f3f1ec';
       ctx.fillRect(0, 0, px, px);
       speckle(ctx, px, rand, 900, ['rgba(160,155,150,0.08)', 'rgba(255,255,255,0.4)'], 3);
-      for (let v = 0; v < 9; v++) {
-        ctx.strokeStyle = `rgba(${120 + rand() * 40}, ${120 + rand() * 30}, ${125 + rand() * 30}, ${0.15 + rand() * 0.25})`;
-        ctx.lineWidth = 0.6 + rand() * 2.2;
-        let x = rand() * px;
-        let y = 0;
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        while (y < px) {
-          x += (rand() - 0.5) * 60;
-          y += 20 + rand() * 40;
-          ctx.lineTo(x, y);
-        }
-        ctx.stroke();
-      }
+      veins(ctx, px, rand, 9);
     },
   },
   walnut: {
@@ -223,7 +285,7 @@ function buildTexture(key: string, spec: Spec): Texture | null {
  * Procedural texture (no downloads). Geometry carries UVs in metres, so the
  * texture repeats once per `size` metres. Returns null where canvas 2D is unavailable.
  */
-export function finishTexture(kind: FloorFinish | 'plaster'): Texture | null {
+export function finishTexture(kind: TextureKind): Texture | null {
   return buildTexture(kind, SPECS[kind]);
 }
 
@@ -239,4 +301,8 @@ export const FINISH_ROUGHNESS: Record<FloorFinish, number> = {
   concrete: 0.45,
   zellige: 0.2,
   terracotta: 0.75,
+  walnut: 0.5,
+  marble: 0.15,
+  checker: 0.3,
+  epoxy: 0.25,
 };

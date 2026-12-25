@@ -24,4 +24,14 @@ describe('App', () => {
     act(() => usePlanStore.getState().select({ kind: 'wall', id: wallId }));
     expect(screen.getByText('Keep fixed')).toBeInTheDocument();
   });
+
+  it('gives a selected wall its own material from the panel', () => {
+    render(<App />);
+    const wallId = Object.keys(usePlanStore.getState().plan.walls)[0]!;
+    act(() => usePlanStore.getState().select({ kind: 'wall', id: wallId }));
+    fireEvent.change(screen.getByRole('combobox', { name: 'Material' }), { target: { value: 'glass' } });
+    expect(usePlanStore.getState().plan.walls[wallId]!.surface).toEqual({ material: 'glass', color: null });
+    fireEvent.change(screen.getByLabelText('Colour'), { target: { value: '#336699' } });
+    expect(usePlanStore.getState().plan.walls[wallId]!.surface).toEqual({ material: 'glass', color: '#336699' });
+  });
 });

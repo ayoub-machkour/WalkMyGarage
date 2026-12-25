@@ -1,8 +1,21 @@
+import type { ThreeElements } from '@react-three/fiber';
 import { openingFrame } from '../geometry/wallPieces';
+import { OPENING_SURFACES } from '../model/defaults';
 import { repeatCount } from '../model/limits';
 import type { Opening, Plan } from '../model/types';
 import { palette } from '../ui/theme';
+import { useCut } from './cutaway';
+import { SurfaceMaterial } from './materials/SurfaceMaterial';
 import { selectOnClick } from './selectOnClick';
+
+/** Standard and glass materials that follow the cutaway view. */
+function Std(props: ThreeElements['meshStandardMaterial']) {
+  return <meshStandardMaterial {...props} clippingPlanes={useCut()} clipShadows />;
+}
+
+function Phys(props: ThreeElements['meshPhysicalMaterial']) {
+  return <meshPhysicalMaterial {...props} clippingPlanes={useCut()} clipShadows />;
+}
 
 const FRAME = 0.05;
 const LEAF = 0.04;
@@ -15,21 +28,20 @@ function placement(plan: Plan, o: Opening) {
 
 function Door({ plan, o, selected }: { plan: Plan; o: Opening; selected: boolean }) {
   const { x, z, yaw, thickness } = placement(plan, o);
-  const wood = selected ? palette.accent : palette.wood;
   return (
     <group position={[x, 0, z]} rotation={[0, yaw, 0]}>
       <mesh position={[0, o.height / 2, 0]} castShadow>
         <boxGeometry args={[o.width - 2 * FRAME, o.height - FRAME, LEAF]} />
-        <meshStandardMaterial color={wood} roughness={0.6} />
+        <SurfaceMaterial surface={o.surface ?? OPENING_SURFACES.door} highlight={selected} />
       </mesh>
       <mesh position={[0, o.height - FRAME / 2, 0]}>
         <boxGeometry args={[o.width, FRAME, thickness + 0.01]} />
-        <meshStandardMaterial color={palette.plaster} />
+        <Std color={palette.plaster} />
       </mesh>
       {[-1, 1].map((side) => (
         <mesh key={side} position={[(side * (o.width - FRAME)) / 2, o.height / 2, 0]}>
           <boxGeometry args={[FRAME, o.height, thickness + 0.01]} />
-          <meshStandardMaterial color={palette.plaster} />
+          <Std color={palette.plaster} />
         </mesh>
       ))}
     </group>
@@ -38,30 +50,30 @@ function Door({ plan, o, selected }: { plan: Plan; o: Opening; selected: boolean
 
 function Window({ plan, o, selected }: { plan: Plan; o: Opening; selected: boolean }) {
   const { x, z, yaw, thickness } = placement(plan, o);
-  const frameColor = selected ? palette.accent : '#f7f3ec';
+  const frame = <SurfaceMaterial surface={o.surface ?? OPENING_SURFACES.window} highlight={selected} />;
   const cy = o.sill + o.height / 2;
   return (
     <group position={[x, 0, z]} rotation={[0, yaw, 0]}>
       <mesh position={[0, cy, 0]}>
         <boxGeometry args={[o.width - 2 * FRAME, o.height - 2 * FRAME, 0.012]} />
-        <meshPhysicalMaterial color={palette.glass} transparent opacity={0.35} roughness={0.05} metalness={0.1} />
+        <Phys color={palette.glass} transparent opacity={0.35} roughness={0.05} metalness={0.1} />
       </mesh>
       {[o.sill + FRAME / 2, o.sill + o.height - FRAME / 2].map((y) => (
         <mesh key={y} position={[0, y, 0]}>
           <boxGeometry args={[o.width, FRAME, thickness * 0.6]} />
-          <meshStandardMaterial color={frameColor} />
+          {frame}
         </mesh>
       ))}
       {[-1, 1].map((side) => (
         <mesh key={side} position={[(side * (o.width - FRAME)) / 2, cy, 0]}>
           <boxGeometry args={[FRAME, o.height, thickness * 0.6]} />
-          <meshStandardMaterial color={frameColor} />
+          {frame}
         </mesh>
       ))}
       {/* Exterior sill ledge */}
       <mesh position={[0, o.sill - 0.02, 0]}>
         <boxGeometry args={[o.width + 0.1, 0.04, thickness + 0.06]} />
-        <meshStandardMaterial color={palette.plaster} />
+        <Std color={palette.plaster} />
       </mesh>
     </group>
   );
@@ -77,30 +89,30 @@ function Storefront({ o }: { o: Opening }) {
     <group>
       <mesh position={[0, cy, 0]}>
         <boxGeometry args={[o.width - 0.08, o.height - 0.08, 0.012]} />
-        <meshPhysicalMaterial color={palette.glass} transparent opacity={0.3} roughness={0.05} metalness={0.1} />
+        <Phys color={palette.glass} transparent opacity={0.3} roughness={0.05} metalness={0.1} />
       </mesh>
       {[o.sill + 0.03, o.sill + o.height - 0.03].map((y) => (
         <mesh key={y} position={[0, y, 0]}>
           <boxGeometry args={[o.width, 0.06, 0.06]} />
-          <meshStandardMaterial {...frame} />
+          <Std {...frame} />
         </mesh>
       ))}
       {[-1, 1, ...(o.infill === 'door' ? [0] : [])].map((s) => (
         <mesh key={s} position={[(s * (o.width - 0.06)) / 2, cy, 0]}>
           <boxGeometry args={[0.06, o.height, 0.06]} />
-          <meshStandardMaterial {...frame} />
+          <Std {...frame} />
         </mesh>
       ))}
       {o.infill === 'door' && (
         <>
           <mesh position={[0, Math.min(2.4, o.height - 0.1), 0]}>
             <boxGeometry args={[o.width, 0.05, 0.06]} />
-            <meshStandardMaterial {...frame} />
+            <Std {...frame} />
           </mesh>
           {[-1, 1].map((s) => (
             <mesh key={`h${s}`} position={[s * 0.12, o.sill + 1.05, 0.05]}>
               <boxGeometry args={[0.025, 0.5, 0.025]} />
-              <meshStandardMaterial color="#c3c7ca" metalness={0.7} roughness={0.3} />
+              <Std color="#c3c7ca" metalness={0.7} roughness={0.3} />
             </mesh>
           ))}
         </>
@@ -108,7 +120,6 @@ function Storefront({ o }: { o: Opening }) {
     </group>
   );
 }
-const metal = { color: '#b9bec2', metalness: 0.55, roughness: 0.42 } as const;
 
 /** Motorised roller shutter: ribbed curtain when closed, roller box and rails always. */
 function Shutter({ plan, o, selected }: { plan: Plan; o: Opening; selected: boolean }) {
@@ -117,30 +128,30 @@ function Shutter({ plan, o, selected }: { plan: Plan; o: Opening; selected: bool
   const face = side * (thickness / 2 + 0.04);
   const head = o.sill + o.height;
   const slats = o.closed ? repeatCount(o.height / SLAT) : 0;
-  const color = selected ? palette.accent : metal.color;
+  const steel = <SurfaceMaterial surface={o.surface ?? OPENING_SURFACES.shutter} highlight={selected} />;
   return (
     <group position={[x, 0, z]} rotation={[0, yaw, 0]}>
       {Array.from({ length: slats }, (_, i) => (
         <mesh key={i} position={[0, o.sill + (i + 0.5) * (o.height / slats), face]} castShadow>
           <boxGeometry args={[o.width, (o.height / slats) * 0.9, 0.035]} />
-          <meshStandardMaterial {...metal} color={color} />
+          {steel}
         </mesh>
       ))}
       {/* Bottom bar shows under the box when the shutter is rolled up. */}
       <mesh position={[0, o.closed ? o.sill + 0.03 : head - 0.04, face]}>
         <boxGeometry args={[o.width, 0.06, 0.06]} />
-        <meshStandardMaterial {...metal} color="#8f969b" />
+        {steel}
       </mesh>
       {[-1, 1].map((s) => (
         <mesh key={s} position={[(s * (o.width + 0.06)) / 2, o.sill + o.height / 2, face]}>
           <boxGeometry args={[0.06, o.height, 0.08]} />
-          <meshStandardMaterial {...metal} color="#9aa1a6" />
+          {steel}
         </mesh>
       ))}
       {o.infill !== 'none' && <Storefront o={o} />}
       <mesh position={[0, head + 0.16, face + side * 0.12]} castShadow>
         <boxGeometry args={[o.width + 0.16, 0.32, 0.32]} />
-        <meshStandardMaterial {...metal} color="#a7adb1" />
+        {steel}
       </mesh>
     </group>
   );

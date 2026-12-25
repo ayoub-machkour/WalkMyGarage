@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { repeatCount } from '../../model/limits';
 import type { Item } from '../../model/types';
-import { Arc, BarX, Box, Cyl, Legs, MAT, RBox, Sphere, type MaterialProps } from './primitives';
+import { Arc, BarX, Box, Cyl, Legs, Mat, MAT, RBox, Sphere, type MaterialProps } from './primitives';
 
 type P = { hl: boolean };
 
@@ -103,7 +103,7 @@ export function itemModel(item: Item, hl: boolean): ReactNode {
           <Cyl p={[0, (h - 0.05) / 2, 0]} r={0.025} h={h - 0.05} m={MAT.black} {...p} />
           <mesh position={[0, 0.28, 0]} rotation={[Math.PI / 2, 0, 0]}>
             <torusGeometry args={[w * 0.33, 0.01, 8, 28]} />
-            <meshStandardMaterial {...MAT.brass} />
+            <Mat m={MAT.brass} />
           </mesh>
           <Cyl p={[0, 0.012, 0]} r={w * 0.42} h={0.024} m={MAT.black} {...p} />
         </>

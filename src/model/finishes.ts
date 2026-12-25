@@ -1,15 +1,29 @@
 import type { Plan } from './types';
 
 /** Floor finishes the user can pick per room. */
-export type FloorFinish = 'oak' | 'stone' | 'terrazzo' | 'concrete' | 'zellige' | 'terracotta';
+export type FloorFinish =
+  | 'oak'
+  | 'walnut'
+  | 'stone'
+  | 'marble'
+  | 'terrazzo'
+  | 'concrete'
+  | 'epoxy'
+  | 'zellige'
+  | 'terracotta'
+  | 'checker';
 
 export const FLOOR_FINISHES: { id: FloorFinish; label: string }[] = [
   { id: 'oak', label: 'Oak planks' },
+  { id: 'walnut', label: 'Dark walnut planks' },
   { id: 'stone', label: 'Beige stone tiles' },
+  { id: 'marble', label: 'White marble slabs' },
   { id: 'terrazzo', label: 'Terrazzo' },
   { id: 'concrete', label: 'Polished concrete' },
+  { id: 'epoxy', label: 'Grey epoxy resin' },
   { id: 'zellige', label: 'Zellige tiles' },
   { id: 'terracotta', label: 'Terracotta tiles' },
+  { id: 'checker', label: 'Black and white checker' },
 ];
 
 export const isFloorFinish = (v: unknown): v is FloorFinish => FLOOR_FINISHES.some((f) => f.id === v);

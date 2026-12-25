@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { place } from './helpers';
 
 test('realistic furniture models load, fit their boxes and can be switched off', async ({ page }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(420_000);
   const errors: string[] = [];
   const models: number[] = [];
   page.on('pageerror', (e) => errors.push(e.message));

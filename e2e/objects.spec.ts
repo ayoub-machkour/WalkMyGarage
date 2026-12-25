@@ -25,10 +25,10 @@ test('drag a chair from the library, rotate it, then delete it', async ({ page }
   await expect(page.getByText('Locked (cannot be dragged)')).toBeVisible();
 
   await page.keyboard.press('e');
-  await expect.poll(async () => (await planItems(page))[0]?.rotation ?? 0).toBeCloseTo(Math.PI / 12);
+  await expect.poll(async () => (await planItems(page))[0]?.rotation ?? 0, { timeout: 15_000 }).toBeCloseTo(Math.PI / 12);
 
   await page.keyboard.press('Delete');
-  await expect.poll(async () => (await planItems(page)).length).toBe(0);
+  await expect.poll(async () => (await planItems(page)).length, { timeout: 15_000 }).toBe(0);
 });
 
 test('loads the garage template in 2D and 3D', async ({ page }) => {

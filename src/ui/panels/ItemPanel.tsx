@@ -1,9 +1,12 @@
 import { catalogEntry } from '../../catalog/catalog';
 import { itemClearances, setClearance, type Side } from '../../geometry/clearance';
+import { ITEM_PAINT } from '../../model/defaults';
 import { deleteItem, duplicateItem, rotateItem, updateItem, type ItemPatch } from '../../model/items';
+import { setItemSurface } from '../../model/surfaces';
 import type { Id } from '../../model/types';
 import { usePlanStore } from '../../store/planStore';
 import { NumberField } from '../NumberField';
+import { SurfacePicker } from '../SurfacePicker';
 import { Section } from './Section';
 
 const SIDE_LABEL: Record<Side, string> = { left: 'To left wall', right: 'To right wall', up: 'To top wall', down: 'To bottom wall' };
@@ -57,6 +60,13 @@ export function ItemPanel({ id }: { id: Id }) {
         <input type="checkbox" checked={item.locked} onChange={(e) => set({ locked: e.target.checked })} />
         Locked (cannot be dragged)
       </label>
+      <div className="field-group-title">Finish</div>
+      <SurfacePicker
+        value={item.surface}
+        fallback={ITEM_PAINT}
+        defaultLabel="Model's own materials"
+        onChange={(s) => apply((p) => setItemSurface(p, id, s))}
+      />
     </Section>
   );
 }

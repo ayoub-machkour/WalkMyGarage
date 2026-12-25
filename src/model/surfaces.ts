@@ -1,0 +1,34 @@
+import type { Surface } from './materials';
+import type { Id, Plan, Wall } from './types';
+
+/** Copy of `o` with `surface` set, or without the field when `surface` is null. */
+function withSurface<T extends { readonly surface?: Surface }>(o: T, surface: Surface | null): T {
+  const { surface: _old, ...rest } = o;
+  return (surface ? { ...rest, surface } : rest) as T;
+}
+
+/** The material a wall shows: its own, else the plan's wall material. */
+export function wallSurface(plan: Plan, wall: Wall): Surface {
+  return wall.surface ?? plan.settings.wallSurface;
+}
+
+export function setWallSurface(plan: Plan, id: Id, surface: Surface | null): Plan {
+  const wall = plan.walls[id];
+  return wall ? { ...plan, walls: { ...plan.walls, [id]: withSurface(wall, surface) } } : plan;
+}
+
+/** Give every wall the same material: it becomes the plan default and per-wall choices are cleared. */
+export function setAllWallsSurface(plan: Plan, surface: Surface): Plan {
+  const walls = Object.fromEntries(Object.entries(plan.walls).map(([id, w]) => [id, withSurface(w, null)]));
+  return { ...plan, walls, settings: { ...plan.settings, wallSurface: surface } };
+}
+
+export function setOpeningSurface(plan: Plan, id: Id, surface: Surface | null): Plan {
+  const o = plan.openings[id];
+  return o ? { ...plan, openings: { ...plan.openings, [id]: withSurface(o, surface) } } : plan;
+}
+
+export function setItemSurface(plan: Plan, id: Id, surface: Surface | null): Plan {
+  const item = plan.items[id];
+  return item ? { ...plan, items: { ...plan.items, [id]: withSurface(item, surface) } } : plan;
+}

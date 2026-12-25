@@ -1,7 +1,10 @@
+import { OPENING_SURFACES } from '../../model/defaults';
 import { deleteOpening, updateOpening } from '../../model/openings';
+import { setOpeningSurface } from '../../model/surfaces';
 import type { Id, ShutterInfill } from '../../model/types';
 import { usePlanStore } from '../../store/planStore';
 import { NumberField } from '../NumberField';
+import { SurfacePicker } from '../SurfacePicker';
 import { Section } from './Section';
 
 export function OpeningPanel({ id }: { id: Id }) {
@@ -45,6 +48,13 @@ export function OpeningPanel({ id }: { id: Id }) {
           </label>
         </>
       )}
+      <div className="field-group-title">{{ door: 'Door leaf', window: 'Window frame', shutter: 'Shutter curtain' }[o.kind]}</div>
+      <SurfacePicker
+        value={o.surface}
+        fallback={OPENING_SURFACES[o.kind]}
+        defaultLabel="Standard"
+        onChange={(s) => apply((p) => setOpeningSurface(p, id, s))}
+      />
     </Section>
   );
 }

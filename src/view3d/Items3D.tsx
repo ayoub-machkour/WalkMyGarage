@@ -1,5 +1,6 @@
 import type { Id, Item } from '../model/types';
 import { itemModel } from './furniture/models';
+import { SurfaceOverride } from './materials/SurfaceMaterial';
 import { RealisticModel } from './realistic/RealisticModel';
 import { realisticModel } from './realistic/registry';
 import { selectOnClick } from './selectOnClick';
@@ -23,12 +24,14 @@ export function Items3D({ items, selected, onSelect }: Props) {
           rotation={[0, -item.rotation, 0]}
           onClick={selectOnClick(() => onSelect(item.id))}
         >
-          {(() => {
-            const isSelected = item.id === selected;
-            const model = realistic ? realisticModel(item.type) : null;
-            if (!model) return itemModel(item, isSelected);
-            return <RealisticModel model={model} item={item} selected={isSelected} fallback={itemModel(item, false)} />;
-          })()}
+          <SurfaceOverride.Provider value={item.surface ?? null}>
+            {(() => {
+              const isSelected = item.id === selected;
+              const model = realistic ? realisticModel(item.type) : null;
+              if (!model) return itemModel(item, isSelected);
+              return <RealisticModel model={model} item={item} selected={isSelected} fallback={itemModel(item, false)} />;
+            })()}
+          </SurfaceOverride.Provider>
         </group>
       ))}
     </group>

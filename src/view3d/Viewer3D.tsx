@@ -1,11 +1,13 @@
 import { OrbitControls } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
+import type { Plane } from 'three';
 import { derivePlanGeometry } from '../geometry/derive';
 import { updateSettings } from '../model/settings';
 import { usePlanStore } from '../store/planStore';
 import { registerSnapshotSource } from '../ui/snapshot';
 import { CameraRig } from './CameraRig';
+import { CUT_PLANES, CutPlanes } from './cutaway';
 import { Cornice3D } from './Cornice3D';
 import { Floors3D } from './Floors3D';
 import { Items3D } from './Items3D';
@@ -17,6 +19,8 @@ import { Stage } from './Stage';
 import { useViewStore } from './viewStore';
 import { Walls3D } from './Walls3D';
 
+const NO_PLANES: Plane[] = [];
+
 /** Live 3D model of the plan; rebuilt from the same derived geometry as the 2D view. */
 export function Viewer3D() {
   const plan = usePlanStore((s) => s.plan);
@@ -25,6 +29,8 @@ export function Viewer3D() {
   const apply = usePlanStore((s) => s.apply);
   const realistic = useViewStore((s) => s.realistic);
   const toggleRealistic = useViewStore((s) => s.toggleRealistic);
+  const cutaway = useViewStore((s) => s.cutaway);
+  const toggleCutaway = useViewStore((s) => s.toggleCutaway);
   const geometry = useMemo(() => derivePlanGeometry(plan), [plan]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const downAt = useRef<{ x: number; y: number } | null>(null);
@@ -47,18 +53,29 @@ export function Viewer3D() {
         gl={{ preserveDrawingBuffer: true, antialias: true, toneMappingExposure: 0.95 }}
         camera={{ position: frame.camera, fov: 40, near: 0.1, far: 500 }}
         onPointerMissed={(e) => isClick(downAt.current, e) && select(null)}
+        onCreated={({ gl }) => (gl.localClippingEnabled = true)}
       >
         <Stage frame={frame} />
-        <Floors3D plan={plan} rooms={geometry.rooms} selectedKey={selection?.kind === 'room' ? selection.id : null} />
-        <Walls3D plan={plan} geometry={geometry} selectedWall={selection?.kind === 'wall' ? selection.id : null} onSelect={(id) => select({ kind: 'wall', id })} />
-        <Openings3D plan={plan} selected={selection?.kind === 'opening' ? selection.id : null} onSelect={(id) => select({ kind: 'opening', id })} />
+        <Floors3D
+          plan={plan}
+          rooms={geometry.rooms}
+          selectedKey={selection?.kind === 'room' ? selection.id : null}
+          onSelect={(id) => select({ kind: 'room', id })}
+        />
+        <CutPlanes.Provider value={cutaway ? CUT_PLANES : NO_PLANES}>
+          <Walls3D plan={plan} geometry={geometry} selectedWall={selection?.kind === 'wall' ? selection.id : null} onSelect={(id) => select({ kind: 'wall', id })} />
+          <Openings3D plan={plan} selected={selection?.kind === 'opening' ? selection.id : null} onSelect={(id) => select({ kind: 'opening', id })} />
+        </CutPlanes.Provider>
         <Items3D items={Object.values(plan.items)} selected={selection?.kind === 'item' ? selection.id : null} onSelect={(id) => select({ kind: 'item', id })} />
-        <Cornice3D plan={plan} />
-        <Roof3D plan={plan} />
+        {!cutaway && <Cornice3D plan={plan} />}
+        {!cutaway && <Roof3D plan={plan} />}
         <OrbitControls makeDefault enableDamping maxPolarAngle={Math.PI / 2 - 0.02} />
         <CameraRig />
       </Canvas>
       <div className="viewer-overlay">
+        <button className={cutaway ? 'on' : ''} onClick={toggleCutaway} title="Cut the walls at 1.2 m to see floors and furniture">
+          Cutaway
+        </button>
         <button className={realistic ? 'on' : ''} onClick={toggleRealistic} title="Use realistic 3D models for furniture">
           Realistic
         </button>

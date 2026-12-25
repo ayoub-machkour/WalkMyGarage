@@ -3,6 +3,7 @@ import { FLOOR_FINISHES, type FloorFinish } from '../../model/finishes';
 import { updateCornice, updateSettings } from '../../model/settings';
 import { usePlanStore } from '../../store/planStore';
 import { NumberField } from '../NumberField';
+import { SurfacePicker } from '../SurfacePicker';
 import { loadTemplate, TEMPLATES } from '../templates';
 import { Section } from './Section';
 
@@ -37,10 +38,12 @@ export function PlanPanel() {
         <NumberField label="Grid" value={settings.gridSize} min={0.01} max={1} onCommit={(v) => apply((p) => updateSettings(p, { gridSize: v }))} />
       </Section>
       <Section title="Finishes">
-        <label className="field">
-          <span className="field-label">Wall paint</span>
-          <input type="color" value={settings.wallColor} onChange={(e) => apply((p) => updateSettings(p, { wallColor: e.target.value }))} />
-        </label>
+        <div className="field-group-title">All walls</div>
+        <SurfacePicker
+          value={settings.wallSurface}
+          fallback={settings.wallSurface}
+          onChange={(s) => s && apply((p) => updateSettings(p, { wallSurface: s }))}
+        />
         <label className="field">
           <span className="field-label">Default floor</span>
           <select value={settings.defaultFloor} onChange={(e) => apply((p) => updateSettings(p, { defaultFloor: e.target.value as FloorFinish }))}>

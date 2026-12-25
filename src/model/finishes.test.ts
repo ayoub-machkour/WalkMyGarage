@@ -6,7 +6,8 @@ import { parsePlan, serializePlan } from './serialize';
 describe('floor finishes', () => {
   it('recognises only known finishes', () => {
     expect(isFloorFinish('zellige')).toBe(true);
-    expect(isFloorFinish('marble')).toBe(false);
+    expect(isFloorFinish('marble')).toBe(true);
+    expect(isFloorFinish('lava')).toBe(false);
     expect(isFloorFinish(3)).toBe(false);
   });
 
@@ -24,10 +25,10 @@ describe('floor finishes', () => {
     const raw = JSON.parse(serializePlan(plan));
     raw.plan.roomFloors['room-b'] = 'lava';
     raw.plan.settings.defaultFloor = 'lava';
-    raw.plan.settings.wallColor = 'url(evil)';
+    raw.plan.settings.wallSurface = { material: 'paint', color: 'url(evil)' };
     const loaded = parsePlan(JSON.stringify(raw));
     expect(loaded.roomFloors).toEqual({ 'room-a': 'stone' });
     expect(loaded.settings.defaultFloor).toBe(emptyPlan().settings.defaultFloor);
-    expect(loaded.settings.wallColor).toBe(emptyPlan().settings.wallColor);
+    expect(loaded.settings.wallSurface).toEqual({ material: 'paint', color: null });
   });
 });
