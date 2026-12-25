@@ -16,6 +16,8 @@ import { RoomsLayer } from './layers/RoomsLayer';
 import { UnderlayLayer } from './layers/UnderlayLayer';
 import { WallsLayer } from './layers/WallsLayer';
 import { createTool, type PointerInput } from './tools';
+import { registerSnapshotSource } from '../ui/snapshot';
+import { svgToPng } from './svgToPng';
 import { boundsOf, fitBounds, pan, toPlan, toScreen, zoomAt } from './viewport';
 
 const PICK_PX = 9;
@@ -66,6 +68,11 @@ export function PlanEditor() {
     },
     [],
   );
+
+  useEffect(() => {
+    registerSnapshotSource('2d', () => svgToPng(svgRef.current!));
+    return () => registerSnapshotSource('2d', null);
+  }, []);
 
   // Wheel zoom needs a non-passive listener to prevent page scroll.
   useEffect(() => {

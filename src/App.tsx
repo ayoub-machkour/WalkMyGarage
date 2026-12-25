@@ -13,7 +13,7 @@ export function App() {
   useAutosave();
   return (
     <div className="app">
-      <TopBar onSnapshot={() => undefined} />
+      <TopBar />
       <div className="workspace">
         <Sidebar open={sidebarOpen} onToggle={() => setSidebarOpen((o) => !o)} />
         <SplitView left={<Viewer3D />} right={<PlanEditor />} />

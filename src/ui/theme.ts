@@ -17,7 +17,7 @@ export const palette = {
   // 3D materials
   plaster: '#f2ebe0',
   floor: '#e7dccb',
-  ground: '#eef0e8',
+  ground: '#e9ebe1',
   wood: '#a87b52',
   glass: '#bcd7dd',
   roof: '#e9e1d4',

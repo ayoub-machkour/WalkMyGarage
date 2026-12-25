@@ -5,6 +5,7 @@ import { parsePlan, serializePlan } from '../model/serialize';
 import { renamePlan } from '../model/settings';
 import { usePlanStore, type Tool } from '../store/planStore';
 import { download, readFileAsText, safeFilename } from './fileIO';
+import { saveSnapshot } from './snapshot';
 
 const TOOLS: { tool: Tool; label: string; key: string }[] = [
   { tool: 'select', label: 'Select', key: 'V' },
@@ -13,7 +14,7 @@ const TOOLS: { tool: Tool; label: string; key: string }[] = [
   { tool: 'window', label: 'Window', key: 'N' },
 ];
 
-export function TopBar({ onSnapshot }: { onSnapshot: () => void }) {
+export function TopBar() {
   const plan = usePlanStore((s) => s.plan);
   const tool = usePlanStore((s) => s.tool);
   const canUndo = usePlanStore((s) => s.history.past.length > 0);
@@ -69,7 +70,8 @@ export function TopBar({ onSnapshot }: { onSnapshot: () => void }) {
         <button onClick={() => window.confirm('Start a new empty plan? (Undo can bring the current one back.)') && load(emptyPlan())}>New</button>
         <button onClick={() => fileInput.current?.click()}>Open…</button>
         <button onClick={() => download(`${safeFilename(plan.name)}.json`, serializePlan(plan))}>Save JSON</button>
-        <button onClick={onSnapshot}>Snapshot</button>
+        <button onClick={() => saveSnapshot('2d', plan.name)} title="Download the 2D plan as PNG">2D image</button>
+        <button onClick={() => saveSnapshot('3d', plan.name)} title="Download the 3D view as PNG">3D image</button>
       </div>
     </header>
   );

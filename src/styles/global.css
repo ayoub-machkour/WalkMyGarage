@@ -171,7 +171,15 @@ button, input, select { font: inherit; color: inherit; }
 
 /* 3D */
 .viewer3d { position: absolute; inset: 0; background: linear-gradient(#f8f5f0, #ece6dc); }
-.viewer3d.placeholder { display: grid; place-items: center; color: var(--muted); }
+.viewer-overlay { position: absolute; top: 10px; right: 10px; display: flex; gap: 4px; }
+.viewer-overlay button {
+  border: 1px solid var(--border);
+  background: rgb(255 255 255 / 88%);
+  border-radius: 6px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+.viewer-overlay button.on { color: var(--accent); border-color: var(--accent); }
 
 .crash { max-width: 420px; margin: 15vh auto; padding: 24px; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); }
 .crash h2 { margin-top: 0; }
