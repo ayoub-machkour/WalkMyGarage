@@ -59,3 +59,39 @@ test('realistic furniture models load, fit their boxes and can be switched off',
   await page.locator('.viewer3d').screenshot({ path: 'test-results/models-procedural.png' });
   expect(errors).toEqual([]);
 });
+
+test('café and bathroom models from Sketchfab load in their boxes', async ({ page }) => {
+  test.setTimeout(420_000);
+  const errors: string[] = [];
+  const models: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('response', (r) => r.url().endsWith('.glb') && r.status() === 200 && models.push(r.url().split('/').pop()!));
+  page.on('dialog', (d) => d.accept());
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.getByRole('button', { name: 'New' }).click();
+  const box = (await page.getByRole('application', { name: '2D plan editor' }).boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2 - 100, box.y + box.height / 2 - 80);
+  await page.mouse.move(box.x + box.width / 2 + 50, box.y + box.height / 2 + 50);
+  await page.keyboard.type('5x3');
+  await page.keyboard.press('Enter');
+
+  await page.getByRole('button', { name: 'Add Round table', exact: true }).click();
+  const cx = Number(await page.getByRole('textbox', { name: 'X m', exact: true }).inputValue());
+  const cy = Number(await page.getByRole('textbox', { name: 'Y m', exact: true }).inputValue());
+  await page.keyboard.press('Delete');
+  await place(page, 'Toilet', cx - 1.4, cy + 0.3);
+  await place(page, 'Pastry vitrine', cx - 0.6, cy);
+  await place(page, 'Espresso machine', cx + 0.8, cy);
+  await place(page, 'Wall TV', cx + 1.6, cy - 1);
+  await page.getByRole('button', { name: 'Cutaway' }).click();
+  await page.getByRole('button', { name: 'Overview', exact: true }).click();
+  await expect
+    .poll(() => ['toilet.glb', 'pastry-vitrine.glb', 'espresso-machine.glb', 'tv.glb'].every((f) => models.includes(f)), { timeout: 120_000 })
+    .toBe(true);
+  await page.waitForTimeout(3000);
+  await page.locator('.viewer3d').screenshot({ path: 'test-results/models-sketchfab.png' });
+  expect(errors).toEqual([]);
+});

@@ -7,7 +7,7 @@ import { lookMaterial } from '../materials/SurfaceMaterial';
 import { SelectionOutline } from '../SelectionOutline';
 import { surfaceLook } from '../materials/surfaceLook';
 import { fitToBox, type Bounds } from './fit';
-import type { RealisticModelRef } from './registry';
+import type { QuarterTurns, RealisticModelRef } from './registry';
 
 /** Shows `fallback` if a model file cannot be loaded or parsed. */
 class ModelBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
@@ -31,7 +31,7 @@ function boundsOf(scene: Object3D): Bounds {
   return bounds;
 }
 
-function Loaded({ url, turn, item }: { url: string; turn: boolean; item: Item }) {
+function Loaded({ url, quarterTurns, item }: { url: string; quarterTurns: QuarterTurns; item: Item }) {
   // No Draco or Meshopt decoders: the files are plain glTF, and decoders would be extra downloads.
   const { scene } = useGLTF(url, false, false);
   const instance = useMemo(() => {
@@ -45,10 +45,12 @@ function Loaded({ url, turn, item }: { url: string; turn: boolean; item: Item })
     return copy;
   }, [scene]);
   useSurfaceOn(instance, item);
-  const fit = fitToBox(boundsOf(scene), item);
-  // The fitted box is centred on the origin, so a half turn keeps it in place.
+  // A quarter-turned model lies across the box: fit its x to the depth and its z to the width.
+  const across = quarterTurns % 2 === 1;
+  const fit = fitToBox(boundsOf(scene), across ? { width: item.depth, depth: item.width, height: item.height } : item);
+  // The fitted box is centred on the origin, so turning keeps it in place.
   return (
-    <group rotation={[0, turn ? Math.PI : 0, 0]}>
+    <group rotation={[0, (quarterTurns * Math.PI) / 2, 0]}>
       <primitive object={instance} scale={fit.scale} position={fit.position} />
     </group>
   );
@@ -96,7 +98,7 @@ export function RealisticModel({ model, item, selected, fallback }: Props) {
     <>
       <ModelBoundary fallback={fallback}>
         <Suspense fallback={fallback}>
-          <Loaded url={model.url} turn={model.turn} item={item} />
+          <Loaded url={model.url} quarterTurns={model.quarterTurns} item={item} />
         </Suspense>
       </ModelBoundary>
       {selected && <SelectionOutline width={item.width} height={item.height} depth={item.depth} />}

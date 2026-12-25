@@ -21,7 +21,9 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
 - **Realistic 3D models:** chairs, bistro chairs, bar stools, armchair, sofa, tables,
   plants, pendant lamps, CCTV cameras, a glass-front cabinet (vitrine) and a fluted
   sideboard use photo-scanned CC0 models from
-  [Poly Haven](https://polyhaven.com) (credits in `public/models/CREDITS.md`). They fit the
+  [Poly Haven](https://polyhaven.com) (credits in `public/models/CREDITS.md`). The toilet,
+  wall TV, commercial espresso machine and pastry vitrine are CC Attribution models from
+  [Sketchfab](https://sketchfab.com) (credits in `public/models/CREDITS-SKETCHFAB.md`). They fit the
   size you give the object; the **Realistic** button in the 3D view switches back to the
   lighter built-in models.
 - **Exact object placement:** a selected object shows its distance to the nearest wall
@@ -86,7 +88,12 @@ npm test           # unit tests (Vitest)
 npm run test:e2e   # browser tests (Playwright)
 npm run build      # type-check and production build
 npm run models     # re-download and optimise the realistic models (or: npm run models -- sofa)
+npm run models:sketchfab  # same for the Sketchfab models (needs SKETCHFAB_TOKEN in .env)
 ```
+
+The Sketchfab script needs a free Sketchfab account: put its API token (Settings, Password &
+API) in a `.env` file as `SKETCHFAB_TOKEN=...`. `.env` is git-ignored, so the token is never
+committed. Only CC Attribution and CC0 models are accepted.
 
 ## Structure
 

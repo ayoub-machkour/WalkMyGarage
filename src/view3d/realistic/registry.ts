@@ -1,12 +1,18 @@
 /**
- * Realistic models (CC0, Poly Haven; see public/models/CREDITS.md), keyed by catalog type.
- * Files are produced by `npm run models` and served from this app's own origin.
+ * Realistic models (CC0 from Poly Haven, CC Attribution from Sketchfab; see the CREDITS files
+ * in public/models), keyed by catalog type. Files are produced by `npm run models` and
+ * `npm run models:sketchfab`, and served from this app's own origin.
  * Types without an entry keep their procedural model.
  */
+export type QuarterTurns = 0 | 1 | 2 | 3;
+
 interface ModelFile {
   file: string;
-  /** The source model faces -z; turn it half a turn so its front is +z like the plan's. */
-  turn?: boolean;
+  /**
+   * Quarter turns (counter-clockwise seen from above) that bring the source model's front
+   * to +z like the plan's: 2 for a model facing -z, 3 for one facing +x.
+   */
+  quarterTurns?: QuarterTurns;
 }
 
 const FILES: Record<string, ModelFile> = {
@@ -20,20 +26,25 @@ const FILES: Record<string, ModelFile> = {
   'table-long': { file: 'table-square' },
   plant: { file: 'plant' },
   'pendant-lamp': { file: 'pendant-lamp' },
-  cctv: { file: 'cctv', turn: true },
+  cctv: { file: 'cctv', quarterTurns: 2 },
   'glass-cabinet': { file: 'glass-cabinet' },
   sideboard: { file: 'sideboard' },
+  // Sketchfab, CC Attribution (credits in public/models/CREDITS-SKETCHFAB.md).
+  toilet: { file: 'toilet' },
+  tv: { file: 'tv' },
+  'espresso-machine': { file: 'espresso-machine' },
+  'pastry-vitrine': { file: 'pastry-vitrine', quarterTurns: 3 },
 };
 
 export interface RealisticModelRef {
   url: string;
-  turn: boolean;
+  quarterTurns: QuarterTurns;
 }
 
 export function realisticModel(type: string): RealisticModelRef | null {
   // Own keys only: an item type from a file must not reach Object.prototype members.
   const entry = Object.hasOwn(FILES, type) ? FILES[type] : undefined;
-  return entry ? { url: `${import.meta.env.BASE_URL}models/${entry.file}.glb`, turn: !!entry.turn } : null;
+  return entry ? { url: `${import.meta.env.BASE_URL}models/${entry.file}.glb`, quarterTurns: entry.quarterTurns ?? 0 } : null;
 }
 
 export const REALISTIC_TYPES: readonly string[] = Object.keys(FILES);

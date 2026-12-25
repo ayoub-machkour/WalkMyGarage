@@ -1,0 +1,110 @@
+// Downloads realistic models from Sketchfab (CC Attribution) and optimises them into
+// public/models/<type>.glb, like fetch-models.mjs does for Poly Haven. Needs a free
+// Sketchfab account: put its API token in .env as SKETCHFAB_TOKEN=... (.env is git-ignored,
+// the token is never committed). Run `npm run models:sketchfab` (all) or
+// `npm run models:sketchfab -- toilet tv` (only those types). The results are committed,
+// so the app itself never fetches anything from outside.
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+/** Catalog type -> Sketchfab model uid. Keep in sync with src/view3d/realistic/registry.ts. */
+const MODELS = {
+  toilet: '132a8ee2af3a40d39d270fbed3d3666c',
+  tv: 'c91f9ac4de274b5aad362e0f19c3f16b',
+  'espresso-machine': 'bab05bc7805d4b0dbc2cdcbb48441956',
+  'pastry-vitrine': '99c1599a256a4c31b71b32acfc7947e0',
+};
+
+/** Only licences that allow use in a business, with credit at most. */
+const ALLOWED_LICENCES = new Set(['CC Attribution', 'CC0 Public Domain']);
+const DOWNLOAD_HOST = 'sketchfab-prod-media.s3.amazonaws.com';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = join(ROOT, 'public', 'models');
+const CLI = join(ROOT, 'node_modules', '@gltf-transform', 'cli', 'bin', 'cli.js');
+const API = 'https://api.sketchfab.com/v3';
+
+function token() {
+  const env = join(ROOT, '.env');
+  if (!process.env.SKETCHFAB_TOKEN && existsSync(env)) process.loadEnvFile(env);
+  const value = process.env.SKETCHFAB_TOKEN;
+  if (!value) throw new Error('SKETCHFAB_TOKEN missing: add it to .env (Sketchfab, Settings, Password & API)');
+  return value;
+}
+
+async function getJson(url, headers) {
+  const res = await fetch(url, { headers });
+  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+  return res.json();
+}
+
+async function fetchModel(type, uid, work, headers) {
+  const info = await getJson(`${API}/models/${uid}`, headers);
+  const licence = info.license?.label ?? '';
+  if (!ALLOWED_LICENCES.has(licence)) throw new Error(`${uid}: licence "${licence}" not allowed`);
+  const { glb } = await getJson(`${API}/models/${uid}/download`, headers);
+  if (!glb?.url) throw new Error(`${uid}: no glb download`);
+  // The signed download link is not sent the token; check where it points first.
+  if (new URL(glb.url).host !== DOWNLOAD_HOST) throw new Error(`${uid}: unexpected download host`);
+  const res = await fetch(glb.url);
+  if (!res.ok) throw new Error(`${uid}: download HTTP ${res.status}`);
+  const raw = join(work, `${uid}.glb`);
+  writeFileSync(raw, Buffer.from(await res.arrayBuffer()));
+
+  const out = join(OUT, `${type}.glb`);
+  // Same settings as fetch-models.mjs: no Draco/Meshopt (the content policy forbids wasm decoders).
+  execFileSync(
+    process.execPath,
+    [CLI, 'optimize', raw, out, '--compress', 'false', '--texture-compress', 'webp', '--texture-size', '1024', '--simplify', 'true', '--simplify-ratio', '0.5', '--simplify-error', '0.0005'],
+    { stdio: ['ignore', 'ignore', 'inherit'] },
+  );
+  return { type, uid, name: info.name, author: info.user?.displayName || info.user?.username, licence, size: statSync(out).size };
+}
+
+async function main() {
+  const headers = { Authorization: `Token ${token()}`, 'User-Agent': 'walkmygarage-model-fetch' };
+  const wanted = process.argv.slice(2);
+  const unknown = wanted.filter((t) => !Object.hasOwn(MODELS, t));
+  if (unknown.length) throw new Error(`unknown types: ${unknown.join(', ')}`);
+  mkdirSync(OUT, { recursive: true });
+  const work = mkdtempSync(join(tmpdir(), 'walkmygarage-sketchfab-'));
+  const done = [];
+  try {
+    for (const [type, uid] of Object.entries(MODELS)) {
+      if (wanted.length && !wanted.includes(type)) continue;
+      const m = await fetchModel(type, uid, work, headers);
+      done.push(m);
+      console.log(`${type.padEnd(18)} ${m.name.slice(0, 34).padEnd(36)} ${(m.size / 1e6).toFixed(2)} MB`);
+    }
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+  // Credits for every model, not only those fetched now (the licence requires them).
+  const credits = [];
+  for (const [type, uid] of Object.entries(MODELS)) {
+    const info = done.find((m) => m.uid === uid) ?? (await getJson(`${API}/models/${uid}`, headers));
+    const author = info.author ?? (info.user?.displayName || info.user?.username);
+    credits.push(`| ${type}.glb | [${info.name}](https://sketchfab.com/3d-models/${uid}) | ${author} | ${info.licence ?? info.license?.label} |`);
+  }
+  const lines = [
+    '# Sketchfab model credits',
+    '',
+    'These models are from [Sketchfab](https://sketchfab.com) under the',
+    '[Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) licence.',
+    'They were optimised (smaller textures, simplified meshes) for this app.',
+    '',
+    '| File | Model | Author | Licence |',
+    '| --- | --- | --- | --- |',
+    ...credits,
+    '',
+  ];
+  writeFileSync(join(OUT, 'CREDITS-SKETCHFAB.md'), lines.join('\n'));
+}
+
+main().catch((err) => {
+  console.error(err.message);
+  process.exit(1);
+});

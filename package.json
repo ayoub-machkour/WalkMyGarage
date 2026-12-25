@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "models": "node scripts/fetch-models.mjs"
+    "models": "node scripts/fetch-models.mjs",
+    "models:sketchfab": "node scripts/fetch-sketchfab.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
