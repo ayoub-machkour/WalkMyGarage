@@ -72,6 +72,10 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
   **Step height** and **Step depth** resize every step.
 - **Clear dimensions:** a selected item shows its width and depth as dimension lines on the
   plan. Double-click a figure to type a new size, or use the Size group in the panel.
+- **Furnish a drawn plan:** `npx tsx scripts/furnish-plan.ts plan.json plan-furnished.json`
+  fills your own drawing as a café (kitchen line and counter at the back, tables, TVs, AC
+  units, cameras, glass shop front on a stone base, patio with tables and a tree). The
+  original file is never changed; open the result with **Open...**.
 - **Cutaway view:** the **Cutaway** button cuts walls at 1.2 m to look into the rooms.
 - **Measurements:** in any number field, Arrow Up / Down change the value by 1 cm
   (10 cm with Shift) and apply it at once.
