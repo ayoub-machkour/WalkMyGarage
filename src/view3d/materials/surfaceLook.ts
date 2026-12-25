@@ -36,7 +36,7 @@ const RECIPES: Record<MaterialId, Recipe> = {
   walnut: { roughness: 0.5, texture: () => surfaceTexture('walnut') },
   glass: { roughness: 0.03, opacity: 0.18, clearcoat: 1 },
   'frosted-glass': { roughness: 0.45, opacity: 0.55, clearcoat: 0.3 },
-  mirror: { roughness: 0.02, metalness: 1 },
+  mirror: { roughness: 0.1, metalness: 0.7 },
   steel: { roughness: 0.28, metalness: 0.85 },
   'black-metal': { roughness: 0.4, metalness: 0.6 },
   aluminium: { roughness: 0.35, metalness: 0.75 },

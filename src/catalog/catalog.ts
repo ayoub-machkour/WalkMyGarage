@@ -1,5 +1,5 @@
 /** Furniture and structure that can be placed on a plan. Sizes in metres. */
-export type Category = 'structure' | 'seating' | 'tables' | 'service' | 'kitchen' | 'tech' | 'living' | 'decor';
+export type Category = 'structure' | 'seating' | 'tables' | 'service' | 'kitchen' | 'bathroom' | 'tech' | 'living' | 'decor';
 
 export interface CatalogEntry {
   readonly type: string;
@@ -25,6 +25,7 @@ export const CATEGORIES: { id: Category; label: string }[] = [
   { id: 'tables', label: 'Tables' },
   { id: 'service', label: 'Service' },
   { id: 'kitchen', label: 'Kitchen' },
+  { id: 'bathroom', label: 'Bathroom' },
   { id: 'tech', label: 'Tech' },
   { id: 'living', label: 'Living' },
   { id: 'decor', label: 'Decor' },
@@ -59,6 +60,11 @@ export const CATALOG: readonly CatalogEntry[] = [
   { type: 'water-softener', name: 'Water softener', category: 'kitchen', width: 0.3, depth: 0.3, height: 0.6, round: true, keywords: 'adoucisseur' },
   { type: 'sink', name: 'Sink unit', category: 'kitchen', width: 1.2, depth: 0.6, height: 0.9, keywords: 'evier plonge' },
   { type: 'fridge', name: 'Fridge', category: 'kitchen', width: 0.7, depth: 0.7, height: 1.9, keywords: 'refrigerator frigo' },
+  { type: 'toilet', name: 'Toilet', category: 'bathroom', width: 0.38, depth: 0.68, height: 0.8, keywords: 'wc toilette cuvette lavatory' },
+  { type: 'washbasin', name: 'Washbasin', category: 'bathroom', width: 0.55, depth: 0.45, height: 0.88, keywords: 'lavabo basin sink hand wash vasque' },
+  { type: 'urinal', name: 'Urinal', category: 'bathroom', width: 0.36, depth: 0.34, height: 0.62, elevation: 0.5, keywords: 'urinoir wc' },
+  { type: 'mirror', name: 'Mirror', category: 'bathroom', width: 0.5, depth: 0.03, height: 0.75, elevation: 1.15, keywords: 'miroir glass wall' },
+  { type: 'hand-dryer', name: 'Hand dryer', category: 'bathroom', width: 0.28, depth: 0.2, height: 0.3, elevation: 1.1, keywords: 'seche mains dryer' },
   { type: 'shelf', name: 'Shelving', category: 'kitchen', width: 1.0, depth: 0.4, height: 1.8, keywords: 'rack etagere storage' },
   { type: 'tv', name: 'Wall TV', category: 'tech', width: 1.25, depth: 0.08, height: 0.72, elevation: 2.0, solid: false, keywords: 'television football screen' },
   { type: 'ac-unit', name: 'AC unit', category: 'tech', width: 0.9, depth: 0.25, height: 0.3, elevation: 2.5, solid: false, keywords: 'air conditioning clim climatiseur' },

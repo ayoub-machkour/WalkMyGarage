@@ -337,6 +337,61 @@ export function itemModel(item: Item, hl: boolean): ReactNode {
           <BarX p={[w * 0.15, h + 0.3, -d * 0.25]} r={0.012} len={0.2} m={MAT.steel} {...p} />
         </>
       );
+    case 'toilet': {
+      // Close-coupled toilet: cistern against the wall (back is -z), bowl and seat to the front.
+      const bowlH = Math.min(0.42, h * 0.52);
+      const tankD = Math.min(0.2, d * 0.3);
+      const bowlD = d - tankD;
+      const bowlZ = -d / 2 + tankD + bowlD / 2 - 0.02;
+      return (
+        <>
+          <Cyl p={[0, bowlH * 0.42, bowlZ - 0.04]} r={w * 0.3} r2={w * 0.36} h={bowlH * 0.84} m={MAT.ceramic} {...p} />
+          <Sphere p={[0, bowlH * 0.78, bowlZ]} r={1} scale={[w / 2, bowlH * 0.32, bowlD / 2]} m={MAT.ceramic} {...p} />
+          <Sphere p={[0, bowlH + 0.02, bowlZ + 0.01]} r={1} scale={[w * 0.47, 0.022, bowlD * 0.47]} m={MAT.white} {...p} />
+          <Sphere p={[0, bowlH + 0.045, bowlZ + 0.01]} r={1} scale={[w * 0.44, 0.012, bowlD * 0.44]} m={MAT.white} {...p} />
+          <RBox p={[0, bowlH + (h - bowlH) / 2, -d / 2 + tankD / 2]} s={[w * 0.98, h - bowlH, tankD]} m={MAT.ceramic} radius={0.03} {...p} />
+          <Cyl p={[0, h + 0.004, -d / 2 + tankD / 2]} r={0.028} h={0.012} m={MAT.chrome} {...p} />
+        </>
+      );
+    }
+    case 'washbasin': {
+      const basinH = 0.16;
+      return (
+        <>
+          <Cyl p={[0, (h - basinH) / 2, -d * 0.15]} r={w * 0.14} r2={w * 0.18} h={h - basinH} m={MAT.ceramic} {...p} />
+          <RBox p={[0, h - basinH / 2, 0]} s={[w, basinH, d]} m={MAT.ceramic} radius={0.05} {...p} />
+          <Sphere p={[0, h - 0.005, 0.02]} r={1} scale={[w * 0.38, 0.012, d * 0.32]} m={{ color: '#d9dcde', roughness: 0.15 }} {...p} />
+          <Cyl p={[0, h + 0.09, -d / 2 + 0.07]} r={0.016} h={0.18} m={MAT.chrome} {...p} />
+          <BarX p={[0, h + 0.17, -d / 2 + 0.07]} r={0.01} len={0.05} m={MAT.chrome} {...p} />
+          <mesh position={[0, h + 0.175, -d / 2 + 0.13]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.011, 0.011, 0.12, 10]} />
+            <Mat m={MAT.chrome} highlight={p.hl} />
+          </mesh>
+        </>
+      );
+    }
+    case 'urinal':
+      return (
+        <>
+          <RBox p={[0, h / 2, -d * 0.1]} s={[w, h, d * 0.8]} m={MAT.ceramic} radius={0.08} {...p} />
+          <Sphere p={[0, h * 0.4, d * 0.12]} r={1} scale={[w * 0.4, h * 0.36, d * 0.3]} m={MAT.ceramic} {...p} />
+          <Cyl p={[0, h + 0.09, -d / 2 + 0.04]} r={0.014} h={0.18} m={MAT.chrome} {...p} />
+        </>
+      );
+    case 'mirror':
+      return (
+        <>
+          <Box p={[0, h / 2, -d / 2 + 0.008]} s={[w, h, 0.016]} m={MAT.brass} {...p} />
+          <Box p={[0, h / 2, -d / 2 + 0.018]} s={[w - 0.04, h - 0.04, 0.006]} m={MAT.mirror} {...p} />
+        </>
+      );
+    case 'hand-dryer':
+      return (
+        <>
+          <RBox p={[0, h * 0.55, 0]} s={[w, h * 0.9, d]} m={MAT.white} radius={0.04} {...p} />
+          <Box p={[0, h * 0.08, d * 0.15]} s={[w * 0.5, h * 0.06, d * 0.4]} m={MAT.darkSteel} {...p} />
+        </>
+      );
     case 'water-softener':
       return (
         <>

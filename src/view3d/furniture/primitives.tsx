@@ -42,6 +42,9 @@ export const MAT = {
   trunk: { color: '#7a5a3e', roughness: 0.9 },
   stone: { color: '#ddd3c4', roughness: 0.7 },
   linen: { color: '#ece6dc', roughness: 0.95 },
+  // Real mirrors would reflect the room; a light silver reads as a mirror without that cost.
+  mirror: { color: '#c3cdd2', roughness: 0.1, metalness: 0.7 },
+  chrome: { color: '#e8ecef', roughness: 0.12, metalness: 1 },
   glass: { color: '#dcecef', roughness: 0.04, metalness: 0.1, opacity: 0.22 },
   led: { color: '#fff4dc', emissive: '#ffe7b8', emissiveIntensity: 1.6 },
   greenPaint: { color: '#2f4f46', roughness: 0.7 },

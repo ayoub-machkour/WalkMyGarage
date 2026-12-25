@@ -246,6 +246,40 @@ export function itemSymbol(type: string, w: number, d: number, scale: number): R
           {circle(2.5, C.dark, C.dark, w * 0.125, -hd + d * 0.12)}
         </g>
       );
+    case 'toilet': {
+      const tank = d * 0.28;
+      return (
+        <g>
+          {rect(-hw, -hd, w, tank, C.paper, C.line, { rx: 3 })}
+          <ellipse cx={0} cy={-hd + tank + (d - tank) / 2} rx={hw * 0.92} ry={(d - tank) / 2} fill={C.paper} stroke={C.line} strokeWidth={SW} />
+          <ellipse cx={0} cy={-hd + tank + (d - tank) * 0.55} rx={hw * 0.55} ry={(d - tank) * 0.3} fill="#e6edf0" stroke={C.soft} strokeWidth={0.8} />
+        </g>
+      );
+    }
+    case 'washbasin':
+      return (
+        <g>
+          {body(C.paper, C.line, Math.min(w, d) * 0.25)}
+          <ellipse cx={0} cy={d * 0.05} rx={hw * 0.75} ry={hd * 0.62} fill="#e6edf0" stroke={C.soft} strokeWidth={0.8} />
+          {circle(2.5, C.steelLine, C.steelLine, 0, -hd + d * 0.14)}
+        </g>
+      );
+    case 'urinal':
+      return (
+        <g>
+          {body(C.paper, C.line, Math.min(w, d) * 0.4)}
+          <ellipse cx={0} cy={d * 0.1} rx={hw * 0.6} ry={hd * 0.5} fill="#e6edf0" stroke={C.soft} strokeWidth={0.8} />
+        </g>
+      );
+    case 'mirror':
+      return rect(-hw, -hd, w, Math.max(d, 3), C.glass, C.glassLine);
+    case 'hand-dryer':
+      return (
+        <g>
+          {body(C.paper, C.line, 3)}
+          {rect(-hw * 0.5, hd * 0.2, w * 0.5, d * 0.25, C.dark, C.dark)}
+        </g>
+      );
     case 'water-softener':
       return (
         <g>

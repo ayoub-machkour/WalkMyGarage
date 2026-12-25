@@ -27,6 +27,8 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
 - **Exact object placement:** a selected object shows its distance to the nearest wall
   on each side; double-click a distance (or use the panel) to type the exact value.
   While dragging, smart guides align it with other objects and wall faces.
+- **Bathroom:** toilet with cistern, pedestal washbasin with tap, urinal, mirror and
+  hand dryer, in their own library group.
 - **Garage doors:** motorised roller shutters with glass or door infill behind them.
 - **Doors:** choose whether a door opens inside or outside, its hinge side and how far
   it stands open in 3D. Selected doors, windows and garage doors are outlined in 3D.
