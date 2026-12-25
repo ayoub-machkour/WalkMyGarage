@@ -12,11 +12,11 @@ describe('garage preset', () => {
     expect(b.maxY - b.minY + 0.2).toBeCloseTo(25.55);
   });
 
-  it('has 21 locked columns and a two-flight staircase', () => {
+  it('has 21 movable columns and a two-flight staircase', () => {
     const items = Object.values(plan.items);
     const columns = items.filter((i) => i.type === 'column');
     expect(columns).toHaveLength(21);
-    expect(columns.every((c) => c.locked)).toBe(true);
+    expect(columns.every((c) => !c.locked)).toBe(true);
     expect(items.filter((i) => i.type === 'stairs')).toHaveLength(2);
   });
 

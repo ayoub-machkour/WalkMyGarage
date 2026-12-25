@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { itemClearances, setClearance } from '../geometry/clearance';
 import { derivePlanGeometry } from '../geometry/derive';
 import { distance } from '../geometry/vec';
 import { setWallLength } from '../model/stretch';
@@ -8,6 +9,7 @@ import { useEditorStore } from './editorStore';
 import { TOOL_HINTS } from './hints';
 import { EmptyState } from './EmptyState';
 import { InlineInput } from './InlineInput';
+import { ClearanceLayer, clearanceLabelAt, GuidesLayer } from './layers/ClearanceLayer';
 import { DimensionsLayer, dimensionLine } from './layers/DimensionsLayer';
 import { DraftLayer } from './layers/DraftLayer';
 import { GridLayer } from './layers/GridLayer';
@@ -79,6 +81,12 @@ export function PlanEditor() {
   const selectedWall = selection?.kind === 'wall' ? selection.id : null;
   const hover = editor.hover;
   const editing = editor.editingWall && plan.walls[editor.editingWall] ? editor.editingWall : null;
+  const selectedItem = selection?.kind === 'item' ? plan.items[selection.id] : undefined;
+  const clearances = useMemo(
+    () => (selectedItem && tool === 'select' ? itemClearances(plan, selectedItem) : []),
+    [plan, selectedItem, tool],
+  );
+  const editingClearance = clearances.find((c) => c.side === editor.editingClearance);
   const calibrationReady = tool === 'calibrate' && editor.calibration.length === 2 && plan.underlay;
 
   return (
@@ -124,6 +132,8 @@ export function PlanEditor() {
           onSelect={(id) => select({ kind: 'wall', id })}
           onEdit={(id) => editor.patch({ editingWall: id })}
         />
+        <ClearanceLayer vp={vp} clearances={clearances} onEdit={(side) => editor.patch({ editingClearance: side })} />
+        <GuidesLayer vp={vp} guides={editor.guides} />
         {tool === 'select' && (
           <HandlesLayer
             vp={vp}
@@ -158,6 +168,20 @@ export function PlanEditor() {
         />
       )}
 
+      {editingClearance && selectedItem && (
+        <InlineInput
+          key={`${selectedItem.id}-${editingClearance.side}`}
+          label="To wall"
+          at={clearanceLabelAt(vp, editingClearance)}
+          initial={editingClearance.distance}
+          onCommit={(value) => {
+            apply((p) => setClearance(p, selectedItem.id, editingClearance.side, value));
+            editor.patch({ editingClearance: null });
+          }}
+          onCancel={() => editor.patch({ editingClearance: null })}
+        />
+      )}
+
       {calibrationReady && (
         <InlineInput
           key={`${editor.calibration[0]!.x},${editor.calibration[1]!.x}`}
@@ -173,6 +197,7 @@ export function PlanEditor() {
         />
       )}
 
+      {editor.notice && <div className="canvas-notice">{editor.notice}</div>}
       <EmptyState />
       <div className="canvas-hint">{TOOL_HINTS[tool]}</div>
     </div>

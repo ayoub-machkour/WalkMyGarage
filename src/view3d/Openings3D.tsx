@@ -2,6 +2,7 @@ import { openingFrame } from '../geometry/wallPieces';
 import { repeatCount } from '../model/limits';
 import type { Opening, Plan } from '../model/types';
 import { palette } from '../ui/theme';
+import { selectOnClick } from './selectOnClick';
 
 const FRAME = 0.05;
 const LEAF = 0.04;
@@ -145,14 +146,27 @@ function Shutter({ plan, o, selected }: { plan: Plan; o: Opening; selected: bool
   );
 }
 
-export function Openings3D({ plan, selected }: { plan: Plan; selected: string | null }) {
+interface Props {
+  plan: Plan;
+  selected: string | null;
+  onSelect: (id: string) => void;
+}
+
+/** Doors, windows and garage doors; each can be clicked to select it. */
+export function Openings3D({ plan, selected, onSelect }: Props) {
   return (
     <group>
       {Object.values(plan.openings).map((o) => {
         const isSelected = o.id === selected;
-        if (o.kind === 'door') return <Door key={o.id} plan={plan} o={o} selected={isSelected} />;
-        if (o.kind === 'shutter') return <Shutter key={o.id} plan={plan} o={o} selected={isSelected} />;
-        return <Window key={o.id} plan={plan} o={o} selected={isSelected} />;
+        const model =
+          o.kind === 'door' ? <Door plan={plan} o={o} selected={isSelected} />
+          : o.kind === 'shutter' ? <Shutter plan={plan} o={o} selected={isSelected} />
+          : <Window plan={plan} o={o} selected={isSelected} />;
+        return (
+          <group key={o.id} onClick={selectOnClick(() => onSelect(o.id))}>
+            {model}
+          </group>
+        );
       })}
     </group>
   );

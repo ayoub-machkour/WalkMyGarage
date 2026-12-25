@@ -11,6 +11,7 @@ import { Floors3D } from './Floors3D';
 import { Items3D } from './Items3D';
 import { Openings3D } from './Openings3D';
 import { Roof3D } from './Roof3D';
+import { isClick } from './selectOnClick';
 import { frameScene } from './sceneBounds';
 import { Stage } from './Stage';
 import { Walls3D } from './Walls3D';
@@ -23,6 +24,7 @@ export function Viewer3D() {
   const apply = usePlanStore((s) => s.apply);
   const geometry = useMemo(() => derivePlanGeometry(plan), [plan]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const downAt = useRef<{ x: number; y: number } | null>(null);
 
   // Lighting and ground follow the plan's extent; the camera is framed by CameraRig.
   const frame = useMemo(() => frameScene(plan), [plan]);
@@ -33,7 +35,7 @@ export function Viewer3D() {
   }, []);
 
   return (
-    <div className="viewer3d">
+    <div className="viewer3d" onPointerDown={(e) => (downAt.current = { x: e.clientX, y: e.clientY })}>
       <Canvas
         ref={canvasRef}
         shadows
@@ -41,12 +43,12 @@ export function Viewer3D() {
         dpr={[1, 2]}
         gl={{ preserveDrawingBuffer: true, antialias: true, toneMappingExposure: 0.95 }}
         camera={{ position: frame.camera, fov: 40, near: 0.1, far: 500 }}
-        onPointerMissed={() => select(null)}
+        onPointerMissed={(e) => isClick(downAt.current, e) && select(null)}
       >
         <Stage frame={frame} />
         <Floors3D plan={plan} rooms={geometry.rooms} selectedKey={selection?.kind === 'room' ? selection.id : null} />
         <Walls3D plan={plan} geometry={geometry} selectedWall={selection?.kind === 'wall' ? selection.id : null} onSelect={(id) => select({ kind: 'wall', id })} />
-        <Openings3D plan={plan} selected={selection?.kind === 'opening' ? selection.id : null} />
+        <Openings3D plan={plan} selected={selection?.kind === 'opening' ? selection.id : null} onSelect={(id) => select({ kind: 'opening', id })} />
         <Items3D items={Object.values(plan.items)} selected={selection?.kind === 'item' ? selection.id : null} onSelect={(id) => select({ kind: 'item', id })} />
         <Cornice3D plan={plan} />
         <Roof3D plan={plan} />

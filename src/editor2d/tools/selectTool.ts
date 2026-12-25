@@ -1,3 +1,4 @@
+import { alignItem } from '../../geometry/guides';
 import { findRooms } from '../../geometry/rooms';
 import { hitTest } from '../../geometry/hitTest';
 import { snapPoint, snapToGrid } from '../../geometry/snap';
@@ -12,9 +13,12 @@ import { useEditorStore } from '../editorStore';
 import { rotationHandle, rotationTowards } from '../itemHandles';
 import { pan } from '../viewport';
 
+import type { ToolHandler } from './types';
+
 /** Rotation snaps to 15° unless Shift is held. */
 const ROTATION_STEP = Math.PI / 12;
-import type { ToolHandler } from './types';
+/** How close (in screen pixels) an edge or centre must come to align with another. */
+const GUIDE_PX = 8;
 
 type Drag =
   | { kind: 'node'; id: Id }
@@ -34,6 +38,7 @@ export function createSelectTool(): ToolHandler {
       if (input.button !== 0) return;
       const store = usePlanStore.getState();
       const vp = useEditorStore.getState().viewport;
+      useEditorStore.getState().patch({ notice: null });
       const sel = store.selection;
       if (sel?.kind === 'item') {
         const item = store.plan.items[sel.id];
@@ -65,6 +70,7 @@ export function createSelectTool(): ToolHandler {
           store.select({ kind: 'item', id: hit.id });
           const item = store.plan.items[hit.id]!;
           if (item.locked) {
+            useEditorStore.getState().patch({ notice: 'This object is locked. Untick "Locked" in the panel to move it.' });
             drag = { kind: 'pan', last: screenLast };
             break;
           }
@@ -115,7 +121,16 @@ export function createSelectTool(): ToolHandler {
         case 'item': {
           const { id, grab } = drag;
           const target = sub(input.point, grab);
-          const at = input.free ? target : snapToGrid(target, grid);
+          if (input.free) {
+            editor.patch({ guides: [] });
+            store.preview((p) => moveItem(p, id, target));
+            break;
+          }
+          // Align with other objects and wall faces first; the grid only rules the free axes.
+          const aligned = alignItem(store.plan, store.plan.items[id]!, target, GUIDE_PX / editor.viewport.scale);
+          const grid2 = snapToGrid(target, grid);
+          const at = { x: aligned.snappedX ? aligned.at.x : grid2.x, y: aligned.snappedY ? aligned.at.y : grid2.y };
+          editor.patch({ guides: aligned.guides });
           store.preview((p) => moveItem(p, id, at));
           break;
         }
@@ -154,6 +169,7 @@ export function createSelectTool(): ToolHandler {
       if (drag && drag.kind !== 'pan') store.commit();
       drag = null;
       screenLast = null;
+      useEditorStore.getState().patch({ guides: [] });
     },
 
     onCancel() {
@@ -164,6 +180,7 @@ export function createSelectTool(): ToolHandler {
       if (drag && drag.kind !== 'pan') usePlanStore.getState().commit();
       drag = null;
       screenLast = null;
+      useEditorStore.getState().patch({ guides: [] });
     },
   };
 }

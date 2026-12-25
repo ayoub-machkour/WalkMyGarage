@@ -2,9 +2,9 @@ import { emptyPlan } from './defaults';
 import { addItem, createItem, deleteItem, duplicateItem, itemContains, itemCorners, rotateItem, updateItem } from './items';
 
 describe('items', () => {
-  it('creates items with catalog defaults; columns are locked', () => {
+  it('creates items with catalog defaults; columns can be moved right away', () => {
     const column = createItem('column', { x: 1, y: 2 });
-    expect(column).toMatchObject({ x: 1, y: 2, width: 0.25, locked: true });
+    expect(column).toMatchObject({ x: 1, y: 2, width: 0.25, locked: false });
     expect(createItem('tv', { x: 0, y: 0 }).elevation).toBe(2);
   });
 

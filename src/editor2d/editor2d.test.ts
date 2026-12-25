@@ -60,6 +60,13 @@ describe('hitTest', () => {
     expect(hitTest(plan, { x: 2, y: 1.5 }, 0.15).kind).toBe('room');
     expect(hitTest(plan, { x: 10, y: 10 }, 0.15).kind).toBe('none');
   });
+
+  it('picks a garage door from its symbol in front of the wall', () => {
+    const withShutter = addOpening(base, top.id, 'shutter', 2, 'gd');
+    expect(hitTest(withShutter, { x: 2, y: -0.5 }, 0.15)).toEqual({ kind: 'opening', id: 'gd' });
+    expect(hitTest(withShutter, { x: 2, y: 0.5 }, 0.15)).toEqual({ kind: 'opening', id: 'gd' });
+    expect(hitTest(withShutter, { x: 2, y: 1.5 }, 0.15).kind).toBe('room');
+  });
 });
 
 describe('parseRectSize', () => {

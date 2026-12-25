@@ -10,6 +10,10 @@ export const palette = {
   room: '#f3ece1',
   roomSelected: '#f5dccb',
   dimension: '#3d6b80',
+  /** Distances from the selected object to walls. */
+  clearance: '#2f8a6b',
+  /** Smart alignment guides. */
+  guide: '#d63c8c',
   accent: '#c2673f',
   olive: '#7d8450',
   text: '#2e2a26',

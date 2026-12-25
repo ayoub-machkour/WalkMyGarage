@@ -1,10 +1,23 @@
 import { itemContains } from '../model/items';
 import { openingCenter } from '../model/openings';
 import { findNodeNear, wallEnds } from '../model/queries';
-import type { Id, Plan, Vec2 } from '../model/types';
+import type { Id, Opening, Plan, Vec2 } from '../model/types';
 import { footprintPolygon, wallFootprint } from './footprint';
 import { findRooms, type Room } from './rooms';
-import { distance, pointInPolygon, projectOnSegment } from './vec';
+import { distance, dot, pointInPolygon, projectOnSegment, sub } from './vec';
+import { openingFrame } from './wallPieces';
+
+/** How far in front of and behind the wall an opening's 2D symbol reaches (door swing, shutter box). */
+function symbolReach(o: Opening): number {
+  return o.kind === 'window' ? 0.25 : Math.min(o.width, 0.9);
+}
+
+/** Whether `p` is on the opening's drawn symbol, not only on the wall line. */
+function onOpeningSymbol(plan: Plan, o: Opening, p: Vec2): boolean {
+  const { center, dir, normal, thickness } = openingFrame(plan, o);
+  const rel = sub(p, center);
+  return Math.abs(dot(rel, dir)) <= o.width / 2 && Math.abs(dot(rel, normal)) <= thickness / 2 + symbolReach(o);
+}
 
 export type Hit =
   | { kind: 'node'; id: Id }
@@ -32,6 +45,11 @@ export function hitTest(plan: Plan, p: Vec2, radius: number, rooms: readonly Roo
   const items = Object.values(plan.items);
   for (let i = items.length - 1; i >= 0; i--) {
     if (itemContains(items[i]!, p, radius * 0.5)) return { kind: 'item', id: items[i]!.id };
+  }
+
+  // Door swings and garage-door boxes drawn beside the wall are clickable too.
+  for (const o of Object.values(plan.openings)) {
+    if (onOpeningSymbol(plan, o, p)) return { kind: 'opening', id: o.id };
   }
 
   for (const wall of Object.values(plan.walls)) {

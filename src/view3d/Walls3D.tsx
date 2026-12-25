@@ -1,10 +1,10 @@
-import type { ThreeEvent } from '@react-three/fiber';
 import { useMemo } from 'react';
 import type { PlanGeometry, WallGeometry } from '../geometry/derive';
 import { prismTriangles } from '../geometry/mesh';
 import type { Id, Plan } from '../model/types';
 import { palette } from '../ui/theme';
 import { finishTexture } from './materials/textures';
+import { selectOnClick } from './selectOnClick';
 import { useTriangles } from './useTriangles';
 import { wallTriangles } from './wallMesh';
 
@@ -23,10 +23,7 @@ function WallMesh({ plan, wall, selected, onSelect }: WallMeshProps) {
       geometry={geometry}
       castShadow
       receiveShadow
-      onClick={(e: ThreeEvent<MouseEvent>) => {
-        e.stopPropagation();
-        onSelect(wall.id);
-      }}
+      onClick={selectOnClick(() => onSelect(wall.id))}
     >
       <meshStandardMaterial map={finishTexture('plaster')} color={selected ? palette.accent : plan.settings.wallColor} roughness={0.92} />
     </mesh>

@@ -144,6 +144,29 @@ button, input, select { font: inherit; color: inherit; }
 .dim-label.active { font-weight: 700; }
 .draft-label { font-size: 12px; font-weight: 600; fill: var(--accent); paint-order: stroke; stroke: #fbfaf7; stroke-width: 4px; }
 .dimensions text { stroke: #fbfaf7; stroke-width: 4px; stroke-opacity: 1; }
+.clearance-label {
+  font-size: 11px;
+  font-weight: 600;
+  fill: #2f8a6b;
+  stroke: #fbfaf7;
+  stroke-width: 4px;
+  paint-order: stroke;
+  cursor: text;
+  font-variant-numeric: tabular-nums;
+}
+.canvas-notice {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #2e2a26;
+  color: #fff;
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
 .canvas-hint {
   position: absolute;
   left: 12px;
@@ -257,4 +280,11 @@ button, input, select { font: inherit; color: inherit; }
   pointer-events: none;
   z-index: 50;
   box-shadow: 0 4px 12px rgb(0 0 0 / 18%);
+}
+
+.field-group-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 10px 0 2px;
 }

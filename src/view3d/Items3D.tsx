@@ -1,6 +1,6 @@
-import type { ThreeEvent } from '@react-three/fiber';
 import type { Id, Item } from '../model/types';
 import { itemModel } from './furniture/models';
+import { selectOnClick } from './selectOnClick';
 
 interface Props {
   items: readonly Item[];
@@ -17,10 +17,7 @@ export function Items3D({ items, selected, onSelect }: Props) {
           key={item.id}
           position={[item.x, item.elevation, item.y]}
           rotation={[0, -item.rotation, 0]}
-          onClick={(e: ThreeEvent<MouseEvent>) => {
-            e.stopPropagation();
-            onSelect(item.id);
-          }}
+          onClick={selectOnClick(() => onSelect(item.id))}
         >
           {itemModel(item, item.id === selected)}
         </group>

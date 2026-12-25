@@ -12,7 +12,7 @@ export interface CatalogEntry {
   readonly elevation?: number;
   /** Round footprint (tables, plants): drawn and collided as a circle. */
   readonly round?: boolean;
-  /** Structural items are locked when placed. */
+  /** Placed locked (cannot be dragged until unlocked). */
   readonly locked?: boolean;
   /** Blocks walking in walkthrough mode (default true unless mounted high). */
   readonly solid?: boolean;
@@ -31,8 +31,8 @@ export const CATEGORIES: { id: Category; label: string }[] = [
 ];
 
 export const CATALOG: readonly CatalogEntry[] = [
-  { type: 'column', name: 'Column', category: 'structure', width: 0.25, depth: 0.25, height: 3.0, locked: true, keywords: 'pillar pier poteau' },
-  { type: 'round-column', name: 'Round column', category: 'structure', width: 0.3, depth: 0.3, height: 3.0, round: true, locked: true, keywords: 'pillar' },
+  { type: 'column', name: 'Column', category: 'structure', width: 0.25, depth: 0.25, height: 3.0, keywords: 'pillar pier poteau' },
+  { type: 'round-column', name: 'Round column', category: 'structure', width: 0.3, depth: 0.3, height: 3.0, round: true, keywords: 'pillar' },
   { type: 'stairs', name: 'Stairs', category: 'structure', width: 1.0, depth: 2.8, height: 3.0, keywords: 'staircase escalier steps' },
   { type: 'chair', name: 'Chair', category: 'seating', width: 0.45, depth: 0.5, height: 0.85, keywords: 'chaise' },
   { type: 'bistro-chair', name: 'Bistro chair', category: 'seating', width: 0.42, depth: 0.46, height: 0.82, keywords: 'cafe terrace' },

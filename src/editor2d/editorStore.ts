@@ -1,4 +1,6 @@
 import { create } from 'zustand';
+import type { Side } from '../geometry/clearance';
+import type { Guide } from '../geometry/guides';
 import type { Hit } from '../geometry/hitTest';
 import type { SnapKind } from '../geometry/snap';
 import type { Id, Vec2 } from '../model/types';
@@ -21,6 +23,12 @@ export interface EditorState {
   calibration: Vec2[];
   /** Wall whose dimension label is being edited inline. */
   editingWall: Id | null;
+  /** Side of the selected object whose distance to the wall is being typed. */
+  editingClearance: Side | null;
+  /** Smart alignment guides shown while dragging an object. */
+  guides: Guide[];
+  /** Short message shown over the canvas (e.g. why an object does not move). */
+  notice: string | null;
   showDimensions: boolean;
   /** Library drag in progress: catalog type and pointer position (client pixels). */
   dragging: { type: string; x: number; y: number } | null;
@@ -40,9 +48,13 @@ export const useEditorStore = create<EditorState>()((set) => ({
   ghost: null,
   calibration: [],
   editingWall: null,
+  editingClearance: null,
+  guides: [],
+  notice: null,
   showDimensions: true,
   dragging: null,
   fitNonce: 0,
   patch: (patch) => set(patch),
-  resetTransient: () => set({ chainStart: null, typed: '', ghost: null, calibration: [], editingWall: null }),
+  resetTransient: () =>
+    set({ chainStart: null, typed: '', ghost: null, calibration: [], editingWall: null, editingClearance: null, guides: [] }),
 }));

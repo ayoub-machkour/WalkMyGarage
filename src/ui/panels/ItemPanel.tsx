@@ -1,9 +1,12 @@
 import { catalogEntry } from '../../catalog/catalog';
+import { itemClearances, setClearance, type Side } from '../../geometry/clearance';
 import { deleteItem, duplicateItem, rotateItem, updateItem, type ItemPatch } from '../../model/items';
 import type { Id } from '../../model/types';
 import { usePlanStore } from '../../store/planStore';
 import { NumberField } from '../NumberField';
 import { Section } from './Section';
+
+const SIDE_LABEL: Record<Side, string> = { left: 'To left wall', right: 'To right wall', up: 'To top wall', down: 'To bottom wall' };
 
 const toDeg = (rad: number) => (rad * 180) / Math.PI;
 const toRad = (deg: number) => (deg * Math.PI) / 180;
@@ -15,6 +18,7 @@ export function ItemPanel({ id }: { id: Id }) {
   const select = usePlanStore((s) => s.select);
   const item = plan.items[id];
   if (!item) return null;
+  const clearances = itemClearances(plan, item);
   const set = (patch: ItemPatch) => apply((p) => updateItem(p, id, patch));
   const duplicate = () => {
     const before = new Set(Object.keys(plan.items));
@@ -34,6 +38,16 @@ export function ItemPanel({ id }: { id: Id }) {
       </div>
       <NumberField label="X" value={item.x} onCommit={(x) => set({ x })} />
       <NumberField label="Y" value={item.y} onCommit={(y) => set({ y })} />
+      {clearances.length > 0 && <div className="field-group-title">Distance to walls (as seen in 2D)</div>}
+      {clearances.map((c) => (
+        <NumberField
+          key={c.side}
+          label={SIDE_LABEL[c.side]}
+          value={c.distance}
+          min={0}
+          onCommit={(v) => apply((p) => setClearance(p, id, c.side, v))}
+        />
+      ))}
       <NumberField label="Rotation" unit="°" digits={0} value={toDeg(item.rotation)} onCommit={(v) => set({ rotation: toRad(((v % 360) + 360) % 360) })} />
       <NumberField label="Width" value={item.width} min={0.02} onCommit={(width) => set({ width })} />
       <NumberField label="Depth" value={item.depth} min={0.02} onCommit={(depth) => set({ depth })} />
