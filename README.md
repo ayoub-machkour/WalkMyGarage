@@ -42,6 +42,8 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
 - **Block tool (B):** draw a rectangle like a sketch (click two corners or type 3x0.8),
   then type its height to extrude it into a solid: counters, podiums, built-in benches.
   Give it any material like any other object.
+- **Camera views:** Overview, Top, Front (façade), Inside (eye level at the entrance) and
+  Focus (close-up on the selection); the camera glides between them.
 - **Cutaway view:** the **Cutaway** button cuts walls at 1.2 m to look into the rooms.
 - **Measurements:** in any number field, Arrow Up / Down change the value by 1 cm
   (10 cm with Shift) and apply it at once.

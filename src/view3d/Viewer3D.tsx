@@ -6,6 +6,7 @@ import { derivePlanGeometry } from '../geometry/derive';
 import { updateSettings } from '../model/settings';
 import { selectedIds, usePlanStore } from '../store/planStore';
 import { registerSnapshotSource } from '../ui/snapshot';
+import { CAMERA_VIEWS } from './cameraViews';
 import { CameraRig } from './CameraRig';
 import { CUT_PLANES, CutPlanes } from './cutaway';
 import { Cornice3D } from './Cornice3D';
@@ -35,6 +36,8 @@ export function Viewer3D() {
   const toggleRealistic = useViewStore((s) => s.toggleRealistic);
   const cutaway = useViewStore((s) => s.cutaway);
   const toggleCutaway = useViewStore((s) => s.toggleCutaway);
+  const requestView = useViewStore((s) => s.requestView);
+  const currentView = useViewStore((s) => s.view?.name ?? 'overview');
   const geometry = useMemo(() => derivePlanGeometry(plan), [plan]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const downAt = useRef<{ x: number; y: number } | null>(null);
@@ -85,6 +88,19 @@ export function Viewer3D() {
         <OrbitControls makeDefault enableDamping maxPolarAngle={Math.PI / 2 - 0.02} />
         <CameraRig />
       </Canvas>
+      <div className="viewer-views" role="toolbar" aria-label="Camera views">
+        {CAMERA_VIEWS.map((v) => (
+          <button
+            key={v.id}
+            className={currentView === v.id ? 'on' : ''}
+            title={v.title}
+            disabled={v.id === 'focus' && !selection}
+            onClick={() => requestView(v.id)}
+          >
+            {v.label}
+          </button>
+        ))}
+      </div>
       <div className="viewer-overlay">
         <button className={cutaway ? 'on' : ''} onClick={toggleCutaway} title="Cut the walls at 1.2 m to see floors and furniture">
           Cutaway

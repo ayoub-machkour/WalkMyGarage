@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { CameraView } from './cameraViews';
 
 const KEYS = { realistic: 'walkmygarage.view.realistic', cutaway: 'walkmygarage.view.cutaway' } as const;
 
@@ -25,13 +26,18 @@ interface ViewState {
   realistic: boolean;
   /** Cut walls and openings at waist height to look into the rooms from above. */
   cutaway: boolean;
+  /** Last camera view asked for; the nonce lets the same view be asked again. */
+  view: { name: CameraView; nonce: number } | null;
   toggleRealistic: () => void;
   toggleCutaway: () => void;
+  requestView: (name: CameraView) => void;
 }
 
 export const useViewStore = create<ViewState>()((set, get) => ({
   realistic: stored(KEYS.realistic, true),
   cutaway: stored(KEYS.cutaway, false),
+  view: null,
+  requestView: (name) => set({ view: { name, nonce: (get().view?.nonce ?? 0) + 1 } }),
   toggleRealistic: () => {
     const realistic = !get().realistic;
     remember(KEYS.realistic, realistic);
