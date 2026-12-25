@@ -86,10 +86,13 @@ test('café and bathroom models from Sketchfab load in their boxes', async ({ pa
   await place(page, 'Pastry vitrine', cx - 0.6, cy);
   await place(page, 'Espresso machine', cx + 0.8, cy);
   await place(page, 'Wall TV', cx + 1.6, cy - 1);
+  await place(page, 'Washbasin', cx - 1.9, cy - 0.9);
+  await place(page, 'Urinal', cx - 1.2, cy - 1.2);
+  await place(page, 'Fridge', cx + 1.9, cy + 0.9);
   await page.getByRole('button', { name: 'Cutaway' }).click();
   await page.getByRole('button', { name: 'Overview', exact: true }).click();
   await expect
-    .poll(() => ['toilet.glb', 'pastry-vitrine.glb', 'espresso-machine.glb', 'tv.glb'].every((f) => models.includes(f)), { timeout: 120_000 })
+    .poll(() => ['toilet.glb', 'pastry-vitrine.glb', 'espresso-machine.glb', 'tv.glb', 'washbasin.glb', 'urinal.glb', 'fridge.glb'].every((f) => models.includes(f)), { timeout: 120_000 })
     .toBe(true);
   await page.waitForTimeout(3000);
   await page.locator('.viewer3d').screenshot({ path: 'test-results/models-sketchfab.png' });

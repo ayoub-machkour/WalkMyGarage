@@ -34,6 +34,9 @@ const FILES: Record<string, ModelFile> = {
   tv: { file: 'tv' },
   'espresso-machine': { file: 'espresso-machine' },
   'pastry-vitrine': { file: 'pastry-vitrine', quarterTurns: 3 },
+  washbasin: { file: 'washbasin', quarterTurns: 3 },
+  urinal: { file: 'urinal' },
+  fridge: { file: 'fridge' },
 };
 
 export interface RealisticModelRef {

@@ -22,7 +22,8 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
   plants, pendant lamps, CCTV cameras, a glass-front cabinet (vitrine) and a fluted
   sideboard use photo-scanned CC0 models from
   [Poly Haven](https://polyhaven.com) (credits in `public/models/CREDITS.md`). The toilet,
-  wall TV, commercial espresso machine and pastry vitrine are CC Attribution models from
+  washbasin, urinal, kitchen fridge, wall TV, commercial espresso machine and pastry vitrine
+  are CC Attribution models from
   [Sketchfab](https://sketchfab.com) (credits in `public/models/CREDITS-SKETCHFAB.md`). They fit the
   size you give the object; the **Realistic** button in the 3D view switches back to the
   lighter built-in models.

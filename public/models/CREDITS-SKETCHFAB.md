@@ -10,3 +10,6 @@ They were optimised (smaller textures, simplified meshes) for this app.
 | tv.glb | [Flat Screen Television](https://sketchfab.com/3d-models/c91f9ac4de274b5aad362e0f19c3f16b) | abdillaamy | CC Attribution |
 | espresso-machine.glb | [Commercial Coffee Machine](https://sketchfab.com/3d-models/bab05bc7805d4b0dbc2cdcbb48441956) | M.Reslan | CC Attribution |
 | pastry-vitrine.glb | [Bakery Display Case 3D Model](https://sketchfab.com/3d-models/99c1599a256a4c31b71b32acfc7947e0) | qanitaarif0207 | CC Attribution |
+| washbasin.glb | [Sink](https://sketchfab.com/3d-models/a278d63585494921906ab3500c421ff7) | lagesnpiet | CC Attribution |
+| urinal.glb | [Toilet and urinal](https://sketchfab.com/3d-models/13548e42613847deba1b395dd4976cb2) | photon (that one larry) | CC Attribution |
+| fridge.glb | [Refrigerator - Grey Polished Metal](https://sketchfab.com/3d-models/2071bda681b642218b6829b82e4fd93b) | Glowbox 3D | CC Attribution |

@@ -9,14 +9,42 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import { prune } from '@gltf-transform/functions';
 
-/** Catalog type -> Sketchfab model uid. Keep in sync with src/view3d/realistic/registry.ts. */
+/**
+ * Catalog type -> Sketchfab model uid, or { uid, keep, maxMetalness }: keep only the mesh
+ * node of that name (for a file holding several objects); cap the metalness of a finish
+ * that renders near black without a studio environment. Keep in sync with src/view3d/realistic/registry.ts.
+ */
 const MODELS = {
   toilet: '132a8ee2af3a40d39d270fbed3d3666c',
   tv: 'c91f9ac4de274b5aad362e0f19c3f16b',
   'espresso-machine': 'bab05bc7805d4b0dbc2cdcbb48441956',
   'pastry-vitrine': '99c1599a256a4c31b71b32acfc7947e0',
+  washbasin: 'a278d63585494921906ab3500c421ff7',
+  urinal: { uid: '13548e42613847deba1b395dd4976cb2', keep: 'Object_6' },
+  fridge: { uid: '2071bda681b642218b6829b82e4fd93b', maxMetalness: 0.35 },
 };
+
+const sourceOf = (entry) => (typeof entry === 'string' ? { uid: entry } : entry);
+
+/** Keep only the named mesh node (and what it uses), and cap metalness, as asked. */
+async function adjust(path, { keep, maxMetalness }) {
+  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+  const doc = await io.read(path);
+  if (keep) {
+    const meshNodes = doc.getRoot().listNodes().filter((n) => n.getMesh());
+    if (!meshNodes.some((n) => n.getName() === keep)) throw new Error(`${path}: no mesh node named ${keep}`);
+    for (const node of meshNodes) if (node.getName() !== keep) node.dispose();
+    await doc.transform(prune());
+  }
+  if (maxMetalness !== undefined) {
+    for (const m of doc.getRoot().listMaterials()) m.setMetallicFactor(Math.min(m.getMetallicFactor(), maxMetalness));
+  }
+  await io.write(path, doc);
+}
 
 /** Only licences that allow use in a business, with credit at most. */
 const ALLOWED_LICENCES = new Set(['CC Attribution', 'CC0 Public Domain']);
@@ -41,7 +69,7 @@ async function getJson(url, headers) {
   return res.json();
 }
 
-async function fetchModel(type, uid, work, headers) {
+async function fetchModel(type, { uid, ...options }, work, headers) {
   const info = await getJson(`${API}/models/${uid}`, headers);
   const licence = info.license?.label ?? '';
   if (!ALLOWED_LICENCES.has(licence)) throw new Error(`${uid}: licence "${licence}" not allowed`);
@@ -53,6 +81,7 @@ async function fetchModel(type, uid, work, headers) {
   if (!res.ok) throw new Error(`${uid}: download HTTP ${res.status}`);
   const raw = join(work, `${uid}.glb`);
   writeFileSync(raw, Buffer.from(await res.arrayBuffer()));
+  if (Object.keys(options).length) await adjust(raw, options);
 
   const out = join(OUT, `${type}.glb`);
   // Same settings as fetch-models.mjs: no Draco/Meshopt (the content policy forbids wasm decoders).
@@ -73,9 +102,9 @@ async function main() {
   const work = mkdtempSync(join(tmpdir(), 'walkmygarage-sketchfab-'));
   const done = [];
   try {
-    for (const [type, uid] of Object.entries(MODELS)) {
+    for (const [type, entry] of Object.entries(MODELS)) {
       if (wanted.length && !wanted.includes(type)) continue;
-      const m = await fetchModel(type, uid, work, headers);
+      const m = await fetchModel(type, sourceOf(entry), work, headers);
       done.push(m);
       console.log(`${type.padEnd(18)} ${m.name.slice(0, 34).padEnd(36)} ${(m.size / 1e6).toFixed(2)} MB`);
     }
@@ -84,7 +113,8 @@ async function main() {
   }
   // Credits for every model, not only those fetched now (the licence requires them).
   const credits = [];
-  for (const [type, uid] of Object.entries(MODELS)) {
+  for (const [type, entry] of Object.entries(MODELS)) {
+    const { uid } = sourceOf(entry);
     const info = done.find((m) => m.uid === uid) ?? (await getJson(`${API}/models/${uid}`, headers));
     const author = info.author ?? (info.user?.displayName || info.user?.username);
     credits.push(`| ${type}.glb | [${info.name}](https://sketchfab.com/3d-models/${uid}) | ${author} | ${info.licence ?? info.license?.label} |`);
