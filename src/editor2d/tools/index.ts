@@ -1,6 +1,7 @@
 import type { Tool } from '../../store/planStore';
 import { createCalibrateTool } from './calibrateTool';
 import { createOpeningTool } from './openingTool';
+import { createRectTool } from './rectTool';
 import { createSelectTool } from './selectTool';
 import type { ToolHandler } from './types';
 import { createWallTool } from './wallTool';
@@ -11,6 +12,8 @@ export function createTool(tool: Tool): ToolHandler {
       return createSelectTool();
     case 'wall':
       return createWallTool();
+    case 'rect':
+      return createRectTool();
     case 'door':
       return createOpeningTool('door');
     case 'window':

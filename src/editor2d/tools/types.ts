@@ -17,4 +17,6 @@ export interface ToolHandler {
   onUp?(input: PointerInput): void;
   onKey?(event: KeyboardEvent): boolean;
   onCancel?(): void;
+  /** Navigation took over mid-action (e.g. a second finger touched): end any drag. */
+  onInterrupt?(): void;
 }

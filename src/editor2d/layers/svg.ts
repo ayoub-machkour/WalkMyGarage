@@ -11,7 +11,8 @@ export function points(vp: Viewport, poly: readonly Vec2[]): string {
     .join(' ');
 }
 
-export const fmt = (metres: number) => metres.toFixed(2);
+/** Lengths are shown in metres with the unit, like "4.50 m". */
+export const fmt = (metres: number) => `${metres.toFixed(2)} m`;
 
 /** Angle in degrees for text along a direction, flipped so it never reads upside down. */
 export function readableAngle(dir: Vec2): number {

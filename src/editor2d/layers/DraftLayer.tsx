@@ -48,9 +48,28 @@ function WallDraft({ vp, plan, start, end, typed }: { vp: Viewport; plan: Plan; 
       <polygon points={points(vp, poly)} fill={palette.accent} fillOpacity={0.25} stroke={palette.accent} strokeWidth={1} />
       <g transform={`rotate(${readableAngle(dir)} ${label.x} ${label.y})`}>
         <text className="draft-label" x={label.x} y={label.y} textAnchor="middle" dominantBaseline="middle">
-          {typed ? `${typed} m` : `${fmt(len)} m  ${degrees}°`}
+          {typed ? `${typed} m` : `${fmt(len)}  ${degrees}°`}
         </text>
       </g>
+    </g>
+  );
+}
+
+function RectDraft({ vp, start, end, typed }: { vp: Viewport; start: Vec2; end: Vec2; typed: string }) {
+  const corners: Vec2[] = [start, { x: end.x, y: start.y }, end, { x: start.x, y: end.y }];
+  const top = toScreen(vp, { x: (start.x + end.x) / 2, y: Math.min(start.y, end.y) });
+  const side = toScreen(vp, { x: Math.max(start.x, end.x), y: (start.y + end.y) / 2 });
+  return (
+    <g>
+      <polygon points={points(vp, corners)} fill={palette.accent} fillOpacity={0.08} stroke={palette.accent} strokeWidth={2} strokeDasharray="6 4" />
+      {typed ? (
+        <text className="draft-label" x={top.x} y={top.y - 12} textAnchor="middle">{typed}</text>
+      ) : (
+        <>
+          <text className="draft-label" x={top.x} y={top.y - 12} textAnchor="middle">{fmt(Math.abs(end.x - start.x))}</text>
+          <text className="draft-label" x={side.x + 12} y={side.y} dominantBaseline="middle">{fmt(Math.abs(end.y - start.y))}</text>
+        </>
+      )}
     </g>
   );
 }
@@ -72,7 +91,8 @@ export function DraftLayer({ vp, plan, tool, chainStart, cursor, snapKind, typed
   return (
     <g pointerEvents="none">
       {tool === 'wall' && chainStart && cursor && <WallDraft vp={vp} plan={plan} start={chainStart} end={cursor} typed={typed} />}
-      {tool === 'wall' && cursorScreen && <SnapMarker at={cursorScreen} kind={snapKind} />}
+      {tool === 'rect' && chainStart && cursor && <RectDraft vp={vp} start={chainStart} end={cursor} typed={typed} />}
+      {(tool === 'wall' || tool === 'rect') && cursorScreen && <SnapMarker at={cursorScreen} kind={snapKind} />}
       {(tool === 'door' || tool === 'window') && ghost && <OpeningGhost vp={vp} plan={plan} tool={tool} ghost={ghost} />}
       {tool === 'calibrate' &&
         calibration.map((p, i) => {

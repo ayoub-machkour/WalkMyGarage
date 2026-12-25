@@ -1,8 +1,6 @@
-import { useRef } from 'react';
-import { useEditorStore } from '../../editor2d/editorStore';
-import { DEFAULT_UNDERLAY_SCALE, setUnderlay, updateUnderlay } from '../../model/underlay';
+import { setUnderlay, updateUnderlay } from '../../model/underlay';
 import { usePlanStore } from '../../store/planStore';
-import { imageSize, readFileAsDataUrl } from '../fileIO';
+import { pickUnderlayImage } from '../underlayImport';
 import { NumberField } from '../NumberField';
 import { Section } from './Section';
 
@@ -10,23 +8,13 @@ export function UnderlayPanel() {
   const underlay = usePlanStore((s) => s.plan.underlay);
   const apply = usePlanStore((s) => s.apply);
   const setTool = usePlanStore((s) => s.setTool);
-  const input = useRef<HTMLInputElement>(null);
-
-  const onFile = async (file: File | undefined) => {
-    if (!file) return;
-    const src = await readFileAsDataUrl(file);
-    const { width, height } = await imageSize(src);
-    apply((p) => setUnderlay(p, { src, widthPx: width, heightPx: height, x: 0, y: 0, scale: DEFAULT_UNDERLAY_SCALE, opacity: 0.5, visible: true }));
-    useEditorStore.getState().patch({ fitNonce: useEditorStore.getState().fitNonce + 1 });
-  };
 
   return (
     <Section title="Plan underlay">
-      <input ref={input} type="file" accept="image/*" hidden onChange={(e) => onFile(e.target.files?.[0])} />
       {!underlay ? (
         <>
           <p className="muted">Load a scan or photo of your plan to trace walls at the right size.</p>
-          <button className="btn" onClick={() => input.current?.click()}>Load image…</button>
+          <button className="btn" onClick={pickUnderlayImage}>Load image…</button>
         </>
       ) : (
         <>

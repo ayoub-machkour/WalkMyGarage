@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { derivePlanGeometry } from '../geometry/derive';
 import { distance } from '../geometry/vec';
 import { setWallLength } from '../model/stretch';
@@ -6,6 +6,7 @@ import { usePlanStore } from '../store/planStore';
 import { calibrateUnderlay } from '../model/underlay';
 import { useEditorStore } from './editorStore';
 import { TOOL_HINTS } from './hints';
+import { EmptyState } from './EmptyState';
 import { InlineInput } from './InlineInput';
 import { DimensionsLayer, dimensionLine } from './layers/DimensionsLayer';
 import { DraftLayer } from './layers/DraftLayer';
@@ -15,12 +16,11 @@ import { OpeningsLayer } from './layers/OpeningsLayer';
 import { RoomsLayer } from './layers/RoomsLayer';
 import { UnderlayLayer } from './layers/UnderlayLayer';
 import { WallsLayer } from './layers/WallsLayer';
-import { createTool, type PointerInput } from './tools';
+import { createTool } from './tools';
+import { usePointerRouting } from './usePointerRouting';
 import { registerSnapshotSource } from '../ui/snapshot';
 import { svgToPng } from './svgToPng';
-import { boundsOf, fitBounds, pan, toPlan, toScreen, zoomAt } from './viewport';
-
-const PICK_PX = 9;
+import { boundsOf, fitBounds, toScreen } from './viewport';
 
 function isTyping(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT');
@@ -34,8 +34,6 @@ export function PlanEditor() {
   const { viewport: vp } = editor;
   const svgRef = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
-  const panRef = useRef<{ x: number; y: number } | null>(null);
-  const spaceDown = useRef(false);
 
   const geometry = useMemo(() => derivePlanGeometry(plan), [plan]);
   const handler = useMemo(() => createTool(tool), [tool]);
@@ -59,77 +57,21 @@ export function PlanEditor() {
     editor.patch({ viewport: fitBounds(bounds, size.width, size.height) });
   }, [size, editor.fitNonce, editor]);
 
-  const toInput = useCallback(
-    (e: { clientX: number; clientY: number; shiftKey: boolean; button: number }): PointerInput => {
-      const rect = svgRef.current!.getBoundingClientRect();
-      const current = useEditorStore.getState().viewport;
-      const screen = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-      return { point: toPlan(current, screen), radius: PICK_PX / current.scale, free: e.shiftKey, button: e.button };
-    },
-    [],
-  );
-
   useEffect(() => {
     registerSnapshotSource('2d', () => svgToPng(svgRef.current!));
     return () => registerSnapshotSource('2d', null);
   }, []);
 
-  // Wheel zoom needs a non-passive listener to prevent page scroll.
-  useEffect(() => {
-    const el = svgRef.current;
-    if (!el) return;
-    const onWheel = (e: WheelEvent) => {
-      e.preventDefault();
-      const rect = el.getBoundingClientRect();
-      const state = useEditorStore.getState();
-      const factor = Math.exp(-e.deltaY * 0.0015);
-      state.patch({ viewport: zoomAt(state.viewport, { x: e.clientX - rect.left, y: e.clientY - rect.top }, factor) });
-    };
-    el.addEventListener('wheel', onWheel, { passive: false });
-    return () => el.removeEventListener('wheel', onWheel);
-  }, []);
-
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (isTyping(e.target)) return;
-      if (e.key === ' ') spaceDown.current = true;
       if (!e.ctrlKey && !e.metaKey && handler.onKey?.(e)) e.preventDefault();
     };
-    const up = (e: KeyboardEvent) => {
-      if (e.key === ' ') spaceDown.current = false;
-    };
     window.addEventListener('keydown', down);
-    window.addEventListener('keyup', up);
-    return () => {
-      window.removeEventListener('keydown', down);
-      window.removeEventListener('keyup', up);
-    };
+    return () => window.removeEventListener('keydown', down);
   }, [handler]);
 
-  const onPointerDown = (e: ReactPointerEvent<SVGSVGElement>) => {
-    e.currentTarget.setPointerCapture(e.pointerId);
-    if (e.button === 1 || (e.button === 0 && spaceDown.current)) {
-      panRef.current = { x: e.clientX, y: e.clientY };
-      return;
-    }
-    handler.onDown?.(toInput(e));
-  };
-  const onPointerMove = (e: ReactPointerEvent<SVGSVGElement>) => {
-    if (panRef.current) {
-      const state = useEditorStore.getState();
-      state.patch({ viewport: pan(state.viewport, e.clientX - panRef.current.x, e.clientY - panRef.current.y) });
-      panRef.current = { x: e.clientX, y: e.clientY };
-      return;
-    }
-    handler.onMove?.(toInput(e));
-  };
-  const onPointerUp = (e: ReactPointerEvent<SVGSVGElement>) => {
-    if (panRef.current) {
-      panRef.current = null;
-      return;
-    }
-    handler.onUp?.(toInput(e));
-  };
+  const pointer = usePointerRouting(svgRef, handler);
 
   const select = usePlanStore((s) => s.select);
   const apply = usePlanStore((s) => s.apply);
@@ -144,9 +86,10 @@ export function PlanEditor() {
         ref={svgRef}
         role="application"
         aria-label="2D plan editor"
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
+        onPointerDown={pointer.onPointerDown}
+        onPointerMove={pointer.onPointerMove}
+        onPointerUp={pointer.onPointerUp}
+        onPointerCancel={pointer.onPointerCancel}
         onPointerLeave={() => editor.patch({ hover: { kind: 'none' } })}
         onDoubleClick={() => tool === 'wall' && handler.onCancel?.()}
         onContextMenu={(e) => {
@@ -223,6 +166,7 @@ export function PlanEditor() {
         />
       )}
 
+      <EmptyState />
       <div className="canvas-hint">{TOOL_HINTS[tool]}</div>
     </div>
   );

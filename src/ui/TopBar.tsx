@@ -9,6 +9,7 @@ import { saveSnapshot } from './snapshot';
 
 const TOOLS: { tool: Tool; label: string; key: string }[] = [
   { tool: 'select', label: 'Select', key: 'V' },
+  { tool: 'rect', label: 'Room', key: 'R' },
   { tool: 'wall', label: 'Wall', key: 'W' },
   { tool: 'door', label: 'Door', key: 'D' },
   { tool: 'window', label: 'Window', key: 'N' },
@@ -67,7 +68,11 @@ export function TopBar() {
 
       <div className="toolgroup end">
         <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={(e) => onImport(e.target.files?.[0])} />
-        <button onClick={() => window.confirm('Start a new empty plan? (Undo can bring the current one back.)') && load(emptyPlan())}>New</button>
+        <button onClick={() => {
+            if (!window.confirm('Start a new empty plan? (Undo can bring the current one back.)')) return;
+            load(emptyPlan());
+            setTool('rect');
+          }}>New</button>
         <button onClick={() => fileInput.current?.click()}>Open…</button>
         <button onClick={() => download(`${safeFilename(plan.name)}.json`, serializePlan(plan))}>Save JSON</button>
         <button onClick={() => saveSnapshot('2d', plan.name)} title="Download the 2D plan as PNG">2D image</button>

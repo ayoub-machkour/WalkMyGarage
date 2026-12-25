@@ -10,7 +10,7 @@ export interface TypedSegment {
   readonly angle?: number;
 }
 
-export const TYPED_CHARS = /^[0-9.,<\-]$/;
+export const TYPED_CHARS = /^[0-9.,<\-xX*]$/;
 
 export function parseTypedSegment(text: string): TypedSegment | null {
   const clean = text.trim().replace(/,/g, '.');
@@ -26,4 +26,13 @@ export function parseTypedSegment(text: string): TypedSegment | null {
 export function parseLength(text: string): number | null {
   const value = Number(text.trim().replace(',', '.'));
   return Number.isFinite(value) && value > 0 ? value : null;
+}
+
+/** Room size typed as "9x16" (or "9*16", commas allowed as decimals). */
+export function parseRectSize(text: string): { width: number; depth: number } | null {
+  const match = /^(\d*[.,]?\d+)\s*[xX*]\s*(\d*[.,]?\d+)$/.exec(text.trim());
+  if (!match) return null;
+  const width = Number(match[1]!.replace(',', '.'));
+  const depth = Number(match[2]!.replace(',', '.'));
+  return width > 0 && depth > 0 ? { width, depth } : null;
 }

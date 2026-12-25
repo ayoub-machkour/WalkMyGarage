@@ -1,7 +1,7 @@
 import { addOpening } from '../model/openings';
 import { planFromLoop, rect } from '../test/fixtures';
 import { hitTest } from '../geometry/hitTest';
-import { parseLength, parseTypedSegment } from './typedInput';
+import { parseLength, parseRectSize, parseTypedSegment } from './typedInput';
 import { fitBounds, toPlan, toScreen, zoomAt } from './viewport';
 
 describe('viewport', () => {
@@ -59,5 +59,13 @@ describe('hitTest', () => {
     expect(hitTest(plan, { x: 0.05, y: 1.5 }, 0.15).kind).toBe('wall');
     expect(hitTest(plan, { x: 2, y: 1.5 }, 0.15).kind).toBe('room');
     expect(hitTest(plan, { x: 10, y: 10 }, 0.15).kind).toBe('none');
+  });
+});
+
+describe('parseRectSize', () => {
+  it('reads WxD sizes', () => {
+    expect(parseRectSize('9x16')).toEqual({ width: 9, depth: 16 });
+    expect(parseRectSize('8,53 * 25,24')).toEqual({ width: 8.53, depth: 25.24 });
+    expect(parseRectSize('9')).toBeNull();
   });
 });

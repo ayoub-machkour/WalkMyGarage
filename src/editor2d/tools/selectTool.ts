@@ -116,8 +116,13 @@ export function createSelectTool(): ToolHandler {
     },
 
     onCancel() {
+      this.onInterrupt?.();
+    },
+
+    onInterrupt() {
       if (drag && drag.kind !== 'pan') usePlanStore.getState().commit();
       drag = null;
+      screenLast = null;
     },
   };
 }

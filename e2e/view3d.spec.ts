@@ -12,7 +12,7 @@ test('renders the live 3D model without errors and follows 2D edits', async ({ p
   await page.waitForTimeout(1500);
   await page.screenshot({ path: 'test-results/3d-default.png' });
 
-  await page.locator('.dim-label', { hasText: /^5\.50$/ }).first().dblclick();
+  await page.locator('.dim-label', { hasText: /^5\.50 m$/ }).first().dblclick();
   const input = page.getByRole('textbox', { name: 'Length in metres' });
   await input.fill('7');
   await input.press('Enter');

@@ -22,14 +22,14 @@ test('draws a wall with a typed length and edits a dimension', async ({ page }) 
   await page.keyboard.type('2.35');
   await page.keyboard.press('Enter');
   await page.keyboard.press('Escape');
-  await expect(page.locator('.dim-label', { hasText: /^2\.35$/ })).toHaveCount(1);
+  await expect(page.locator('.dim-label', { hasText: /^2\.35 m$/ })).toHaveCount(1);
 
   await page.getByRole('button', { name: 'Select' }).click();
-  await page.locator('.dim-label', { hasText: /^2\.35$/ }).dblclick();
+  await page.locator('.dim-label', { hasText: /^2\.35 m$/ }).dblclick();
   const input = page.getByRole('textbox', { name: 'Length in metres' });
   await input.fill('4.15');
   await input.press('Enter');
-  await expect(page.locator('.dim-label', { hasText: /^4\.15$/ })).toHaveCount(1);
+  await expect(page.locator('.dim-label', { hasText: /^4\.15 m$/ })).toHaveCount(1);
   await page.screenshot({ path: 'test-results/editor.png' });
 });
 
