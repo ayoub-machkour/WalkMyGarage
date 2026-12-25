@@ -4,6 +4,7 @@ import { deleteItem, duplicateItem, moveItem, moveItemsBy, rotateItem } from '..
 import { deleteOpening } from '../model/openings';
 import { deleteWall } from '../model/walls';
 import { selectedIds, usePlanStore, type GroupKind, type Tool } from '../store/planStore';
+import { useViewStore } from '../view3d/viewStore';
 
 const TOOL_KEYS: Record<string, Tool> = { v: 'select', r: 'rect', b: 'block', t: 'tables', w: 'wall', d: 'door', n: 'window', g: 'shutter' };
 
@@ -63,7 +64,8 @@ function handleGroupKey(e: KeyboardEvent, kind: GroupKind): boolean {
 export function useShortcuts() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (isTyping(e.target) || e.defaultPrevented) return;
+      // Walking uses W/A/S/D and the arrows itself.
+      if (isTyping(e.target) || e.defaultPrevented || useViewStore.getState().walking) return;
       const store = usePlanStore.getState();
       const editor = useEditorStore.getState();
       const key = e.key.toLowerCase();

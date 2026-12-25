@@ -18,6 +18,7 @@ import { ItemsLayer } from './layers/ItemsLayer';
 import { OpeningsLayer } from './layers/OpeningsLayer';
 import { RoomsLayer } from './layers/RoomsLayer';
 import { TvLayer, tvSummary } from './layers/TvLayer';
+import { WalkerLayer } from './layers/WalkerLayer';
 import { tvCoverage } from '../geometry/tvView';
 import { UnderlayLayer } from './layers/UnderlayLayer';
 import { WallsLayer } from './layers/WallsLayer';
@@ -130,6 +131,7 @@ export function PlanEditor() {
           hovered={hover.kind === 'item' ? hover.id : null}
         />
         {tv && <TvLayer vp={vp} coverage={tv} />}
+        <WalkerLayer vp={vp} />
         <DimensionsLayer
           vp={vp}
           plan={plan}

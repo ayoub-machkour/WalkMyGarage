@@ -56,6 +56,12 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
   the patio tables.
 - **Camera views:** Overview, Top, Front (façade), Inside (eye level at the entrance) and
   Focus (close-up on the selection); the camera glides between them.
+- **Walk:** the **Walk** button puts you in the plan at eye level (1.6 m), in the middle of
+  the biggest room. W A S D (or Z Q S D on an AZERTY keyboard) or the arrows move and turn,
+  dragging looks around, Shift runs, Esc or **Exit walk** leaves. Walls and furniture stop
+  you (you slide along them), doors let you through, windows do not, and TVs and mirrors
+  on the wall are walked under. Your position and view cone show on the 2D plan. On a touch
+  screen use the on-screen pad.
 - **Cutaway view:** the **Cutaway** button cuts walls at 1.2 m to look into the rooms.
 - **Measurements:** in any number field, Arrow Up / Down change the value by 1 cm
   (10 cm with Shift) and apply it at once.

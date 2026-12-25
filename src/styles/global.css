@@ -324,3 +324,26 @@ button, input, select { font: inherit; color: inherit; }
   padding: 5px 10px;
   pointer-events: none;
 }
+
+.walk-hint {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgb(46 42 38 / 88%);
+  color: #fff;
+  font-size: 12px;
+  padding: 6px 8px 6px 12px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.walk-hint button { border: 0; border-radius: 6px; background: var(--accent); color: #fff; padding: 4px 10px; cursor: pointer; }
+.walk-pad { position: absolute; right: 14px; bottom: 56px; display: grid; grid-template: repeat(2, 44px) / repeat(3, 44px); gap: 4px; touch-action: none; }
+.walk-pad button { border: 1px solid var(--border); border-radius: 8px; background: rgb(255 255 255 / 82%); font-size: 16px; cursor: pointer; touch-action: none; user-select: none; }
+.walk-pad .pad-forward { grid-area: 1 / 2; }
+.walk-pad .pad-turnLeft { grid-area: 2 / 1; }
+.walk-pad .pad-back { grid-area: 2 / 2; }
+.walk-pad .pad-turnRight { grid-area: 2 / 3; }

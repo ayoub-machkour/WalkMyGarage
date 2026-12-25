@@ -36,7 +36,8 @@ export function Stage({ frame }: { frame: SceneFrame }) {
         <Lightformer form="rect" intensity={0.4} color="#ffe2c4" position={[8, 3, -4]} rotation-y={-Math.PI / 2} scale={[10, 4, 1]} />
       </Environment>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[target[0], -0.012, target[2]]} receiveShadow>
-        <circleGeometry args={[Math.max(60, radius * 6), 64]} />
+        {/* Rings, not one big fan: giant triangles are drawn over everything near the ground in a low first-person view. */}
+        <ringGeometry args={[0, Math.max(60, radius * 6), 64, 40]} />
         <meshStandardMaterial color={GROUND} roughness={1} />
       </mesh>
     </>
