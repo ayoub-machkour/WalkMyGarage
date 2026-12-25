@@ -1,0 +1,55 @@
+import type { CorniceProfile } from '../../model/types';
+import { updateCornice, updateSettings } from '../../model/settings';
+import { usePlanStore } from '../../store/planStore';
+import { NumberField } from '../NumberField';
+import { Section } from './Section';
+
+const PROFILES: { value: CorniceProfile; label: string }[] = [
+  { value: 'ogee', label: 'Ogee (classic S)' },
+  { value: 'cove', label: 'Cove (concave)' },
+  { value: 'step', label: 'Stepped' },
+  { value: 'flat', label: 'Flat band' },
+];
+
+export function PlanPanel() {
+  const settings = usePlanStore((s) => s.plan.settings);
+  const apply = usePlanStore((s) => s.apply);
+  const c = settings.cornice;
+  return (
+    <>
+      <Section title="New walls">
+        <NumberField label="Thickness" value={settings.defaultWallThickness} min={0.05} max={2} onCommit={(v) => apply((p) => updateSettings(p, { defaultWallThickness: v }))} />
+        <NumberField label="Height" value={settings.defaultWallHeight} min={0.3} max={20} onCommit={(v) => apply((p) => updateSettings(p, { defaultWallHeight: v }))} />
+        <NumberField label="Grid" value={settings.gridSize} min={0.01} max={1} onCommit={(v) => apply((p) => updateSettings(p, { gridSize: v }))} />
+      </Section>
+      <Section title="Roof & cornice">
+        <label className="check">
+          <input type="checkbox" checked={settings.showRoof} onChange={(e) => apply((p) => updateSettings(p, { showRoof: e.target.checked }))} />
+          Show roof slab
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={c.exterior} onChange={(e) => apply((p) => updateCornice(p, { exterior: e.target.checked }))} />
+          Exterior cornice
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={c.interior} onChange={(e) => apply((p) => updateCornice(p, { interior: e.target.checked }))} />
+          Interior crown molding
+        </label>
+        <label className="field">
+          <span className="field-label">Profile</span>
+          <select value={c.profile} onChange={(e) => apply((p) => updateCornice(p, { profile: e.target.value as CorniceProfile }))}>
+            {PROFILES.map((o) => (
+              <option key={o.value} value={o.value}>{o.label}</option>
+            ))}
+          </select>
+        </label>
+        <NumberField label="Height" value={c.height} min={0.05} max={2} onCommit={(v) => apply((p) => updateCornice(p, { height: v }))} />
+        <NumberField label="Projection" value={c.projection} min={0.02} max={1.5} onCommit={(v) => apply((p) => updateCornice(p, { projection: v }))} />
+        <label className="field">
+          <span className="field-label">Colour</span>
+          <input type="color" value={c.color} onChange={(e) => apply((p) => updateCornice(p, { color: e.target.value }))} />
+        </label>
+      </Section>
+    </>
+  );
+}

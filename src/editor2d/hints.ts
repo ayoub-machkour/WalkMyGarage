@@ -1,0 +1,9 @@
+import type { Tool } from '../store/planStore';
+
+export const TOOL_HINTS: Record<Tool, string> = {
+  select: 'Drag corners, walls or openings · double-click a dimension to type a length · drag empty space to pan',
+  wall: 'Click to start · type a length then Enter (4.5 or 4.5<90 for an angle) · double-click or Esc to stop · Shift disables snap',
+  door: 'Click on a wall to place a door',
+  window: 'Click on a wall to place a window',
+  calibrate: 'Click two points on the underlay whose real distance you know',
+};

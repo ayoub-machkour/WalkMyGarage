@@ -1,0 +1,28 @@
+import { useState } from 'react';
+import { wallLength } from '../../model/queries';
+import { setWallLength } from '../../model/stretch';
+import type { Id } from '../../model/types';
+import { deleteWall, updateWall } from '../../model/walls';
+import { usePlanStore } from '../../store/planStore';
+import { NumberField } from '../NumberField';
+import { Section } from './Section';
+
+export function WallPanel({ id }: { id: Id }) {
+  const plan = usePlanStore((s) => s.plan);
+  const apply = usePlanStore((s) => s.apply);
+  const [fixed, setFixed] = useState<'a' | 'b'>('a');
+  const wall = plan.walls[id];
+  if (!wall) return null;
+  return (
+    <Section title="Wall" actions={<button className="link danger" onClick={() => apply((p) => deleteWall(p, id))}>Delete</button>}>
+      <NumberField label="Length" value={wallLength(plan, wall)} min={0.1} onCommit={(v) => apply((p) => setWallLength(p, id, v, fixed))} />
+      <div className="segmented" role="radiogroup" aria-label="Keep fixed">
+        <span className="field-label">Keep fixed</span>
+        <button className={fixed === 'a' ? 'on' : ''} onClick={() => setFixed('a')}>Start</button>
+        <button className={fixed === 'b' ? 'on' : ''} onClick={() => setFixed('b')}>End</button>
+      </div>
+      <NumberField label="Thickness" value={wall.thickness} min={0.05} max={2} onCommit={(v) => apply((p) => updateWall(p, id, { thickness: v }))} />
+      <NumberField label="Height" value={wall.height} min={0.3} max={20} onCommit={(v) => apply((p) => updateWall(p, id, { height: v }))} />
+    </Section>
+  );
+}

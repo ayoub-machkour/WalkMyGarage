@@ -140,3 +140,20 @@ describe('snapPoint', () => {
     expect(r.point.y).toBeCloseTo(10.1);
   });
 });
+
+describe('derivePlanGeometry', () => {
+  it('points exterior normals away from the building', async () => {
+    const { derivePlanGeometry } = await import('./derive');
+    const plan = planFromLoop(rect(4, 3));
+    const geo = derivePlanGeometry(plan);
+    for (const w of geo.walls) {
+      const wall = plan.walls[w.id]!;
+      const a = plan.nodes[wall.a]!;
+      const b = plan.nodes[wall.b]!;
+      const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      const probe = { x: mid.x + w.outward.x, y: mid.y + w.outward.y };
+      expect(probe.x < 0 || probe.x > 4 || probe.y < 0 || probe.y > 3).toBe(true);
+      expect(w.exterior).toBe(true);
+    }
+  });
+});

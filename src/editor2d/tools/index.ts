@@ -1,0 +1,23 @@
+import type { Tool } from '../../store/planStore';
+import { createCalibrateTool } from './calibrateTool';
+import { createOpeningTool } from './openingTool';
+import { createSelectTool } from './selectTool';
+import type { ToolHandler } from './types';
+import { createWallTool } from './wallTool';
+
+export function createTool(tool: Tool): ToolHandler {
+  switch (tool) {
+    case 'select':
+      return createSelectTool();
+    case 'wall':
+      return createWallTool();
+    case 'door':
+      return createOpeningTool('door');
+    case 'window':
+      return createOpeningTool('window');
+    case 'calibrate':
+      return createCalibrateTool();
+  }
+}
+
+export type { PointerInput, ToolHandler } from './types';

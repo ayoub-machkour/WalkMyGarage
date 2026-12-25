@@ -1,0 +1,46 @@
+import type { Id, Plan, Vec2 } from '../model/types';
+import { footprintPolygon, junctionHubs, wallFootprint, type JunctionHub } from './footprint';
+import { exteriorFaces, findRooms, type Room } from './rooms';
+import { normalize, perp, sub } from './vec';
+import { wallPieces, type Prism } from './wallPieces';
+
+export interface WallGeometry {
+  readonly id: Id;
+  readonly footprint: readonly Vec2[];
+  readonly pieces: readonly Prism[];
+  /** Unit normal pointing to the outside of the building (or the wall's left side). */
+  readonly outward: Vec2;
+  readonly exterior: boolean;
+}
+
+export interface PlanGeometry {
+  readonly walls: readonly WallGeometry[];
+  readonly hubs: readonly JunctionHub[];
+  readonly rooms: readonly Room[];
+}
+
+/** Everything both views need, computed once per plan change. */
+export function derivePlanGeometry(plan: Plan): PlanGeometry {
+  const outside = new Map<Id, Vec2>();
+  for (const face of exteriorFaces(plan)) {
+    for (const he of face.edges) {
+      const from = plan.nodes[he.from]!;
+      const to = plan.nodes[he.to]!;
+      // Outer faces have negative area, so perp(edge) points into the outside.
+      outside.set(he.wallId, perp(normalize(sub(to, from))));
+    }
+  }
+  const walls = Object.values(plan.walls).map((wall): WallGeometry => {
+    const a = plan.nodes[wall.a]!;
+    const b = plan.nodes[wall.b]!;
+    const ext = outside.get(wall.id);
+    return {
+      id: wall.id,
+      footprint: footprintPolygon(wallFootprint(plan, wall)),
+      pieces: wallPieces(plan, wall),
+      outward: ext ?? perp(normalize(sub(b, a))),
+      exterior: ext !== undefined,
+    };
+  });
+  return { walls, hubs: junctionHubs(plan), rooms: findRooms(plan) };
+}

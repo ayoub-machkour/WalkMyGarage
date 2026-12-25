@@ -61,6 +61,9 @@ export interface Underlay {
   readonly y: number;
   /** Metres per image pixel. */
   readonly scale: number;
+  /** Natural image size in pixels. */
+  readonly widthPx: number;
+  readonly heightPx: number;
   readonly visible: boolean;
 }
 
