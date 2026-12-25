@@ -171,6 +171,7 @@ button, input, select { font: inherit; color: inherit; }
 
 /* 3D */
 .viewer3d { position: absolute; inset: 0; background: linear-gradient(#f8f5f0, #ece6dc); }
+.viewer3d.loading { display: grid; place-items: center; color: var(--muted); }
 .viewer-overlay { position: absolute; top: 10px; right: 10px; display: flex; gap: 4px; }
 .viewer-overlay button {
   border: 1px solid var(--border);
