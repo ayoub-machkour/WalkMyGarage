@@ -117,6 +117,21 @@ npm run models     # re-download and optimise the realistic models (or: npm run 
 npm run models:sketchfab  # same for the Sketchfab models (needs SKETCHFAB_TOKEN in .env)
 ```
 
+### Reinstalling `node_modules`
+
+Reinstalling is safe. To start clean:
+
+1. Stop `npm run dev` and anything else using the project (running programs lock files on
+   Windows).
+2. Run `npm ci`. It deletes `node_modules` itself and installs exactly what
+   `package-lock.json` lists. (If you delete the folder by hand, wait until the delete has
+   finished first.)
+3. Let it finish without pressing Ctrl+C, and never run two installs at the same time.
+
+A plain `npm install` only checks that each package folder exists, not what is inside, so it
+will not repair a damaged folder. If you see `Cannot find module ... dist/index.mjs`, the
+folder is half-installed: delete `node_modules` and run `npm ci`.
+
 The Sketchfab script needs a free Sketchfab account: put its API token (Settings, Password &
 API) in a `.env` file as `SKETCHFAB_TOKEN=...`. `.env` is git-ignored, so the token is never
 committed. Only CC Attribution and CC0 models are accepted.
