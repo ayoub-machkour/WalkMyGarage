@@ -15,6 +15,14 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
   stepped or flat) with adjustable height, projection and colour.
 - **Plan underlay:** load a scan or photo of a plan, set its opacity and calibrate its
   scale by clicking two points of known distance, then trace over it.
+- **Objects library:** drag and drop furniture, café equipment (café counter, back bar,
+  pastry vitrine, glass display case, drinks fridge, espresso machine...), lighting and
+  structure. Click any object in 2D or 3D to move, rotate, resize, duplicate or delete it.
+- **Exact object placement:** a selected object shows its distance to the nearest wall
+  on each side; double-click a distance (or use the panel) to type the exact value.
+  While dragging, smart guides align it with other objects and wall faces.
+- **Garage doors:** motorised roller shutters with glass or door infill behind them.
+- **Realistic materials:** floor finishes per room, wall paint, soft shadows.
 - **Undo/redo, auto-save** in the browser, JSON save/open, PNG export of both views.
 
 ## Shortcuts
@@ -27,7 +35,11 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
 | Shift | Hold to disable snapping |
 | Space + drag, middle drag | Pan; wheel zooms |
 | F | Fit plan |
-| Delete | Delete selected wall or opening |
+| Q / E | Rotate the selected object by 15° |
+| Arrows (Shift for 1 cm) | Nudge the selected object |
+| Ctrl+D | Duplicate the selected object |
+| Shift while dragging | Move freely without guides or grid |
+| Delete | Delete the selected object, wall or opening |
 | Ctrl+Z / Ctrl+Y | Undo / Redo |
 
 ## Development

@@ -133,7 +133,17 @@ button, input, select { font: inherit; color: inherit; }
 .plan-editor.tool-door svg, .plan-editor.tool-window svg { cursor: copy; }
 .room-name { font-size: 12px; font-weight: 600; fill: var(--text); pointer-events: none; }
 .room-area { font-size: 11px; fill: var(--muted); pointer-events: none; }
-.item-label { font-size: 10px; fill: #4d453d; pointer-events: none; paint-order: stroke; stroke: rgb(255 253 249 / 85%); stroke-width: 3px; }
+.item-label {
+  font-size: 11px;
+  font-weight: 600;
+  fill: #2e2a26;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: rgb(255 253 249 / 92%);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.item-label.active { fill: var(--accent); }
 .dim-label {
   font-size: 11px;
   fill: var(--dimension);

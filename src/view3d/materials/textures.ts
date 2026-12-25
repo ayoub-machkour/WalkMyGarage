@@ -142,30 +142,94 @@ const SPECS: Record<FloorFinish | 'plaster', Spec> = {
   },
 };
 
+/** Furniture surfaces: drawn once per face (box UVs run 0..1 on each face). */
+export type SurfaceKind = 'marble' | 'walnut' | 'fabric';
+
+const SURFACES: Record<SurfaceKind, Spec> = {
+  marble: {
+    size: 1,
+    draw(ctx, px, rand) {
+      ctx.fillStyle = '#f3f1ec';
+      ctx.fillRect(0, 0, px, px);
+      speckle(ctx, px, rand, 900, ['rgba(160,155,150,0.08)', 'rgba(255,255,255,0.4)'], 3);
+      for (let v = 0; v < 9; v++) {
+        ctx.strokeStyle = `rgba(${120 + rand() * 40}, ${120 + rand() * 30}, ${125 + rand() * 30}, ${0.15 + rand() * 0.25})`;
+        ctx.lineWidth = 0.6 + rand() * 2.2;
+        let x = rand() * px;
+        let y = 0;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        while (y < px) {
+          x += (rand() - 0.5) * 60;
+          y += 20 + rand() * 40;
+          ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+    },
+  },
+  walnut: {
+    size: 1,
+    draw(ctx, px, rand) {
+      ctx.fillStyle = '#6e4a32';
+      ctx.fillRect(0, 0, px, px);
+      for (let g = 0; g < 140; g++) {
+        ctx.strokeStyle = `rgba(${rand() > 0.5 ? '40,24,14' : '150,105,70'}, ${0.08 + rand() * 0.14})`;
+        ctx.lineWidth = 1 + rand() * 3;
+        const y = rand() * px;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.bezierCurveTo(px * 0.3, y + (rand() - 0.5) * 30, px * 0.7, y + (rand() - 0.5) * 30, px, y);
+        ctx.stroke();
+      }
+    },
+  },
+  fabric: {
+    size: 1,
+    draw(ctx, px, rand) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, px, px);
+      for (let i = 0; i < px; i += 4) {
+        ctx.fillStyle = `rgba(0,0,0,${0.03 + rand() * 0.03})`;
+        ctx.fillRect(i, 0, 2, px);
+        ctx.fillRect(0, i, px, 2);
+      }
+    },
+  },
+};
+
 const cache = new Map<string, Texture>();
+
+function buildTexture(key: string, spec: Spec): Texture | null {
+  const cached = cache.get(key);
+  if (cached) return cached;
+  if (typeof document === 'undefined') return null;
+  const px = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = px;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  spec.draw(ctx, px, mulberry(key.length * 7919));
+  const texture = new CanvasTexture(canvas);
+  texture.wrapS = texture.wrapT = RepeatWrapping;
+  texture.repeat.set(1 / spec.size, 1 / spec.size);
+  texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = 8;
+  cache.set(key, texture);
+  return texture;
+}
 
 /**
  * Procedural texture (no downloads). Geometry carries UVs in metres, so the
  * texture repeats once per `size` metres. Returns null where canvas 2D is unavailable.
  */
 export function finishTexture(kind: FloorFinish | 'plaster'): Texture | null {
-  const cached = cache.get(kind);
-  if (cached) return cached;
-  if (typeof document === 'undefined') return null;
-  const spec = SPECS[kind];
-  const px = 512;
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = px;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return null;
-  spec.draw(ctx, px, mulberry(kind.length * 7919));
-  const texture = new CanvasTexture(canvas);
-  texture.wrapS = texture.wrapT = RepeatWrapping;
-  texture.repeat.set(1 / spec.size, 1 / spec.size);
-  texture.colorSpace = SRGBColorSpace;
-  texture.anisotropy = 8;
-  cache.set(kind, texture);
-  return texture;
+  return buildTexture(kind, SPECS[kind]);
+}
+
+/** Procedural furniture surface (marble, walnut, woven fabric); null without canvas 2D. */
+export function surfaceTexture(kind: SurfaceKind): Texture | null {
+  return buildTexture(`surface-${kind}`, SURFACES[kind]);
 }
 
 export const FINISH_ROUGHNESS: Record<FloorFinish, number> = {

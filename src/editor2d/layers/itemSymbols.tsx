@@ -3,10 +3,32 @@ import { catalogEntry } from '../../catalog/catalog';
 import { repeatCount } from '../../model/limits';
 import { palette } from '../../ui/theme';
 
-const LINE = '#6b6258';
-const FILL = '#fffdf9';
-const WOOD = '#ead8c0';
-const GREEN = '#b9cf9c';
+/** Plan-symbol colours: strong outlines and material tints so objects read at a glance. */
+const C = {
+  line: '#3f3832',
+  soft: '#7a6f64',
+  fabric: '#e8d9c4',
+  fabricDark: '#b8977a',
+  velvet: '#9fbfae',
+  velvetDark: '#4f7d68',
+  leather: '#d2a383',
+  leatherDark: '#8a4f33',
+  wood: '#d9b48a',
+  walnut: '#a87653',
+  marble: '#f6f4f0',
+  steel: '#dde3e7',
+  steelLine: '#55616b',
+  glass: '#d6ecf2',
+  glassLine: '#4d8ba0',
+  dark: '#2c2f33',
+  green: '#a9c98a',
+  greenDark: '#5f8a4a',
+  brass: '#c9a45c',
+  led: '#ffd98a',
+  paper: '#fffdf9',
+};
+
+const SW = 1.3;
 
 /**
  * Top-view symbol drawn in item-local pixels: centred on 0,0, width along x,
@@ -15,13 +37,23 @@ const GREEN = '#b9cf9c';
 export function itemSymbol(type: string, w: number, d: number, scale: number): ReactNode {
   const hw = w / 2;
   const hd = d / 2;
-  const box = (fill = FILL, extra: object = {}) => (
-    <rect x={-hw} y={-hd} width={w} height={d} rx={Math.min(w, d) * 0.08} fill={fill} stroke={LINE} strokeWidth={1} {...extra} />
+  const m = (metres: number) => metres * scale;
+  const rect = (x: number, y: number, rw: number, rh: number, fill: string, stroke = C.line, extra: object = {}) => (
+    <rect x={x} y={y} width={Math.max(0, rw)} height={Math.max(0, rh)} fill={fill} stroke={stroke} strokeWidth={SW} {...extra} />
   );
-  const back = (ratio: number) => <rect x={-hw} y={-hd} width={w} height={d * ratio} fill="#d9cdbd" stroke={LINE} strokeWidth={1} />;
+  const body = (fill: string, stroke = C.line, rx = Math.min(w, d) * 0.08) => rect(-hw, -hd, w, d, fill, stroke, { rx });
+  const circle = (r: number, fill: string, stroke = C.line, cx = 0, cy = 0, extra: object = {}) => (
+    <circle cx={cx} cy={cy} r={Math.max(0, r)} fill={fill} stroke={stroke} strokeWidth={SW} {...extra} />
+  );
+  const dots = (n: number, y: number, r: number, fill: string, inset = 0.12) =>
+    Array.from({ length: n }, (_, i) => {
+      const x = -hw + w * inset + (i * w * (1 - 2 * inset)) / Math.max(1, n - 1);
+      return <circle key={i} cx={n === 1 ? 0 : x} cy={y} r={r} fill={fill} stroke={C.line} strokeWidth={0.7} />;
+    });
+
   switch (type) {
     case 'column':
-      return <rect x={-hw} y={-hd} width={w} height={d} fill={palette.wall2d} />;
+      return rect(-hw, -hd, w, d, palette.wall2d, palette.wall2d);
     case 'round-column':
       return <ellipse rx={hw} ry={hd} fill={palette.wall2d} />;
     case 'stairs': {
@@ -29,80 +61,276 @@ export function itemSymbol(type: string, w: number, d: number, scale: number): R
       const n = Math.max(2, repeatCount(d / (TREAD * scale)));
       return (
         <g>
-          {box()}
+          {body(C.paper, C.line, 0)}
           {Array.from({ length: n - 1 }, (_, i) => {
             const y = -hd + ((i + 1) * d) / n;
-            return <line key={i} x1={-hw} x2={hw} y1={y} y2={y} stroke={LINE} strokeWidth={0.8} />;
+            return <line key={i} x1={-hw} x2={hw} y1={y} y2={y} stroke={C.soft} strokeWidth={0.9} />;
           })}
-          <line x1={0} x2={0} y1={hd - 4} y2={-hd + 8} stroke={palette.accent} strokeWidth={1.5} />
-          <path d={`M ${-5} ${-hd + 14} L 0 ${-hd + 6} L 5 ${-hd + 14}`} fill="none" stroke={palette.accent} strokeWidth={1.5} />
+          <line x1={0} x2={0} y1={hd - 4} y2={-hd + 8} stroke={palette.accent} strokeWidth={1.6} />
+          <path d={`M ${-5} ${-hd + 14} L 0 ${-hd + 6} L 5 ${-hd + 14}`} fill="none" stroke={palette.accent} strokeWidth={1.6} />
         </g>
       );
     }
     case 'chair':
-    case 'bistro-chair':
       return (
         <g>
-          {box()}
-          {back(0.22)}
+          {rect(-hw, -hd + d * 0.12, w, d * 0.88, C.fabric, C.line, { rx: Math.min(w, d) * 0.15 })}
+          {rect(-hw, -hd, w, d * 0.2, C.walnut, C.line, { rx: d * 0.06 })}
+        </g>
+      );
+    case 'bistro-chair': {
+      const r = Math.min(hw, hd) * 0.92;
+      return (
+        <g>
+          {circle(r, C.leather, C.line, 0, hd * 0.08)}
+          <path d={`M ${-r} ${-hd * 0.05} A ${r} ${r} 0 0 1 ${r} ${-hd * 0.05}`} fill="none" stroke={C.dark} strokeWidth={Math.max(2, m(0.03))} />
+        </g>
+      );
+    }
+    case 'stool':
+      return (
+        <g>
+          {circle(Math.min(hw, hd), C.walnut)}
+          {circle(Math.min(hw, hd) * 0.62, 'none', C.brass)}
         </g>
       );
     case 'bench':
-      return (
-        <g>
-          {box('#f1e4d2')}
-          {back(0.3)}
-        </g>
-      );
     case 'armchair':
-    case 'sofa':
+    case 'sofa': {
+      const [fill, dark] =
+        type === 'bench' ? [C.leather, C.leatherDark] : type === 'armchair' ? [C.velvet, C.velvetDark] : [C.fabric, C.fabricDark];
+      const arm = type === 'bench' ? 0 : Math.min(m(0.16), w * 0.14);
+      const back = d * 0.24;
+      const inner = w - 2 * arm;
+      const cushions = Math.max(1, Math.round(inner / m(0.7)));
       return (
         <g>
-          {box('#efe3d3')}
-          {back(0.25)}
-          <rect x={-hw} y={-hd} width={w * 0.12} height={d} fill="#d9cdbd" stroke={LINE} strokeWidth={1} />
-          <rect x={hw - w * 0.12} y={-hd} width={w * 0.12} height={d} fill="#d9cdbd" stroke={LINE} strokeWidth={1} />
+          {body(fill, C.line, Math.min(w, d) * 0.12)}
+          {rect(-hw, -hd, w, back, dark, C.line, { rx: back * 0.4 })}
+          {arm > 0 && rect(-hw, -hd, arm, d, dark, C.line, { rx: arm * 0.4 })}
+          {arm > 0 && rect(hw - arm, -hd, arm, d, dark, C.line, { rx: arm * 0.4 })}
+          {Array.from({ length: cushions - 1 }, (_, i) => {
+            const x = -hw + arm + ((i + 1) * inner) / cushions;
+            return <line key={i} x1={x} x2={x} y1={-hd + back} y2={hd - 2} stroke={C.line} strokeWidth={0.8} />;
+          })}
         </g>
       );
-    case 'stool':
-    case 'water-softener':
-      return <ellipse rx={hw} ry={hd} fill={FILL} stroke={LINE} strokeWidth={1} />;
+    }
     case 'table-round':
-      return <ellipse rx={hw} ry={hd} fill={WOOD} stroke={LINE} strokeWidth={1} />;
+      return (
+        <g>
+          <ellipse rx={hw} ry={hd} fill={C.marble} stroke={C.line} strokeWidth={SW} />
+          <ellipse rx={hw * 0.3} ry={hd * 0.3} fill="none" stroke={C.soft} strokeWidth={0.8} strokeDasharray="2 2" />
+        </g>
+      );
     case 'table-square':
     case 'table-long':
+      return (
+        <g>
+          {body(C.wood, C.line, 3)}
+          {rect(-hw + 4, -hd + 4, w - 8, d - 8, 'none', C.walnut, { strokeWidth: 0.7 })}
+        </g>
+      );
+    case 'cafe-counter': {
+      const bodyD = Math.min(d, m(0.55));
+      const work = d - bodyD;
+      const flutes = repeatCount(w / m(0.12));
+      return (
+        <g>
+          {work > 2 && rect(-hw, -hd, w, work, C.steel, C.steelLine)}
+          {rect(-hw, -hd + work, w, bodyD, C.walnut)}
+          {rect(-hw - 2, -hd + work - 1, w + 4, bodyD * 0.82, C.marble)}
+          {Array.from({ length: flutes - 1 }, (_, i) => {
+            const x = -hw + ((i + 1) * w) / flutes;
+            return <line key={i} x1={x} x2={x} y1={hd - bodyD * 0.16} y2={hd} stroke={C.line} strokeWidth={0.6} />;
+          })}
+          <line x1={-hw + 6} x2={hw - 6} y1={hd + m(0.12)} y2={hd + m(0.12)} stroke={C.brass} strokeWidth={2} />
+        </g>
+      );
+    }
     case 'counter':
       return (
         <g>
-          {box(WOOD)}
-          {type === 'counter' && <line x1={-hw + 4} x2={hw - 4} y1={-hd + d * 0.35} y2={-hd + d * 0.35} stroke={LINE} strokeWidth={0.6} />}
+          {body(C.walnut, C.line, 2)}
+          {rect(-hw + 3, -hd + 3, w - 6, d - 6, C.marble, C.soft, { strokeWidth: 0.7 })}
         </g>
       );
+    case 'back-bar':
+      return (
+        <g>
+          {body(C.walnut, C.line, 2)}
+          {rect(-hw, -hd, w, d * 0.14, '#2f4f46')}
+          {dots(repeatCount(w / m(0.14)), -hd + d * 0.45, Math.max(1.5, m(0.035)), '#4f7d4a', 0.06)}
+        </g>
+      );
+    case 'pastry-vitrine':
+      return (
+        <g>
+          {body(C.walnut, C.line, 2)}
+          {rect(-hw + 3, -hd + d * 0.12, w - 6, d * 0.72, C.glass, C.glassLine)}
+          {dots(repeatCount(w / m(0.24)), 0, Math.max(2, m(0.075)), '#e8b4b8')}
+        </g>
+      );
+    case 'display-vitrine':
+      return (
+        <g>
+          {body(C.glass, C.glassLine, 1)}
+          <line x1={-hw} y1={-hd} x2={hw} y2={hd} stroke={C.glassLine} strokeWidth={0.7} />
+          <line x1={hw} y1={-hd} x2={-hw} y2={hd} stroke={C.glassLine} strokeWidth={0.7} />
+          {[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => (
+            <rect key={`${sx}${sy}`} x={sx! * hw - 2.5} y={sy! * hd - 2.5} width={5} height={5} fill={C.brass} />
+          ))}
+        </g>
+      );
+    case 'drinks-fridge':
+      return (
+        <g>
+          {body(C.dark, C.line, 2)}
+          {rect(-hw + 3, hd - Math.max(4, d * 0.12), w - 6, Math.max(3, d * 0.08), C.glass, C.glassLine)}
+          {dots(repeatCount(w / m(0.12)), -hd + d * 0.45, Math.max(1.5, m(0.035)), C.led)}
+        </g>
+      );
+    case 'espresso-machine': {
+      const groups = w > m(0.6) ? 3 : 2;
+      return (
+        <g>
+          {body(C.steel, C.steelLine, 4)}
+          {dots(groups, hd - d * 0.25, Math.max(2, m(0.045)), C.dark, 0.22)}
+        </g>
+      );
+    }
+    case 'tea-station':
+      return (
+        <g>
+          {body(C.steel, C.steelLine, 3)}
+          {circle(Math.min(w, d) * 0.28, C.brass, C.line, -w * 0.2, 0)}
+          {circle(Math.min(w, d) * 0.16, C.steel, C.steelLine, w * 0.25, 0)}
+        </g>
+      );
+    case 'pos':
+      return (
+        <g>
+          {body(C.dark, C.line, 2)}
+          {rect(-hw + 2, -hd + 2, w - 4, d * 0.35, '#3b6a8a', C.line, { strokeWidth: 0.6 })}
+        </g>
+      );
+    case 'glass-washer':
+      return (
+        <g>
+          {body(C.steel, C.steelLine, 2)}
+          {Array.from({ length: 3 }, (_, i) => (
+            <g key={i}>
+              <line x1={-hw + ((i + 1) * w) / 4} x2={-hw + ((i + 1) * w) / 4} y1={-hd + 4} y2={hd - 4} stroke={C.steelLine} strokeWidth={0.6} />
+              <line y1={-hd + ((i + 1) * d) / 4} y2={-hd + ((i + 1) * d) / 4} x1={-hw + 4} x2={hw - 4} stroke={C.steelLine} strokeWidth={0.6} />
+            </g>
+          ))}
+        </g>
+      );
+    case 'fridge':
+      return (
+        <g>
+          {body(C.steel, C.steelLine, 2)}
+          <line x1={-hw} y1={-hd} x2={hw} y2={hd} stroke={C.steelLine} strokeWidth={0.8} />
+          <line x1={hw} y1={-hd} x2={-hw} y2={hd} stroke={C.steelLine} strokeWidth={0.8} />
+          <line x1={-hw * 0.6} x2={hw * 0.6} y1={hd + 3} y2={hd + 3} stroke={C.steelLine} strokeWidth={2} />
+        </g>
+      );
+    case 'sink':
+      return (
+        <g>
+          {body(C.steel, C.steelLine, 2)}
+          {rect(-hw * 0.1, -hd + d * 0.2, w * 0.45, d * 0.6, '#c6ced4', C.steelLine, { rx: 4 })}
+          {circle(2, C.steelLine, C.steelLine, w * 0.125, 0)}
+          {circle(2.5, C.dark, C.dark, w * 0.125, -hd + d * 0.12)}
+        </g>
+      );
+    case 'water-softener':
+      return (
+        <g>
+          {circle(Math.min(hw, hd), '#cfe0ec', C.steelLine)}
+          {circle(Math.min(hw, hd) * 0.55, '#5d86a6', C.steelLine)}
+        </g>
+      );
+    case 'shelf':
+      return (
+        <g>
+          {body(C.wood, C.line, 1)}
+          {Array.from({ length: repeatCount(w / m(0.25)) }, (_, i) => {
+            const x = -hw + (i + 0.5) * (w / repeatCount(w / m(0.25)));
+            return <line key={i} x1={x - d * 0.4} x2={x + d * 0.4} y1={hd - 2} y2={-hd + 2} stroke={C.walnut} strokeWidth={0.7} />;
+          })}
+        </g>
+      );
+    case 'tv':
+      return (
+        <g>
+          <path d={`M ${-hw * 0.9} ${hd} L ${-hw * 1.6} ${hd + m(1.6)} L ${hw * 1.6} ${hd + m(1.6)} L ${hw * 0.9} ${hd} Z`} fill="#3b6a8a" opacity={0.08} />
+          {rect(-hw, -hd, w, Math.max(4, d), C.dark, C.line, { rx: 1 })}
+        </g>
+      );
+    case 'menu-board':
+      return rect(-hw, -hd, w, Math.max(4, d), '#1f2523', C.line, { rx: 1 });
+    case 'ac-unit':
+      return (
+        <g>
+          {body(C.paper, C.steelLine, 3)}
+          {[0.3, 0.55, 0.8].map((t) => (
+            <line key={t} x1={-hw + 4} x2={hw - 4} y1={-hd + d * t} y2={-hd + d * t} stroke={C.steelLine} strokeWidth={0.6} />
+          ))}
+          <path d={`M 0 ${hd + 2} l 0 ${m(0.35)} m -4 -5 l 4 5 l 4 -5`} fill="none" stroke="#4d8ba0" strokeWidth={1.2} />
+        </g>
+      );
+    case 'cctv':
+      return (
+        <g>
+          <path d={`M 0 ${hd} L ${-m(0.8)} ${hd + m(2)} L ${m(0.8)} ${hd + m(2)} Z`} fill="#c2673f" opacity={0.08} />
+          {body(C.paper, C.line, 2)}
+          {circle(Math.max(1.5, Math.min(hw, hd) * 0.5), C.dark, C.dark, 0, hd * 0.4)}
+        </g>
+      );
+    case 'pendant-lamp': {
+      const r = Math.min(hw, hd);
+      return (
+        <g>
+          {circle(r, C.led, C.line, 0, 0, { fillOpacity: 0.6, strokeDasharray: '3 2' })}
+          <line x1={-r * 0.7} y1={-r * 0.7} x2={r * 0.7} y2={r * 0.7} stroke={C.line} strokeWidth={0.9} />
+          <line x1={r * 0.7} y1={-r * 0.7} x2={-r * 0.7} y2={r * 0.7} stroke={C.line} strokeWidth={0.9} />
+        </g>
+      );
+    }
     case 'bed':
       return (
         <g>
-          {box()}
-          <rect x={-hw + w * 0.08} y={-hd + d * 0.05} width={w * 0.38} height={d * 0.14} rx={3} fill="#eee6da" stroke={LINE} strokeWidth={0.8} />
-          <rect x={w * 0.04} y={-hd + d * 0.05} width={w * 0.38} height={d * 0.14} rx={3} fill="#eee6da" stroke={LINE} strokeWidth={0.8} />
-          <rect x={-hw} y={-hd + d * 0.3} width={w} height={d * 0.7} fill="#e3eaf0" stroke={LINE} strokeWidth={0.8} />
+          {body(C.paper)}
+          {rect(-hw + w * 0.08, -hd + d * 0.05, w * 0.38, d * 0.14, '#eee6da', C.line, { rx: 3 })}
+          {rect(w * 0.04, -hd + d * 0.05, w * 0.38, d * 0.14, '#eee6da', C.line, { rx: 3 })}
+          {rect(-hw, -hd + d * 0.3, w, d * 0.7, '#dfe8ef')}
         </g>
       );
     case 'plant':
-    case 'tree':
+    case 'tree': {
+      const r = Math.min(hw, hd);
+      const lobes = 7;
       return (
         <g>
-          <ellipse rx={hw} ry={hd} fill={GREEN} stroke="#7d9460" strokeWidth={1} />
-          <ellipse rx={hw * 0.45} ry={hd * 0.45} fill="none" stroke="#7d9460" strokeWidth={0.8} />
+          {Array.from({ length: lobes }, (_, i) => {
+            const a = (i / lobes) * Math.PI * 2;
+            return <circle key={i} cx={Math.cos(a) * r * 0.5} cy={Math.sin(a) * r * 0.5} r={r * 0.5} fill={i % 2 ? C.green : '#93b974'} stroke={C.greenDark} strokeWidth={0.8} />;
+          })}
+          {circle(r * 0.22, '#c2673f', C.greenDark)}
         </g>
       );
+    }
     case 'rug':
-      return box('#f3e6d6', { strokeDasharray: '4 3' });
-    case 'tv':
-    case 'ac-unit':
-    case 'cctv':
-      return box('#dfe6ea');
+      return (
+        <g>
+          {body('#e8c7a4', C.soft, 0)}
+          {rect(-hw + w * 0.1, -hd + d * 0.15, w * 0.8, d * 0.7, '#f3e6d2', '#b5603b', { strokeWidth: 0.8 })}
+          <rect x={-hw - 3} y={-hd} width={w + 6} height={d} fill="none" stroke={C.soft} strokeWidth={0.8} strokeDasharray="1 2" />
+        </g>
+      );
     default:
-      return box();
+      return body(C.paper);
   }
 }
 

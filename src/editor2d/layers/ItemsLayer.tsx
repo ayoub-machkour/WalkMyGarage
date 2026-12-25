@@ -48,18 +48,35 @@ export function ItemsLayer({ vp, items, selected, hovered }: Props) {
     <g>
       {items.map((item) => {
         const c = toScreen(vp, item);
+        return (
+          <g key={item.id} opacity={item.id === hovered && item.id !== selected ? 0.85 : 1}>
+            <g transform={`translate(${c.x} ${c.y}) rotate(${deg(item.rotation)})`}>
+              {itemSymbol(item.type, item.width * vp.scale, item.depth * vp.scale, vp.scale)}
+            </g>
+          </g>
+        );
+      })}
+      {/* Names in their own pass so no symbol drawn later can cover them. */}
+      {items.map((item) => {
+        const c = toScreen(vp, item);
         const w = item.width * vp.scale;
         const d = item.depth * vp.scale;
-        const showLabel = w > 46 && d > 18 && item.type !== 'column';
+        const active = item.id === hovered || item.id === selected;
+        const fits = w > 70 && d > 26;
+        if (item.type === 'column' || !(fits || active)) return null;
+        // Small objects get their name under the symbol so it never hides the drawing.
+        const below = Math.hypot(w, d) / 2 + 10;
         return (
-          <g key={item.id} opacity={item.id === hovered && item.id !== selected ? 0.8 : 1}>
-            <g transform={`translate(${c.x} ${c.y}) rotate(${deg(item.rotation)})`}>{itemSymbol(item.type, w, d, vp.scale)}</g>
-            {showLabel && (
-              <text className="item-label" x={c.x} y={c.y} textAnchor="middle" dominantBaseline="middle">
-                {itemName(item.type)}
-              </text>
-            )}
-          </g>
+          <text
+            key={item.id}
+            className={`item-label${active ? ' active' : ''}`}
+            x={c.x}
+            y={fits ? c.y : c.y + below}
+            textAnchor="middle"
+            dominantBaseline="middle"
+          >
+            {itemName(item.type)}
+          </text>
         );
       })}
       {selectedItem && <SelectionFrame vp={vp} item={selectedItem} />}
