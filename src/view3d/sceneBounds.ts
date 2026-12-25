@@ -1,5 +1,12 @@
-import { boundsOf } from '../editor2d/viewport';
+import { boundsOf, type Bounds } from '../editor2d/viewport';
+import { itemCorners } from '../model/items';
 import type { Plan } from '../model/types';
+
+/** Everything there is to see: walls and furniture, a patio outside the walls included. */
+export function planBounds(plan: Plan): Bounds {
+  const points = [...Object.values(plan.nodes), ...Object.values(plan.items).flatMap(itemCorners)];
+  return boundsOf(points) ?? { minX: -4, minY: -4, maxX: 4, maxY: 4 };
+}
 
 export interface SceneFrame {
   /** Orbit target in world coordinates. */
@@ -22,7 +29,7 @@ const VIEW_DIR = (() => {
  * bounding sphere inside the narrower of the vertical and horizontal fields of view.
  */
 export function frameScene(plan: Plan, aspect = 1, fovDeg = 40): SceneFrame {
-  const b = boundsOf(Object.values(plan.nodes)) ?? { minX: -4, minY: -4, maxX: 4, maxY: 4 };
+  const b = planBounds(plan);
   const cx = (b.minX + b.maxX) / 2;
   const cz = (b.minY + b.maxY) / 2;
   const height = Math.max(3, ...Object.values(plan.walls).map((w) => w.height));

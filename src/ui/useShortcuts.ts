@@ -5,7 +5,7 @@ import { deleteOpening } from '../model/openings';
 import { deleteWall } from '../model/walls';
 import { selectedIds, usePlanStore, type GroupKind, type Tool } from '../store/planStore';
 
-const TOOL_KEYS: Record<string, Tool> = { v: 'select', r: 'rect', b: 'block', w: 'wall', d: 'door', n: 'window', g: 'shutter' };
+const TOOL_KEYS: Record<string, Tool> = { v: 'select', r: 'rect', b: 'block', t: 'tables', w: 'wall', d: 'door', n: 'window', g: 'shutter' };
 
 function isTyping(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);

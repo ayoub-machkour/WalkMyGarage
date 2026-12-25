@@ -417,6 +417,17 @@ export function itemModel(item: Item, hl: boolean): ReactNode {
           <Box p={[0, h / 2, d / 2 + 0.002]} s={[w - 0.03, h - 0.03, 0.002]} m={{ color: '#1f3a4f', roughness: 0.1, metalness: 0.3, emissive: '#16324a', emissiveIntensity: 0.5 }} {...p} />
         </>
       );
+    case 'tv-stand': {
+      const screen = 0.72;
+      return (
+        <>
+          <Box p={[0, 0.015, 0]} s={[0.7, 0.03, d]} m={MAT.black} {...p} />
+          <Box p={[0, (h - screen / 2) / 2, -0.06]} s={[0.08, h - screen / 2, 0.05]} m={MAT.black} {...p} />
+          <Box p={[0, h - screen / 2, 0]} s={[w, screen, 0.06]} m={MAT.screen} {...p} />
+          <Box p={[0, h - screen / 2, 0.032]} s={[w - 0.03, screen - 0.03, 0.002]} m={{ color: '#1f3a4f', roughness: 0.1, metalness: 0.3, emissive: '#16324a', emissiveIntensity: 0.5 }} {...p} />
+        </>
+      );
+    }
     case 'menu-board':
       return (
         <>

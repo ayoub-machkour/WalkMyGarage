@@ -41,3 +41,12 @@ describe('camera views', () => {
     expect(viewPose(plan, 'focus', 1.5, null)).toEqual(viewPose(plan, 'overview', 1.5));
   });
 });
+
+describe('framing furniture outside the walls', () => {
+  it('widens the overview for a patio but keeps the inside view in the building', () => {
+    const plan = planFromLoop(rect(6, 5));
+    const withPatio = addItem(plan, createItem('table-round', { x: 3, y: 12 }));
+    expect(viewPose(withPatio, 'top', 1).camera[2]).toBeGreaterThan(viewPose(plan, 'top', 1).camera[2]);
+    expect(viewPose(withPatio, 'inside', 1).camera).toEqual(viewPose(plan, 'inside', 1).camera);
+  });
+});

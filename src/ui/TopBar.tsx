@@ -12,6 +12,7 @@ const TOOLS: { tool: Tool; label: string; key: string }[] = [
   { tool: 'rect', label: 'Room', key: 'R' },
   { tool: 'wall', label: 'Wall', key: 'W' },
   { tool: 'block', label: 'Block', key: 'B' },
+  { tool: 'tables', label: 'Tables', key: 'T' },
   { tool: 'door', label: 'Door', key: 'D' },
   { tool: 'window', label: 'Window', key: 'N' },
   { tool: 'shutter', label: 'Garage door', key: 'G' },
@@ -24,6 +25,7 @@ export function TopBar() {
   const canRedo = usePlanStore((s) => s.history.future.length > 0);
   const { setTool, undo, redo, load, apply } = usePlanStore.getState();
   const showDimensions = useEditorStore((s) => s.showDimensions);
+  const showTv = useEditorStore((s) => s.showTv);
   const fileInput = useRef<HTMLInputElement>(null);
   const fit = () => useEditorStore.getState().patch({ fitNonce: useEditorStore.getState().fitNonce + 1 });
 
@@ -65,6 +67,9 @@ export function TopBar() {
         <button onClick={fit} title="Fit plan (F)">Fit</button>
         <button className={showDimensions ? 'on' : ''} onClick={() => useEditorStore.getState().patch({ showDimensions: !showDimensions })} title="Show all dimensions">
           Dimensions
+        </button>
+        <button className={showTv ? 'on' : ''} onClick={() => useEditorStore.getState().patch({ showTv: !showTv })} title="Show where each TV can be watched from">
+          TV view
         </button>
       </div>
 

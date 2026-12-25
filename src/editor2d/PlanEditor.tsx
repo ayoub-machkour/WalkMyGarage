@@ -17,6 +17,8 @@ import { HandlesLayer } from './layers/HandlesLayer';
 import { ItemsLayer } from './layers/ItemsLayer';
 import { OpeningsLayer } from './layers/OpeningsLayer';
 import { RoomsLayer } from './layers/RoomsLayer';
+import { TvLayer, tvSummary } from './layers/TvLayer';
+import { tvCoverage } from '../geometry/tvView';
 import { UnderlayLayer } from './layers/UnderlayLayer';
 import { WallsLayer } from './layers/WallsLayer';
 import { createTool } from './tools';
@@ -42,6 +44,7 @@ export function PlanEditor() {
   const [size, setSize] = useState({ width: 0, height: 0 });
 
   const geometry = useMemo(() => derivePlanGeometry(plan), [plan]);
+  const tv = useMemo(() => (editor.showTv ? tvCoverage(plan) : null), [editor.showTv, plan]);
   const handler = useMemo(() => createTool(tool), [tool]);
   useEffect(() => () => handler.onCancel?.(), [handler]);
 
@@ -126,6 +129,7 @@ export function PlanEditor() {
           selected={selectedItems}
           hovered={hover.kind === 'item' ? hover.id : null}
         />
+        {tv && <TvLayer vp={vp} coverage={tv} />}
         <DimensionsLayer
           vp={vp}
           plan={plan}
@@ -201,6 +205,7 @@ export function PlanEditor() {
       )}
 
       {editor.notice && <div className="canvas-notice">{editor.notice}</div>}
+      {tv && <div className="tv-summary" role="status">{tvSummary(tv)}</div>}
       <EmptyState />
       <div className="canvas-hint">{TOOL_HINTS[tool]}</div>
     </div>

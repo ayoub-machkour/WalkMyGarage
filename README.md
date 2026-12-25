@@ -42,6 +42,15 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
 - **Block tool (B):** draw a rectangle like a sketch (click two corners or type 3x0.8),
   then type its height to extrude it into a solid: counters, podiums, built-in benches.
   Give it any material like any other object.
+- **Tables and chairs, automatically:** pick a set (square for 4 or 2, round with 4
+  bistro chairs, bistro for 2), how many (or 0 to fill) and the walkway width (0.90 m by
+  default). Select a room and press **Fill this room**, or press **T** and draw any area,
+  such as a terrace, to lay the sets out in a neat grid. Every chair faces its table, and
+  sets keep clear of walls, columns and anything already placed.
+- **TV view:** shows each screen's viewing zone (up to six screen widths away, 60° either
+  side) and marks every seat green if it can watch a screen, red if not. Walls block the
+  view; doors, windows, a raised shutter and clear glass do not. Use **TV on stand** for
+  the patio tables.
 - **Camera views:** Overview, Top, Front (façade), Inside (eye level at the entrance) and
   Focus (close-up on the selection); the camera glides between them.
 - **Cutaway view:** the **Cutaway** button cuts walls at 1.2 m to look into the rooms.
@@ -53,7 +62,7 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
 
 | Key | Action |
 | --- | --- |
-| V / R / W / B | Select / Room / Wall / Block tool |
+| V / R / W / B / T | Select / Room / Wall / Block / Tables tool |
 | D / N / G | Door / Window / Garage door tool |
 | Enter | Place a typed length while drawing |
 | Esc, double-click, right-click | Stop drawing |

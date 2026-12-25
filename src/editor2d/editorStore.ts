@@ -30,6 +30,8 @@ export interface EditorState {
   /** Short message shown over the canvas (e.g. why an object does not move). */
   notice: string | null;
   showDimensions: boolean;
+  /** Screens' viewing zones and which seats can watch one. */
+  showTv: boolean;
   /** Library drag in progress: catalog type and pointer position (client pixels). */
   dragging: { type: string; x: number; y: number } | null;
   /** Incremented to ask the 2D view to fit the plan on screen. */
@@ -54,6 +56,7 @@ export const useEditorStore = create<EditorState>()((set) => ({
   guides: [],
   notice: null,
   showDimensions: true,
+  showTv: false,
   dragging: null,
   fitNonce: 0,
   extrudeItem: null,

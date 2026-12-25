@@ -91,8 +91,8 @@ export function DraftLayer({ vp, plan, tool, chainStart, cursor, snapKind, typed
   return (
     <g pointerEvents="none">
       {tool === 'wall' && chainStart && cursor && <WallDraft vp={vp} plan={plan} start={chainStart} end={cursor} typed={typed} />}
-      {(tool === 'rect' || tool === 'block') && chainStart && cursor && <RectDraft vp={vp} start={chainStart} end={cursor} typed={typed} />}
-      {(tool === 'wall' || tool === 'rect' || tool === 'block') && cursorScreen && <SnapMarker at={cursorScreen} kind={snapKind} />}
+      {(tool === 'rect' || tool === 'block' || tool === 'tables') && chainStart && cursor && <RectDraft vp={vp} start={chainStart} end={cursor} typed={typed} />}
+      {(tool === 'wall' || tool === 'rect' || tool === 'block' || tool === 'tables') && cursorScreen && <SnapMarker at={cursorScreen} kind={snapKind} />}
       {(tool === 'door' || tool === 'window' || tool === 'shutter') && ghost && <OpeningGhost vp={vp} plan={plan} tool={tool} ghost={ghost} />}
       {tool === 'calibrate' &&
         calibration.map((p, i) => {

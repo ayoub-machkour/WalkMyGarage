@@ -308,3 +308,19 @@ button, input, select { font: inherit; color: inherit; }
 .viewer-views button { border: 0; background: none; border-radius: 6px; padding: 5px 9px; cursor: pointer; }
 .viewer-views button.on { background: var(--accent); color: #fff; }
 .viewer-views button:disabled { opacity: 0.4; cursor: default; }
+
+.furnish-box { border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; margin-bottom: 10px; display: grid; gap: 6px; }
+.furnish-box summary { cursor: pointer; font-weight: 600; }
+.furnish-box[open] summary { margin-bottom: 4px; }
+
+.tv-summary {
+  position: absolute;
+  bottom: 40px;
+  left: 12px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 12px;
+  padding: 5px 10px;
+  pointer-events: none;
+}

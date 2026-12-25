@@ -1,5 +1,8 @@
 import { snapPoint } from '../../geometry/snap';
-import { addItem, createItem } from '../../model/items';
+import { furnishArea, rectangleArea } from '../../geometry/furnish';
+import { addItem, addItems, createItem } from '../../model/items';
+import { furnishMessage } from '../../ui/furnish/FurnishControls';
+import { useFurnishStore } from '../../ui/furnish/furnishStore';
 import { addRectangle } from '../../model/shapes';
 import type { Vec2 } from '../../model/types';
 import { usePlanStore } from '../../store/planStore';
@@ -32,13 +35,26 @@ const placeBlock: Place = (p1, p2) => {
   useEditorStore.getState().patch({ extrudeItem: item.id });
 };
 
+/** Table sets laid out inside the rectangle (a terrace, a corner of a room). */
+const placeTables: Place = (p1, p2) => {
+  const store = usePlanStore.getState();
+  const options = useFurnishStore.getState().options;
+  const items = furnishArea(store.plan, rectangleArea(p1, p2), options);
+  store.apply((p) => addItems(p, items));
+  const sets = items.filter((i) => i.type.startsWith('table')).length;
+  useEditorStore.getState().patch({ notice: furnishMessage(sets) });
+};
+
+const PLACE: Record<'room' | 'block' | 'tables', Place> = { room: placeRoom, block: placeBlock, tables: placeTables };
+
 /**
  * Draws a rectangle: click two corners, or click one and type "WxD" + Enter.
- * The room tool builds four walls on it; the block tool a solid object (like an extruded sketch).
+ * The room tool builds four walls on it, the block tool a solid object (like an extruded
+ * sketch), the tables tool fills it with table sets.
  */
-export function createRectTool(shape: 'room' | 'block' = 'room'): ToolHandler {
+export function createRectTool(shape: keyof typeof PLACE = 'room'): ToolHandler {
   const place: Place = (p1, p2) => {
-    (shape === 'room' ? placeRoom : placeBlock)(p1, p2);
+    PLACE[shape](p1, p2);
     useEditorStore.getState().patch({ chainStart: null, typed: '' });
     usePlanStore.getState().setTool('select');
   };

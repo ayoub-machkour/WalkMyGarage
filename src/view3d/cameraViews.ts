@@ -4,7 +4,7 @@ import { openingCenter } from '../model/openings';
 import type { Plan } from '../model/types';
 import type { Selection } from '../store/planStore';
 import { boundsOf } from '../editor2d/viewport';
-import { frameScene } from './sceneBounds';
+import { frameScene, planBounds } from './sceneBounds';
 
 export type CameraView = 'overview' | 'top' | 'front' | 'inside' | 'focus';
 
@@ -39,8 +39,9 @@ interface Extent {
   height: number;
 }
 
-function extent(plan: Plan): Extent {
-  const b = boundsOf(Object.values(plan.nodes)) ?? { minX: -4, minY: -4, maxX: 4, maxY: 4 };
+/** Extent of everything to see, or of the building only (for standing inside it). */
+function extent(plan: Plan, buildingOnly = false): Extent {
+  const b = (buildingOnly && boundsOf(Object.values(plan.nodes))) || planBounds(plan);
   return {
     cx: (b.minX + b.maxX) / 2,
     cz: (b.minY + b.maxY) / 2,
@@ -109,8 +110,9 @@ export function viewPose(plan: Plan, view: CameraView, aspect: number, selection
     }
     case 'inside': {
       // Just inside the façade, looking down the length of the space.
-      const z = e.maxZ - Math.min(1.5, e.halfD * 0.3);
-      return { camera: [e.cx, EYE_HEIGHT, z], target: [e.cx, EYE_HEIGHT - 0.25, e.cz - e.halfD * 0.4], fov: INSIDE_FOV };
+      const room = extent(plan, true);
+      const z = room.maxZ - Math.min(1.5, room.halfD * 0.3);
+      return { camera: [room.cx, EYE_HEIGHT, z], target: [room.cx, EYE_HEIGHT - 0.25, room.cz - room.halfD * 0.4], fov: INSIDE_FOV };
     }
     case 'focus': {
       const focus = selectionFocus(plan, selection);

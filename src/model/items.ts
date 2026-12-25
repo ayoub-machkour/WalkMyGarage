@@ -103,3 +103,8 @@ export function moveItemsBy(plan: Plan, base: Plan, ids: readonly Id[], delta: V
   }
   return next;
 }
+
+export function addItems(plan: Plan, items: readonly Item[]): Plan {
+  if (items.length === 0) return plan;
+  return { ...plan, items: { ...plan.items, ...Object.fromEntries(items.map((i) => [i.id, i])) } };
+}

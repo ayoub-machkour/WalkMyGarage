@@ -67,6 +67,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   { type: 'hand-dryer', name: 'Hand dryer', category: 'bathroom', width: 0.28, depth: 0.2, height: 0.3, elevation: 1.1, keywords: 'seche mains dryer' },
   { type: 'shelf', name: 'Shelving', category: 'kitchen', width: 1.0, depth: 0.4, height: 1.8, keywords: 'rack etagere storage' },
   { type: 'tv', name: 'Wall TV', category: 'tech', width: 1.25, depth: 0.08, height: 0.72, elevation: 2.0, solid: false, keywords: 'television football screen' },
+  { type: 'tv-stand', name: 'TV on stand', category: 'tech', width: 1.25, depth: 0.6, height: 1.95, solid: false, keywords: 'television football screen outdoor patio terrace pole' },
   { type: 'ac-unit', name: 'AC unit', category: 'tech', width: 0.9, depth: 0.25, height: 0.3, elevation: 2.5, solid: false, keywords: 'air conditioning clim climatiseur' },
   { type: 'pendant-lamp', name: 'Pendant lamp', category: 'decor', width: 0.43, depth: 0.43, height: 0.95, elevation: 1.9, round: true, solid: false, keywords: 'light lustre suspension luminaire' },
   { type: 'menu-board', name: 'Menu board', category: 'decor', width: 1.2, depth: 0.04, height: 0.8, elevation: 1.9, solid: false, keywords: 'carte tableau sign' },

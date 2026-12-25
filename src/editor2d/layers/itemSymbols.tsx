@@ -304,6 +304,14 @@ export function itemSymbol(type: string, w: number, d: number, scale: number): R
           {rect(-hw, -hd, w, Math.max(4, d), C.dark, C.line, { rx: 1 })}
         </g>
       );
+    case 'tv-stand':
+      return (
+        <g>
+          <path d={`M ${-hw * 0.9} ${m(0.03)} L ${-hw * 1.6} ${m(1.63)} L ${hw * 1.6} ${m(1.63)} L ${hw * 0.9} ${m(0.03)} Z`} fill="#3b6a8a" opacity={0.08} />
+          {rect(-m(0.35), -hd, m(0.7), d, '#3a3d40', C.line, { rx: 2 })}
+          {rect(-hw, -m(0.03), w, Math.max(4, m(0.06)), C.dark, C.line, { rx: 1 })}
+        </g>
+      );
     case 'menu-board':
       return rect(-hw, -hd, w, Math.max(4, d), '#1f2523', C.line, { rx: 1 });
     case 'ac-unit':

@@ -1,7 +1,12 @@
 import { useMemo } from 'react';
 import { findRooms } from '../../geometry/rooms';
 import { FLOOR_FINISHES, floorOf, setRoomFloor, type FloorFinish } from '../../model/finishes';
+import { furnishArea } from '../../geometry/furnish';
+import { addItems } from '../../model/items';
 import { renameRoom } from '../../model/settings';
+import { useEditorStore } from '../../editor2d/editorStore';
+import { FurnishControls, furnishMessage } from '../furnish/FurnishControls';
+import { useFurnishStore } from '../furnish/furnishStore';
 import { usePlanStore } from '../../store/planStore';
 import { roomLabel } from '../../editor2d/layers/RoomsLayer';
 import { Section } from './Section';
@@ -37,6 +42,18 @@ export function RoomPanel({ roomKey }: { roomKey: string }) {
           ))}
         </select>
       </label>
+      <div className="field-group-title">Tables and chairs</div>
+      <FurnishControls />
+      <button
+        className="btn"
+        onClick={() => {
+          const items = furnishArea(plan, room.inner, useFurnishStore.getState().options);
+          apply((p) => addItems(p, items));
+          useEditorStore.getState().patch({ notice: furnishMessage(items.filter((i) => i.type.startsWith('table')).length) });
+        }}
+      >
+        Fill this room
+      </button>
       <dl className="stats">
         <dt>Floor area</dt>
         <dd>{room.area.toFixed(2)} m²</dd>
