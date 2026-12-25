@@ -85,6 +85,12 @@ export function resolveMove(obstacles: readonly Obstacle[], from: Vec2, to: Vec2
   return p;
 }
 
+/** Whether a person of this radius can stand at the point without touching anything. */
+export function isFree(obstacles: readonly Obstacle[], p: Vec2, radius = WALK_RADIUS): boolean {
+  const q = resolveMove(obstacles, p, p, radius);
+  return Math.abs(q.x - p.x) < 1e-9 && Math.abs(q.y - p.y) < 1e-9;
+}
+
 export interface WalkStart {
   x: number;
   y: number;

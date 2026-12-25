@@ -23,6 +23,21 @@ function remember(key: string, on: boolean) {
   }
 }
 
+export interface TourState {
+  playing: boolean;
+  /** Playback speed (1 = normal). */
+  speed: number;
+  /** Seconds into the tour, and its total length. */
+  time: number;
+  duration: number;
+  /** Name of the room being shown. */
+  caption: string;
+  /** Bumped to make the camera jump to `time` (seeking or restarting). */
+  seek: number;
+}
+
+const FRESH_TOUR: TourState = { playing: true, speed: 1, time: 0, duration: 0, caption: '', seek: 0 };
+
 /** 3D view preferences (not part of the plan file). */
 interface ViewState {
   /** Use realistic furniture models where available. */
@@ -35,6 +50,16 @@ interface ViewState {
   walking: boolean;
   /** Where the walker is: plan position and looking direction (see WalkStart.yaw). */
   walker: { x: number; y: number; yaw: number } | null;
+  /** Automatic tour: the camera walks through the rooms by itself. */
+  touring: boolean;
+  tour: TourState;
+  startTour: () => void;
+  toggleTourPlay: () => void;
+  restartTour: () => void;
+  seekTour: (time: number) => void;
+  setTourSpeed: (speed: number) => void;
+  /** Called by the tour camera several times a second. */
+  reportTour: (patch: Partial<Pick<TourState, 'time' | 'duration' | 'caption' | 'playing'>>) => void;
   startWalk: (plan: Plan) => void;
   stopWalk: () => void;
   setWalker: (walker: { x: number; y: number; yaw: number }) => void;
@@ -49,14 +74,27 @@ export const useViewStore = create<ViewState>()((set, get) => ({
   view: null,
   walking: false,
   walker: null,
-  startWalk: (plan) => set({ walking: true, walker: walkStart(plan), view: null }),
+  touring: false,
+  tour: FRESH_TOUR,
+  startTour: () => set({ touring: true, walking: false, walker: null, view: null, tour: { ...FRESH_TOUR, seek: get().tour.seek + 1 } }),
+  toggleTourPlay: () => {
+    const { tour } = get();
+    // At the end, play starts again from the beginning.
+    const again = !tour.playing && tour.duration > 0 && tour.time >= tour.duration - 0.05;
+    set({ tour: { ...tour, playing: !tour.playing, ...(again ? { time: 0, seek: tour.seek + 1 } : {}) } });
+  },
+  restartTour: () => set({ tour: { ...get().tour, playing: true, time: 0, seek: get().tour.seek + 1 } }),
+  seekTour: (time) => set({ tour: { ...get().tour, time, seek: get().tour.seek + 1 } }),
+  setTourSpeed: (speed) => set({ tour: { ...get().tour, speed } }),
+  reportTour: (patch) => set({ tour: { ...get().tour, ...patch } }),
+  startWalk: (plan) => set({ walking: true, touring: false, walker: walkStart(plan), view: null }),
   // Leaving the walk glides back out to the overview.
   stopWalk: () => get().requestView('overview'),
   setWalker: (walker) => set({ walker }),
   // Asking for any camera view ends the walk (the camera glides out from where you stand).
   requestView: (name) => {
     held.clear();
-    set({ walking: false, walker: null, view: { name, nonce: (get().view?.nonce ?? 0) + 1 } });
+    set({ walking: false, touring: false, walker: null, view: { name, nonce: (get().view?.nonce ?? 0) + 1 } });
   },
   toggleRealistic: () => {
     const realistic = !get().realistic;

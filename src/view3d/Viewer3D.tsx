@@ -8,6 +8,8 @@ import { selectedIds, usePlanStore } from '../store/planStore';
 import { registerSnapshotSource } from '../ui/snapshot';
 import { CAMERA_VIEWS } from './cameraViews';
 import { CameraRig } from './CameraRig';
+import { TourOverlay } from './TourOverlay';
+import { TourRig } from './TourRig';
 import { WalkOverlay } from './WalkOverlay';
 import { WalkRig } from './WalkRig';
 import { CUT_PLANES, CutPlanes } from './cutaway';
@@ -40,6 +42,8 @@ export function Viewer3D() {
   const toggleCutaway = useViewStore((s) => s.toggleCutaway);
   const requestView = useViewStore((s) => s.requestView);
   const walking = useViewStore((s) => s.walking);
+  const touring = useViewStore((s) => s.touring);
+  const startTour = useViewStore((s) => s.startTour);
   const startWalk = useViewStore((s) => s.startWalk);
   const stopWalk = useViewStore((s) => s.stopWalk);
   const currentView = useViewStore((s) => s.view?.name ?? 'overview');
@@ -74,7 +78,7 @@ export function Viewer3D() {
           selectedKey={selection?.kind === 'room' ? selection.id : null}
           onSelect={(id) => select({ kind: 'room', id })}
         />
-        <CutPlanes.Provider value={cutaway && !walking ? CUT_PLANES : NO_PLANES}>
+        <CutPlanes.Provider value={cutaway && !walking && !touring ? CUT_PLANES : NO_PLANES}>
           <Walls3D
             plan={plan}
             geometry={geometry}
@@ -88,17 +92,18 @@ export function Viewer3D() {
           selected={selectedItems}
           onSelect={(id, additive) => (additive ? toggleSelect('item', id) : select({ kind: 'item', id }))}
         />
-        {(!cutaway || walking) && <Cornice3D plan={plan} />}
-        {(!cutaway || walking) && <Roof3D plan={plan} />}
-        <OrbitControls makeDefault enabled={!walking} enableDamping maxPolarAngle={Math.PI / 2 - 0.02} />
+        {(!cutaway || walking || touring) && <Cornice3D plan={plan} />}
+        {(!cutaway || walking || touring) && <Roof3D plan={plan} />}
+        <OrbitControls makeDefault enabled={!walking && !touring} enableDamping maxPolarAngle={Math.PI / 2 - 0.02} />
         <CameraRig />
         <WalkRig />
+        <TourRig />
       </Canvas>
       <div className="viewer-views" role="toolbar" aria-label="Camera views">
         {CAMERA_VIEWS.map((v) => (
           <button
             key={v.id}
-            className={!walking && currentView === v.id ? 'on' : ''}
+            className={!walking && !touring && currentView === v.id ? 'on' : ''}
             title={v.title}
             disabled={v.id === 'focus' && !selection}
             onClick={() => requestView(v.id)}
@@ -114,8 +119,18 @@ export function Viewer3D() {
         >
           Walk
         </button>
+        <button
+          className={touring ? 'on' : ''}
+          aria-pressed={touring}
+          disabled={geometry.rooms.length === 0}
+          title="Automatic tour: the camera walks through every room by itself"
+          onClick={() => (touring ? requestView('overview') : startTour())}
+        >
+          Tour
+        </button>
       </div>
       {walking && <WalkOverlay />}
+      {touring && <TourOverlay />}
       <div className="viewer-overlay">
         <button className={cutaway ? 'on' : ''} onClick={toggleCutaway} title="Cut the walls at 1.2 m to see floors and furniture">
           Cutaway

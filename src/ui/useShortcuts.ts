@@ -64,8 +64,9 @@ function handleGroupKey(e: KeyboardEvent, kind: GroupKind): boolean {
 export function useShortcuts() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      // Walking uses W/A/S/D and the arrows itself.
-      if (isTyping(e.target) || e.defaultPrevented || useViewStore.getState().walking) return;
+      // Walking uses W/A/S/D and the arrows itself, and the tour uses Space.
+      const view = useViewStore.getState();
+      if (isTyping(e.target) || e.defaultPrevented || view.walking || view.touring) return;
       const store = usePlanStore.getState();
       const editor = useEditorStore.getState();
       const key = e.key.toLowerCase();

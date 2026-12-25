@@ -347,3 +347,38 @@ button, input, select { font: inherit; color: inherit; }
 .walk-pad .pad-turnLeft { grid-area: 2 / 1; }
 .walk-pad .pad-back { grid-area: 2 / 2; }
 .walk-pad .pad-turnRight { grid-area: 2 / 3; }
+
+.tour-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 74px;
+  transform: translateX(-50%);
+  background: rgb(46 42 38 / 78%);
+  color: #fff;
+  font-size: 22px;
+  letter-spacing: 0.02em;
+  padding: 8px 22px;
+  border-radius: 10px;
+  pointer-events: none;
+}
+.tour-bar {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(560px, calc(100% - 24px));
+  background: rgb(46 42 38 / 88%);
+  color: #fff;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 10px;
+}
+.tour-bar button { border: 0; border-radius: 6px; background: rgb(255 255 255 / 16%); color: #fff; padding: 5px 10px; cursor: pointer; }
+.tour-bar input[type='range'] { flex: 1; min-width: 60px; accent-color: var(--accent); }
+.tour-bar select { border: 0; border-radius: 6px; padding: 4px 6px; background: #fff; color: #2e2a26; }
+.tour-bar .tour-exit { background: var(--accent); }
+.tour-time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.viewer-views button:disabled { opacity: 0.4; cursor: default; }

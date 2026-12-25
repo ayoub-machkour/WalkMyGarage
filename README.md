@@ -62,6 +62,11 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
   you (you slide along them), doors let you through, windows do not, and TVs and mirrors
   on the wall are walked under. Your position and view cone show on the 2D plan. On a touch
   screen use the on-screen pad.
+- **Tour:** the **Tour** button plays an automatic walk-through, like a presentation. The
+  camera comes in through the front door, finds its own way around furniture and through
+  the doors to every room it can reach, turns all the way round in each room (several stops
+  along a long hall) and shows the room name. Play or pause with Space, replay, drag the
+  progress bar, speed it up to 4x, Esc to leave.
 - **Cutaway view:** the **Cutaway** button cuts walls at 1.2 m to look into the rooms.
 - **Measurements:** in any number field, Arrow Up / Down change the value by 1 cm
   (10 cm with Shift) and apply it at once.
