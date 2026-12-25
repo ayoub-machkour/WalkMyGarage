@@ -10,17 +10,30 @@ export interface SceneFrame {
   radius: number;
 }
 
-/** Frame the plan for a pleasant three-quarter view from the front-left. */
-export function frameScene(plan: Plan): SceneFrame {
+/** Unit direction from the target towards the camera: front-left, from above. */
+const VIEW_DIR = (() => {
+  const v: [number, number, number] = [-0.45, 0.75, 0.85];
+  const len = Math.hypot(...v);
+  return v.map((c) => c / len) as [number, number, number];
+})();
+
+/**
+ * Frame the whole plan for a three-quarter view. The distance fits the plan's
+ * bounding sphere inside the narrower of the vertical and horizontal fields of view.
+ */
+export function frameScene(plan: Plan, aspect = 1, fovDeg = 40): SceneFrame {
   const b = boundsOf(Object.values(plan.nodes)) ?? { minX: -4, minY: -4, maxX: 4, maxY: 4 };
   const cx = (b.minX + b.maxX) / 2;
   const cz = (b.minY + b.maxY) / 2;
-  const size = Math.max(4, b.maxX - b.minX, b.maxY - b.minY);
-  const height = Math.max(...Object.values(plan.walls).map((w) => w.height), 3);
-  const d = size * 2;
+  const height = Math.max(3, ...Object.values(plan.walls).map((w) => w.height));
+  const radius = Math.max(3, Math.hypot(b.maxX - b.minX, b.maxY - b.minY, height) / 2);
+  const vfov = (fovDeg * Math.PI) / 180;
+  const hfov = 2 * Math.atan(Math.tan(vfov / 2) * aspect);
+  const distance = (radius / Math.sin(Math.min(vfov, hfov) / 2)) * 0.92;
+  const target: [number, number, number] = [cx, height * 0.3, cz];
   return {
-    target: [cx, height * 0.3, cz],
-    camera: [cx - d * 0.55, d * 0.85 + height, cz + d * 0.95],
-    radius: size * 0.75 + 2,
+    target,
+    camera: [cx + VIEW_DIR[0] * distance, target[1] + VIEW_DIR[1] * distance, cz + VIEW_DIR[2] * distance],
+    radius: radius + 2,
   };
 }

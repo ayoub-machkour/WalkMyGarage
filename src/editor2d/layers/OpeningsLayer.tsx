@@ -55,16 +55,28 @@ function WindowSymbol({ vp, plan, o, color }: { vp: Viewport; plan: Plan; o: Ope
   );
 }
 
+/** Plan symbol for a roller shutter: an open gap with a dashed curtain line on its face. */
+function ShutterSymbol({ vp, plan, o, color }: { vp: Viewport; plan: Plan; o: Opening; color: string }) {
+  const { center, dir, normal, thickness } = openingFrame(plan, o);
+  const face = scale(normal, ((o.flip ? -1 : 1) * thickness) / 2);
+  const a = toScreen(vp, add(add(center, scale(dir, -o.width / 2)), face));
+  const b = toScreen(vp, add(add(center, scale(dir, o.width / 2)), face));
+  return (
+    <g>
+      <polygon points={points(vp, corners(center, dir, normal, o.width / 2, thickness / 2))} fill={palette.canvas} />
+      <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={color} strokeWidth={o.closed ? 4 : 2} strokeDasharray={o.closed ? undefined : '8 4'} />
+    </g>
+  );
+}
+
 export function OpeningsLayer({ vp, plan, selected }: Props) {
   return (
     <g>
       {Object.values(plan.openings).map((o) => {
         const color = o.id === selected ? palette.accent : palette.wall2d;
-        return o.kind === 'door' ? (
-          <DoorSymbol key={o.id} vp={vp} plan={plan} o={o} color={color} />
-        ) : (
-          <WindowSymbol key={o.id} vp={vp} plan={plan} o={o} color={color} />
-        );
+        if (o.kind === 'door') return <DoorSymbol key={o.id} vp={vp} plan={plan} o={o} color={color} />;
+        if (o.kind === 'shutter') return <ShutterSymbol key={o.id} vp={vp} plan={plan} o={o} color={color} />;
+        return <WindowSymbol key={o.id} vp={vp} plan={plan} o={o} color={color} />;
       })}
     </g>
   );

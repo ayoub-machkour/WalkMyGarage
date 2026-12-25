@@ -6,5 +6,6 @@ export const TOOL_HINTS: Record<Tool, string> = {
   rect: 'Click two opposite corners, or click one corner and type a size like 9x16 then Enter',
   door: 'Click on a wall to place a door',
   window: 'Click on a wall to place a window',
+  shutter: 'Click on a wall to place a motorised metal garage door',
   calibrate: 'Click two points on the underlay whose real distance you know',
 };

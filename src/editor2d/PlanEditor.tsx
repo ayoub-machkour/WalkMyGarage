@@ -12,6 +12,7 @@ import { DimensionsLayer, dimensionLine } from './layers/DimensionsLayer';
 import { DraftLayer } from './layers/DraftLayer';
 import { GridLayer } from './layers/GridLayer';
 import { HandlesLayer } from './layers/HandlesLayer';
+import { ItemsLayer } from './layers/ItemsLayer';
 import { OpeningsLayer } from './layers/OpeningsLayer';
 import { RoomsLayer } from './layers/RoomsLayer';
 import { UnderlayLayer } from './layers/UnderlayLayer';
@@ -108,6 +109,12 @@ export function PlanEditor() {
           hoveredWall={hover.kind === 'wall' ? hover.id : null}
         />
         <OpeningsLayer vp={vp} plan={plan} selected={selection?.kind === 'opening' ? selection.id : null} />
+        <ItemsLayer
+          vp={vp}
+          items={Object.values(plan.items)}
+          selected={selection?.kind === 'item' ? selection.id : null}
+          hovered={hover.kind === 'item' ? hover.id : null}
+        />
         <DimensionsLayer
           vp={vp}
           plan={plan}

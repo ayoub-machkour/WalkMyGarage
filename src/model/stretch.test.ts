@@ -55,6 +55,20 @@ describe('setWallLength (stretch)', () => {
     expect(wallLength(plan, plan.walls[long.id]!)).toBeCloseTo(10);
   });
 
+  it('moves columns and furniture beyond the plane, leaves the rest', async () => {
+    const { addItem, createItem } = await import('./items');
+    let plan = planFromLoop(rect(4, 3));
+    plan = addItem(plan, createItem('column', { x: 3.8, y: 1 }, 'far'));
+    plan = addItem(plan, createItem('column', { x: 1, y: 1 }, 'near'));
+    plan = setWallLength(plan, wallAt(plan, 0, 0, 4, 0).id, 4.5);
+    expect(plan.items.far!.x).toBeCloseTo(3.8);
+    expect(plan.items.near!.x).toBeCloseTo(1);
+    // Items sit before the plane at x=4, so only nodes moved here; now one beyond it:
+    plan = addItem(plan, createItem('chair', { x: 4.6, y: 1 }, 'outside'));
+    plan = setWallLength(plan, wallAt(plan, 0, 0, 4.5, 0).id, 5);
+    expect(plan.items.outside!.x).toBeCloseTo(5.1);
+  });
+
   it('rejects non-positive lengths', () => {
     const plan = planFromLoop(rect(4, 3));
     const top = wallAt(plan, 0, 0, 4, 0);

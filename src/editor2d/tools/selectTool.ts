@@ -1,18 +1,25 @@
 import { findRooms } from '../../geometry/rooms';
 import { hitTest } from '../../geometry/hitTest';
 import { snapPoint, snapToGrid } from '../../geometry/snap';
-import { dot, perp, scale, sub } from '../../geometry/vec';
+import { distance, dot, perp, scale, sub } from '../../geometry/vec';
+import { moveItem, updateItem } from '../../model/items';
 import { offsetOf, updateOpening } from '../../model/openings';
 import { wallDirection } from '../../model/queries';
 import type { Id, Plan, Vec2 } from '../../model/types';
 import { mergeIfOverlapping, moveNode, moveNodes } from '../../model/walls';
 import { usePlanStore } from '../../store/planStore';
 import { useEditorStore } from '../editorStore';
+import { rotationHandle, rotationTowards } from '../itemHandles';
 import { pan } from '../viewport';
+
+/** Rotation snaps to 15° unless Shift is held. */
+const ROTATION_STEP = Math.PI / 12;
 import type { ToolHandler } from './types';
 
 type Drag =
   | { kind: 'node'; id: Id }
+  | { kind: 'item'; id: Id; grab: Vec2 }
+  | { kind: 'rotate'; id: Id }
   | { kind: 'wall'; id: Id; base: Plan; origin: Vec2 }
   | { kind: 'opening'; id: Id }
   | { kind: 'pan'; last: Vec2 };
@@ -26,8 +33,17 @@ export function createSelectTool(): ToolHandler {
     onDown(input) {
       if (input.button !== 0) return;
       const store = usePlanStore.getState();
-      const hit = hitTest(store.plan, input.point, input.radius);
       const vp = useEditorStore.getState().viewport;
+      const sel = store.selection;
+      if (sel?.kind === 'item') {
+        const item = store.plan.items[sel.id];
+        if (item && !item.locked && distance(rotationHandle(item, vp.scale), input.point) <= input.radius * 1.4) {
+          store.begin();
+          drag = { kind: 'rotate', id: item.id };
+          return;
+        }
+      }
+      const hit = hitTest(store.plan, input.point, input.radius);
       screenLast = { x: input.point.x * vp.scale + vp.ox, y: input.point.y * vp.scale + vp.oy };
       switch (hit.kind) {
         case 'node':
@@ -45,6 +61,17 @@ export function createSelectTool(): ToolHandler {
           store.begin();
           drag = { kind: 'opening', id: hit.id };
           break;
+        case 'item': {
+          store.select({ kind: 'item', id: hit.id });
+          const item = store.plan.items[hit.id]!;
+          if (item.locked) {
+            drag = { kind: 'pan', last: screenLast };
+            break;
+          }
+          store.begin();
+          drag = { kind: 'item', id: hit.id, grab: sub(input.point, item) };
+          break;
+        }
         case 'room':
           store.select({ kind: 'room', id: hit.id });
           drag = { kind: 'pan', last: screenLast };
@@ -83,6 +110,20 @@ export function createSelectTool(): ToolHandler {
           const raw = dot(sub(input.point, origin), normal);
           const amount = input.free ? raw : Math.round(raw / grid) * grid;
           store.preview(() => moveNodes(base, [wall.a, wall.b], scale(normal, amount)));
+          break;
+        }
+        case 'item': {
+          const { id, grab } = drag;
+          const target = sub(input.point, grab);
+          const at = input.free ? target : snapToGrid(target, grid);
+          store.preview((p) => moveItem(p, id, at));
+          break;
+        }
+        case 'rotate': {
+          const id = drag.id;
+          const item = store.plan.items[id]!;
+          const rotation = rotationTowards(item, input.point, input.free ? 0 : ROTATION_STEP);
+          store.preview((p) => updateItem(p, id, { rotation }));
           break;
         }
         case 'opening': {

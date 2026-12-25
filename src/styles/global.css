@@ -110,6 +110,8 @@ button, input, select { font: inherit; color: inherit; }
 .segmented button { border: 1px solid var(--border); background: var(--panel); border-radius: 6px; padding: 3px 9px; cursor: pointer; }
 .segmented button.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 .row { display: flex; align-items: center; justify-content: space-between; }
+.row.buttons { gap: 6px; justify-content: flex-start; flex-wrap: wrap; }
+.row.buttons .btn { padding: 5px 8px; }
 .btn { border: 1px solid var(--border); background: var(--panel); border-radius: 6px; padding: 6px 10px; cursor: pointer; }
 .btn:hover { border-color: var(--accent); color: var(--accent); }
 .link { border: 0; background: none; cursor: pointer; padding: 0; color: var(--accent); }
@@ -131,6 +133,7 @@ button, input, select { font: inherit; color: inherit; }
 .plan-editor.tool-door svg, .plan-editor.tool-window svg { cursor: copy; }
 .room-name { font-size: 12px; font-weight: 600; fill: var(--text); pointer-events: none; }
 .room-area { font-size: 11px; fill: var(--muted); pointer-events: none; }
+.item-label { font-size: 10px; fill: #4d453d; pointer-events: none; paint-order: stroke; stroke: rgb(255 253 249 / 85%); stroke-width: 3px; }
 .dim-label {
   font-size: 11px;
   fill: var(--dimension);
@@ -200,7 +203,7 @@ button, input, select { font: inherit; color: inherit; }
   box-shadow: 0 10px 30px rgb(60 40 20 / 10%);
 }
 .empty-state h2 { margin: 0 0 4px; font-size: 16px; }
-.empty-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.empty-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
 .choice {
   display: flex;
   flex-direction: column;
@@ -214,3 +217,44 @@ button, input, select { font: inherit; color: inherit; }
 }
 .choice span { color: var(--muted); font-size: 12px; line-height: 1.35; }
 .choice:hover, .choice.on { border-color: var(--accent); background: var(--accent-soft); }
+
+/* Sidebar tabs & library */
+.tabs { display: flex; gap: 2px; margin: 4px 14px 6px; padding: 2px; background: var(--bg); border-radius: var(--radius); }
+.tabs button { flex: 1; border: 0; background: transparent; padding: 6px; border-radius: 6px; cursor: pointer; }
+.tabs button.on { background: var(--panel); color: var(--accent); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / 8%); }
+.library { padding: 8px 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.search { width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; background: var(--panel); }
+.search:focus { outline: none; border-color: var(--accent); }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chips button { border: 1px solid var(--border); background: var(--panel); border-radius: 999px; padding: 3px 9px; font-size: 12px; cursor: pointer; }
+.chips button.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.library-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.library-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  cursor: grab;
+  touch-action: none;
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: center;
+}
+.library-card:hover { border-color: var(--accent); background: #fffaf6; }
+.small { font-size: 11px; }
+.drag-ghost {
+  position: fixed;
+  transform: translate(-50%, -130%);
+  padding: 4px 10px;
+  background: var(--accent);
+  color: white;
+  border-radius: 999px;
+  font-size: 12px;
+  pointer-events: none;
+  z-index: 50;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 18%);
+}

@@ -1,0 +1,82 @@
+/** Furniture and structure that can be placed on a plan. Sizes in metres. */
+export type Category = 'structure' | 'seating' | 'tables' | 'service' | 'kitchen' | 'tech' | 'living' | 'decor';
+
+export interface CatalogEntry {
+  readonly type: string;
+  readonly name: string;
+  readonly category: Category;
+  readonly width: number;
+  readonly depth: number;
+  readonly height: number;
+  /** Default mounting height of the bottom edge. */
+  readonly elevation?: number;
+  /** Round footprint (tables, plants): drawn and collided as a circle. */
+  readonly round?: boolean;
+  /** Structural items are locked when placed. */
+  readonly locked?: boolean;
+  /** Blocks walking in walkthrough mode (default true unless mounted high). */
+  readonly solid?: boolean;
+  readonly keywords?: string;
+}
+
+export const CATEGORIES: { id: Category; label: string }[] = [
+  { id: 'structure', label: 'Structure' },
+  { id: 'seating', label: 'Seating' },
+  { id: 'tables', label: 'Tables' },
+  { id: 'service', label: 'Service' },
+  { id: 'kitchen', label: 'Kitchen' },
+  { id: 'tech', label: 'Tech' },
+  { id: 'living', label: 'Living' },
+  { id: 'decor', label: 'Decor' },
+];
+
+export const CATALOG: readonly CatalogEntry[] = [
+  { type: 'column', name: 'Column', category: 'structure', width: 0.25, depth: 0.25, height: 3.0, locked: true, keywords: 'pillar pier poteau' },
+  { type: 'round-column', name: 'Round column', category: 'structure', width: 0.3, depth: 0.3, height: 3.0, round: true, locked: true, keywords: 'pillar' },
+  { type: 'stairs', name: 'Stairs', category: 'structure', width: 1.0, depth: 2.8, height: 3.0, keywords: 'staircase escalier steps' },
+  { type: 'chair', name: 'Chair', category: 'seating', width: 0.45, depth: 0.5, height: 0.85, keywords: 'chaise' },
+  { type: 'bistro-chair', name: 'Bistro chair', category: 'seating', width: 0.42, depth: 0.46, height: 0.82, keywords: 'cafe terrace' },
+  { type: 'stool', name: 'Bar stool', category: 'seating', width: 0.38, depth: 0.38, height: 0.75, round: true, keywords: 'tabouret' },
+  { type: 'bench', name: 'Banquette', category: 'seating', width: 1.6, depth: 0.55, height: 0.9, keywords: 'bench sofa seat' },
+  { type: 'armchair', name: 'Armchair', category: 'seating', width: 0.8, depth: 0.8, height: 0.85, keywords: 'fauteuil' },
+  { type: 'sofa', name: 'Sofa', category: 'living', width: 2.0, depth: 0.9, height: 0.85, keywords: 'couch canape' },
+  { type: 'table-square', name: 'Square table', category: 'tables', width: 0.7, depth: 0.7, height: 0.75, keywords: 'cafe' },
+  { type: 'table-round', name: 'Round table', category: 'tables', width: 0.7, depth: 0.7, height: 0.75, round: true, keywords: 'bistro cafe' },
+  { type: 'table-long', name: 'Long table', category: 'tables', width: 1.6, depth: 0.8, height: 0.75, keywords: 'dining' },
+  { type: 'counter', name: 'Counter', category: 'service', width: 2.4, depth: 0.7, height: 1.1, keywords: 'bar comptoir' },
+  { type: 'espresso-machine', name: 'Espresso machine', category: 'service', width: 0.8, depth: 0.55, height: 0.5, elevation: 1.1, solid: false, keywords: 'coffee cafe' },
+  { type: 'pos', name: 'POS terminal', category: 'service', width: 0.38, depth: 0.3, height: 0.4, elevation: 1.1, solid: false, keywords: 'cash register computer caisse' },
+  { type: 'tea-station', name: 'Tea station', category: 'service', width: 0.6, depth: 0.45, height: 0.45, elevation: 1.1, solid: false, keywords: 'the samovar' },
+  { type: 'glass-washer', name: 'Glass washer', category: 'kitchen', width: 0.6, depth: 0.6, height: 0.85, keywords: 'dishwasher plonge' },
+  { type: 'water-softener', name: 'Water softener', category: 'kitchen', width: 0.3, depth: 0.3, height: 0.6, round: true, keywords: 'adoucisseur' },
+  { type: 'sink', name: 'Sink unit', category: 'kitchen', width: 1.2, depth: 0.6, height: 0.9, keywords: 'evier plonge' },
+  { type: 'fridge', name: 'Fridge', category: 'kitchen', width: 0.7, depth: 0.7, height: 1.9, keywords: 'refrigerator frigo' },
+  { type: 'shelf', name: 'Shelving', category: 'kitchen', width: 1.0, depth: 0.4, height: 1.8, keywords: 'rack etagere storage' },
+  { type: 'tv', name: 'Wall TV', category: 'tech', width: 1.25, depth: 0.08, height: 0.72, elevation: 2.0, solid: false, keywords: 'television football screen' },
+  { type: 'ac-unit', name: 'AC unit', category: 'tech', width: 0.9, depth: 0.25, height: 0.3, elevation: 2.5, solid: false, keywords: 'air conditioning clim climatiseur' },
+  { type: 'cctv', name: 'CCTV camera', category: 'tech', width: 0.15, depth: 0.25, height: 0.15, elevation: 2.8, solid: false, keywords: 'camera security surveillance' },
+  { type: 'bed', name: 'Bed', category: 'living', width: 1.6, depth: 2.05, height: 0.9, keywords: 'lit' },
+  { type: 'plant', name: 'Plant', category: 'decor', width: 0.5, depth: 0.5, height: 1.2, round: true, keywords: 'pot plante' },
+  { type: 'tree', name: 'Tree', category: 'decor', width: 1.6, depth: 1.6, height: 4.0, round: true, keywords: 'arbre outdoor' },
+  { type: 'rug', name: 'Rug', category: 'decor', width: 2.0, depth: 1.4, height: 0.01, solid: false, keywords: 'tapis carpet' },
+];
+
+const BY_TYPE = new Map(CATALOG.map((e) => [e.type, e]));
+
+export function catalogEntry(type: string): CatalogEntry | undefined {
+  return BY_TYPE.get(type);
+}
+
+export function searchCatalog(query: string, category: Category | 'all' = 'all'): CatalogEntry[] {
+  const q = query.trim().toLowerCase();
+  return CATALOG.filter(
+    (e) =>
+      (category === 'all' || e.category === category) &&
+      (!q || `${e.name} ${e.type} ${e.keywords ?? ''}`.toLowerCase().includes(q)),
+  );
+}
+
+/** Whether an item stops people walking (used for collisions and walkway checks). */
+export function isSolid(type: string): boolean {
+  return catalogEntry(type)?.solid ?? true;
+}

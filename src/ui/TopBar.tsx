@@ -13,6 +13,7 @@ const TOOLS: { tool: Tool; label: string; key: string }[] = [
   { tool: 'wall', label: 'Wall', key: 'W' },
   { tool: 'door', label: 'Door', key: 'D' },
   { tool: 'window', label: 'Window', key: 'N' },
+  { tool: 'shutter', label: 'Garage door', key: 'G' },
 ];
 
 export function TopBar() {

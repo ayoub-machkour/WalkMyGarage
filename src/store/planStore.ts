@@ -4,13 +4,14 @@ import type { Id, Plan } from '../model/types';
 import { emptyHistory, record, redo, undo, type History } from './history';
 import { loadSavedPlan } from './persistence';
 
-export type Tool = 'select' | 'wall' | 'rect' | 'door' | 'window' | 'calibrate';
+export type Tool = 'select' | 'wall' | 'rect' | 'door' | 'window' | 'shutter' | 'calibrate';
 
 export type Selection =
   | { kind: 'wall'; id: Id }
   | { kind: 'node'; id: Id }
   | { kind: 'opening'; id: Id }
   | { kind: 'room'; id: string }
+  | { kind: 'item'; id: Id }
   | null;
 
 export interface PlanState {
@@ -45,6 +46,8 @@ function validSelection(plan: Plan, selection: Selection): Selection {
       return plan.nodes[selection.id] ? selection : null;
     case 'opening':
       return plan.openings[selection.id] ? selection : null;
+    case 'item':
+      return plan.items[selection.id] ? selection : null;
     case 'room':
       return selection;
   }

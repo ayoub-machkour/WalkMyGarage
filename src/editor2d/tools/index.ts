@@ -18,6 +18,8 @@ export function createTool(tool: Tool): ToolHandler {
       return createOpeningTool('door');
     case 'window':
       return createOpeningTool('window');
+    case 'shutter':
+      return createOpeningTool('shutter');
     case 'calibrate':
       return createCalibrateTool();
   }

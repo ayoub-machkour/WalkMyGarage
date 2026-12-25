@@ -1,4 +1,7 @@
+import { useState } from 'react';
 import { usePlanStore } from '../store/planStore';
+import { LibraryPanel } from './library/LibraryPanel';
+import { ItemPanel } from './panels/ItemPanel';
 import { NodePanel } from './panels/NodePanel';
 import { OpeningPanel } from './panels/OpeningPanel';
 import { PlanPanel } from './panels/PlanPanel';
@@ -6,7 +9,7 @@ import { RoomPanel } from './panels/RoomPanel';
 import { UnderlayPanel } from './panels/UnderlayPanel';
 import { WallPanel } from './panels/WallPanel';
 
-function SelectionPanel() {
+function SelectionPanel({ hint }: { hint: boolean }) {
   const selection = usePlanStore((s) => s.selection);
   switch (selection?.kind) {
     case 'wall':
@@ -17,12 +20,17 @@ function SelectionPanel() {
       return <NodePanel id={selection.id} />;
     case 'room':
       return <RoomPanel roomKey={selection.id} />;
+    case 'item':
+      return <ItemPanel id={selection.id} />;
     default:
-      return <p className="muted empty-selection">Select a wall, corner, opening or room to edit it.</p>;
+      return hint ? <p className="muted empty-selection">Select a wall, corner, opening, object or room to edit it.</p> : null;
   }
 }
 
+type Tab = 'library' | 'edit';
+
 export function Sidebar({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  const [tab, setTab] = useState<Tab>('library');
   return (
     <aside className={`sidebar${open ? '' : ' collapsed'}`}>
       <button className="sidebar-toggle" onClick={onToggle} aria-label={open ? 'Collapse sidebar' : 'Expand sidebar'}>
@@ -30,9 +38,23 @@ export function Sidebar({ open, onToggle }: { open: boolean; onToggle: () => voi
       </button>
       {open && (
         <div className="sidebar-scroll">
-          <SelectionPanel />
-          <PlanPanel />
-          <UnderlayPanel />
+          <div className="tabs" role="tablist">
+            <button role="tab" aria-selected={tab === 'library'} className={tab === 'library' ? 'on' : ''} onClick={() => setTab('library')}>
+              Library
+            </button>
+            <button role="tab" aria-selected={tab === 'edit'} className={tab === 'edit' ? 'on' : ''} onClick={() => setTab('edit')}>
+              Plan settings
+            </button>
+          </div>
+          <SelectionPanel hint={tab === 'edit'} />
+          {tab === 'library' ? (
+            <LibraryPanel />
+          ) : (
+            <>
+              <PlanPanel />
+              <UnderlayPanel />
+            </>
+          )}
         </div>
       )}
     </aside>

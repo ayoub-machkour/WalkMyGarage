@@ -1,7 +1,7 @@
 import { add, dot, normalize, scale, sub } from '../geometry/vec';
 import { openingCenter, offsetOf, reclampOpenings } from './openings';
 import { connectedNodes, getWall, wallEnds, wallLength } from './queries';
-import type { Id, Opening, Plan, PlanNode, Vec2 } from './types';
+import type { Id, Item, Opening, Plan, PlanNode, Vec2 } from './types';
 
 const PLANE_TOLERANCE = 1e-6;
 
@@ -10,7 +10,7 @@ const PLANE_TOLERANCE = 1e-6;
  * or beyond the plane through `pivot` (normal `axis`) moves by `axis · delta`.
  * Walls entirely beyond the plane translate; walls crossing it stretch, so
  * perpendicular corners stay square. Openings keep their world position on the
- * fixed side and travel with the moved side.
+ * fixed side and travel with the moved side, and so do items.
  */
 export function stretch(plan: Plan, pivotNodeId: Id, axis: Vec2, delta: number): Plan {
   const pivot = plan.nodes[pivotNodeId];
@@ -41,7 +41,13 @@ export function stretch(plan: Plan, pivotNodeId: Id, axis: Vec2, delta: number):
     targets.set(o.id, beyond(center) ? add(center, shift) : center);
   }
 
-  const next: Plan = { ...plan, nodes };
+  // Items (columns, furniture) beyond the plane travel with the structure.
+  const items: Record<Id, Item> = { ...plan.items };
+  for (const item of Object.values(plan.items)) {
+    if (beyond(item)) items[item.id] = { ...item, x: item.x + shift.x, y: item.y + shift.y };
+  }
+
+  const next: Plan = { ...plan, nodes, items };
   const openings: Record<Id, Opening> = { ...plan.openings };
   for (const [id, target] of targets) {
     const o = openings[id]!;

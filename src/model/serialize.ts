@@ -1,5 +1,5 @@
 import { DEFAULT_SETTINGS } from './defaults';
-import type { CorniceProfile, CorniceSettings, Opening, Plan, PlanSettings, Underlay } from './types';
+import type { CorniceProfile, CorniceSettings, Item, Opening, Plan, PlanSettings, Underlay } from './types';
 
 export const FILE_FORMAT = 'walkmygarage-plan';
 
@@ -69,7 +69,7 @@ function parseUnderlay(raw: unknown): Underlay | null {
 
 function parseOpening(id: string, o: unknown, wallIds: ReadonlySet<string>): Opening {
   check(isRecord(o) && o.id === id && typeof o.wallId === 'string' && wallIds.has(o.wallId), `bad opening ${id}`);
-  check(o.kind === 'door' || o.kind === 'window', `opening ${id} has an unknown kind`);
+  check(o.kind === 'door' || o.kind === 'window' || o.kind === 'shutter', `opening ${id} has an unknown kind`);
   check([o.offset, o.width, o.height, o.sill].every(isNum), `opening ${id} has bad dimensions`);
   return {
     id,
@@ -80,6 +80,27 @@ function parseOpening(id: string, o: unknown, wallIds: ReadonlySet<string>): Ope
     height: o.height as number,
     sill: o.sill as number,
     flip: bool(o.flip, false),
+    closed: bool(o.closed, false),
+    infill: o.infill === 'glass' || o.infill === 'door' ? o.infill : 'none',
+  };
+}
+
+function parseItem(id: string, raw: unknown): Item {
+  check(isRecord(raw) && raw.id === id && typeof raw.type === 'string' && raw.type.length <= 60, `bad item ${id}`);
+  const { x, y, rotation, width, depth, height, elevation } = raw;
+  check([x, y, rotation, width, depth, height, elevation].every(isNum), `item ${id} has bad dimensions`);
+  check((width as number) > 0 && (depth as number) > 0 && (height as number) > 0, `item ${id} has bad dimensions`);
+  return {
+    id,
+    type: raw.type,
+    x: x as number,
+    y: y as number,
+    rotation: rotation as number,
+    width: width as number,
+    depth: depth as number,
+    height: height as number,
+    elevation: Math.max(0, elevation as number),
+    locked: bool(raw.locked, false),
   };
 }
 
@@ -113,6 +134,8 @@ export function parsePlan(text: string): Plan {
   for (const [id, o] of Object.entries(isRecord(body.openings) ? body.openings : {})) {
     openings[id] = parseOpening(id, o, wallIds);
   }
+  const items: Record<string, Item> = {};
+  for (const [id, item] of Object.entries(isRecord(body.items) ? body.items : {})) items[id] = parseItem(id, item);
   const roomNames: Record<string, string> = {};
   for (const [key, name] of Object.entries(isRecord(body.roomNames) ? body.roomNames : {})) {
     if (typeof name === 'string') roomNames[key] = name.slice(0, 80);
@@ -123,6 +146,7 @@ export function parsePlan(text: string): Plan {
     nodes,
     walls,
     openings,
+    items,
     roomNames,
     settings: parseSettings(body.settings),
     underlay: parseUnderlay(body.underlay),

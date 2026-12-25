@@ -1,13 +1,43 @@
 import { useEffect } from 'react';
 import { useEditorStore } from '../editor2d/editorStore';
+import { deleteItem, duplicateItem, moveItem, rotateItem } from '../model/items';
 import { deleteOpening } from '../model/openings';
 import { deleteWall } from '../model/walls';
 import { usePlanStore, type Tool } from '../store/planStore';
 
-const TOOL_KEYS: Record<string, Tool> = { v: 'select', r: 'rect', w: 'wall', d: 'door', n: 'window' };
+const TOOL_KEYS: Record<string, Tool> = { v: 'select', r: 'rect', w: 'wall', d: 'door', n: 'window', g: 'shutter' };
 
 function isTyping(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
+}
+
+const ROTATE_STEP = Math.PI / 12;
+const NUDGE: Record<string, [number, number]> = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] };
+
+/** Q/E rotate 15°, arrows nudge 10 cm (1 cm with Shift), Ctrl+D duplicates. */
+function handleItemKey(e: KeyboardEvent, id: string): boolean {
+  const store = usePlanStore.getState();
+  const key = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && key === 'd') {
+    const before = new Set(Object.keys(store.plan.items));
+    store.apply((p) => duplicateItem(p, id));
+    const copy = Object.keys(usePlanStore.getState().plan.items).find((k) => !before.has(k));
+    if (copy) store.select({ kind: 'item', id: copy });
+    return true;
+  }
+  if (e.ctrlKey || e.metaKey || e.altKey) return false;
+  if (key === 'q' || key === 'e') {
+    store.apply((p) => rotateItem(p, id, key === 'q' ? -ROTATE_STEP : ROTATE_STEP));
+    return true;
+  }
+  const nudge = NUDGE[key];
+  const item = store.plan.items[id]!;
+  if (nudge && !item.locked) {
+    const step = e.shiftKey ? 0.01 : 0.1;
+    store.apply((p) => moveItem(p, id, { x: item.x + nudge[0] * step, y: item.y + nudge[1] * step }));
+    return true;
+  }
+  return false;
 }
 
 /** Global keyboard shortcuts. Tool-specific keys (typed lengths) are handled by the tools first. */
@@ -26,6 +56,10 @@ export function useShortcuts() {
         e.preventDefault();
         return store.redo();
       }
+      const sel = store.selection;
+      if (sel?.kind === 'item' && store.plan.items[sel.id]) {
+        if (handleItemKey(e, sel.id)) return e.preventDefault();
+      }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (key === 'escape') {
         if (store.tool !== 'select' && !editor.chainStart) store.setTool('select');
@@ -33,7 +67,7 @@ export function useShortcuts() {
         return;
       }
       if (key === 'delete' || key === 'backspace') {
-        const sel = store.selection;
+        if (sel?.kind === 'item') store.apply((p) => deleteItem(p, sel.id));
         if (sel?.kind === 'wall') store.apply((p) => deleteWall(p, sel.id));
         if (sel?.kind === 'opening') store.apply((p) => deleteOpening(p, sel.id));
         return;

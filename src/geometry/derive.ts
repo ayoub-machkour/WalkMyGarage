@@ -44,3 +44,15 @@ export function derivePlanGeometry(plan: Plan): PlanGeometry {
   });
   return { walls, hubs: junctionHubs(plan), rooms: findRooms(plan) };
 }
+
+/**
+ * +1 if the outside of the building is on the wall's left (+perp a→b) side,
+ * -1 if on its right, 0 for interior walls.
+ */
+export function exteriorSide(plan: Plan, wallId: Id): -1 | 0 | 1 {
+  const w = derivePlanGeometry(plan).walls.find((g) => g.id === wallId);
+  const wall = plan.walls[wallId];
+  if (!w || !wall || !w.exterior) return 0;
+  const left = perp(normalize(sub(plan.nodes[wall.b]!, plan.nodes[wall.a]!)));
+  return w.outward.x * left.x + w.outward.y * left.y > 0 ? 1 : -1;
+}

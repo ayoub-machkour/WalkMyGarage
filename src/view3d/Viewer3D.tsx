@@ -1,14 +1,15 @@
 import { OrbitControls } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
-import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { useEditorStore } from '../editor2d/editorStore';
+import { useEffect, useMemo, useRef } from 'react';
 import { derivePlanGeometry } from '../geometry/derive';
 import { updateSettings } from '../model/settings';
 import { usePlanStore } from '../store/planStore';
 import { registerSnapshotSource } from '../ui/snapshot';
 import { palette } from '../ui/theme';
+import { CameraRig } from './CameraRig';
 import { Cornice3D } from './Cornice3D';
 import { Floors3D } from './Floors3D';
+import { Items3D } from './Items3D';
 import { Openings3D } from './Openings3D';
 import { Roof3D } from './Roof3D';
 import { frameScene } from './sceneBounds';
@@ -40,21 +41,11 @@ export function Viewer3D() {
   const selection = usePlanStore((s) => s.selection);
   const select = usePlanStore((s) => s.select);
   const apply = usePlanStore((s) => s.apply);
-  const fitNonce = useEditorStore((s) => s.fitNonce);
   const geometry = useMemo(() => derivePlanGeometry(plan), [plan]);
-  const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  // Re-frame only on explicit request (Fit, file open), not on every edit.
-  const [frame, setFrame] = useState(() => frameScene(plan));
-  useEffect(() => setFrame(frameScene(usePlanStore.getState().plan)), [fitNonce]);
-  useEffect(() => {
-    const c = controls.current;
-    if (!c) return;
-    c.target.set(...frame.target);
-    c.object.position.set(...frame.camera);
-    c.update();
-  }, [frame]);
+  // Lighting and ground follow the plan's extent; the camera is framed by CameraRig.
+  const frame = useMemo(() => frameScene(plan), [plan]);
 
   useEffect(() => {
     registerSnapshotSource('3d', async () => canvasRef.current?.toDataURL('image/png') ?? '');
@@ -81,9 +72,11 @@ export function Viewer3D() {
         <Floors3D rooms={geometry.rooms} selectedKey={selection?.kind === 'room' ? selection.id : null} />
         <Walls3D plan={plan} geometry={geometry} selectedWall={selection?.kind === 'wall' ? selection.id : null} onSelect={(id) => select({ kind: 'wall', id })} />
         <Openings3D plan={plan} selected={selection?.kind === 'opening' ? selection.id : null} />
+        <Items3D items={Object.values(plan.items)} selected={selection?.kind === 'item' ? selection.id : null} onSelect={(id) => select({ kind: 'item', id })} />
         <Cornice3D plan={plan} />
         <Roof3D plan={plan} />
-        <OrbitControls ref={controls} target={frame.target} makeDefault enableDamping maxPolarAngle={Math.PI / 2 - 0.02} />
+        <OrbitControls makeDefault enableDamping maxPolarAngle={Math.PI / 2 - 0.02} />
+        <CameraRig />
       </Canvas>
       <div className="viewer-overlay">
         <button

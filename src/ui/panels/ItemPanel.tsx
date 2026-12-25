@@ -1,0 +1,48 @@
+import { catalogEntry } from '../../catalog/catalog';
+import { deleteItem, duplicateItem, rotateItem, updateItem, type ItemPatch } from '../../model/items';
+import type { Id } from '../../model/types';
+import { usePlanStore } from '../../store/planStore';
+import { NumberField } from '../NumberField';
+import { Section } from './Section';
+
+const toDeg = (rad: number) => (rad * 180) / Math.PI;
+const toRad = (deg: number) => (deg * Math.PI) / 180;
+
+/** Full control over one placed object: position, rotation, size, lock, copy, delete. */
+export function ItemPanel({ id }: { id: Id }) {
+  const plan = usePlanStore((s) => s.plan);
+  const apply = usePlanStore((s) => s.apply);
+  const select = usePlanStore((s) => s.select);
+  const item = plan.items[id];
+  if (!item) return null;
+  const set = (patch: ItemPatch) => apply((p) => updateItem(p, id, patch));
+  const duplicate = () => {
+    const before = new Set(Object.keys(plan.items));
+    apply((p) => duplicateItem(p, id));
+    const copy = Object.keys(usePlanStore.getState().plan.items).find((k) => !before.has(k));
+    if (copy) select({ kind: 'item', id: copy });
+  };
+  return (
+    <Section
+      title={catalogEntry(item.type)?.name ?? item.type}
+      actions={<button className="link danger" onClick={() => apply((p) => deleteItem(p, id))}>Delete</button>}
+    >
+      <div className="row buttons">
+        <button className="btn" onClick={() => apply((p) => rotateItem(p, id, -Math.PI / 2))} title="Rotate 90° left (Q = 15°)">⟲ 90°</button>
+        <button className="btn" onClick={() => apply((p) => rotateItem(p, id, Math.PI / 2))} title="Rotate 90° right (E = 15°)">⟳ 90°</button>
+        <button className="btn" onClick={duplicate} title="Duplicate (Ctrl+D)">Duplicate</button>
+      </div>
+      <NumberField label="X" value={item.x} onCommit={(x) => set({ x })} />
+      <NumberField label="Y" value={item.y} onCommit={(y) => set({ y })} />
+      <NumberField label="Rotation" unit="°" digits={0} value={toDeg(item.rotation)} onCommit={(v) => set({ rotation: toRad(((v % 360) + 360) % 360) })} />
+      <NumberField label="Width" value={item.width} min={0.02} onCommit={(width) => set({ width })} />
+      <NumberField label="Depth" value={item.depth} min={0.02} onCommit={(depth) => set({ depth })} />
+      <NumberField label="Height" value={item.height} min={0.01} onCommit={(height) => set({ height })} />
+      <NumberField label="Above floor" value={item.elevation} min={0} onCommit={(elevation) => set({ elevation })} />
+      <label className="check">
+        <input type="checkbox" checked={item.locked} onChange={(e) => set({ locked: e.target.checked })} />
+        Locked (cannot be dragged)
+      </label>
+    </Section>
+  );
+}

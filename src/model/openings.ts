@@ -1,5 +1,5 @@
 import { add, dot, scale, sub } from '../geometry/vec';
-import { DOOR_DEFAULTS, WINDOW_DEFAULTS } from './defaults';
+import { OPENING_DEFAULTS } from './defaults';
 import { newId } from './ids';
 import { getWall, wallDirection, wallEnds, wallLength } from './queries';
 import type { Id, Opening, OpeningKind, Plan, Vec2 } from './types';
@@ -31,10 +31,10 @@ export function addOpening(
   wallId: Id,
   kind: OpeningKind,
   offset: number,
-  id: Id = newId(kind === 'door' ? 'd' : 'win'),
+  id: Id = newId(kind),
 ): Plan {
   const wall = getWall(plan, wallId);
-  const defaults = kind === 'door' ? DOOR_DEFAULTS : WINDOW_DEFAULTS;
+  const defaults = OPENING_DEFAULTS[kind];
   const width = Math.min(defaults.width, Math.max(0.3, wallLength(plan, wall) - 0.1));
   const opening: Opening = {
     id,
@@ -44,6 +44,8 @@ export function addOpening(
     height: Math.min(defaults.height, wall.height - 0.05),
     sill: defaults.sill,
     flip: false,
+    closed: false,
+    infill: 'none',
     offset: clampOffset(wallLength(plan, wall), width, offset),
   };
   return { ...plan, openings: { ...plan.openings, [id]: opening } };

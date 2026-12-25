@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('two-finger pinch zooms without drawing, even with the wall tool', async ({ page }) => {
-  await page.getByRole('button', { name: 'Wall' }).click();
+  await page.getByRole('button', { name: 'Wall', exact: true }).click();
   const walls = async () => (await page.locator('.dim-label').count());
   const before = await walls();
   const scaleBefore = await page.locator('pattern#grid-major').getAttribute('width');

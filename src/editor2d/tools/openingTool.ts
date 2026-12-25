@@ -1,4 +1,5 @@
-import { addOpening } from '../../model/openings';
+import { exteriorSide } from '../../geometry/derive';
+import { addOpening, updateOpening } from '../../model/openings';
 import { findWallNear } from '../../model/queries';
 import type { OpeningKind } from '../../model/types';
 import { usePlanStore } from '../../store/planStore';
@@ -22,6 +23,10 @@ export function createOpeningTool(kind: OpeningKind): ToolHandler {
         const before = new Set(Object.keys(p.openings));
         const next = addOpening(p, ghost.wallId, kind, ghost.offset);
         createdId = Object.keys(next.openings).find((id) => !before.has(id)) ?? null;
+        // Shutters mount on the street side of exterior walls.
+        if (kind === 'shutter' && createdId && exteriorSide(next, ghost.wallId) < 0) {
+          return updateOpening(next, createdId, { flip: true });
+        }
         return next;
       });
       if (createdId) store.select({ kind: 'opening', id: createdId });

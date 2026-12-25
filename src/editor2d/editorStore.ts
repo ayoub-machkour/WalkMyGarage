@@ -22,6 +22,8 @@ export interface EditorState {
   /** Wall whose dimension label is being edited inline. */
   editingWall: Id | null;
   showDimensions: boolean;
+  /** Library drag in progress: catalog type and pointer position (client pixels). */
+  dragging: { type: string; x: number; y: number } | null;
   /** Incremented to ask the 2D view to fit the plan on screen. */
   fitNonce: number;
   patch: (patch: Partial<Omit<EditorState, 'patch' | 'resetTransient'>>) => void;
@@ -39,6 +41,7 @@ export const useEditorStore = create<EditorState>()((set) => ({
   calibration: [],
   editingWall: null,
   showDimensions: true,
+  dragging: null,
   fitNonce: 0,
   patch: (patch) => set(patch),
   resetTransient: () => set({ chainStart: null, typed: '', ghost: null, calibration: [], editingWall: null }),

@@ -23,7 +23,10 @@ export interface Wall {
   readonly height: number;
 }
 
-export type OpeningKind = 'door' | 'window';
+export type ShutterInfill = 'none' | 'glass' | 'door';
+
+/** `shutter` is a motorised metal roller door (garage / shop front). */
+export type OpeningKind = 'door' | 'window' | 'shutter';
 
 export interface Opening {
   readonly id: Id;
@@ -35,8 +38,31 @@ export interface Opening {
   readonly height: number;
   /** Height of the bottom edge above the floor (0 for doors). */
   readonly sill: number;
-  /** Door swing side: which face of the wall the leaf opens towards. */
+  /** Door swing side, or the face a shutter is mounted on. */
   readonly flip: boolean;
+  /** Shutters: rolled down (hides the inside) or rolled up into the box. */
+  readonly closed: boolean;
+  /** Shutters: what fills the opening behind the curtain (shop front). */
+  readonly infill: ShutterInfill;
+}
+
+/** A placed object: structural column, stairs or furniture (see the catalog). */
+export interface Item {
+  readonly id: Id;
+  /** Catalog key, e.g. "column", "chair", "espresso-machine". */
+  readonly type: string;
+  /** Centre in plan coordinates. */
+  readonly x: number;
+  readonly y: number;
+  /** Rotation in radians, clockwise on screen. */
+  readonly rotation: number;
+  readonly width: number;
+  readonly depth: number;
+  readonly height: number;
+  /** Height of the bottom above the floor (wall-mounted TVs, AC units, cameras). */
+  readonly elevation: number;
+  /** Locked items cannot be dragged (structural columns are locked by default). */
+  readonly locked: boolean;
 }
 
 export type CorniceProfile = 'cove' | 'ogee' | 'step' | 'flat';
@@ -82,6 +108,7 @@ export interface Plan {
   readonly nodes: Readonly<Record<Id, PlanNode>>;
   readonly walls: Readonly<Record<Id, Wall>>;
   readonly openings: Readonly<Record<Id, Opening>>;
+  readonly items: Readonly<Record<Id, Item>>;
   readonly roomNames: Readonly<Record<string, string>>;
   readonly settings: PlanSettings;
   readonly underlay: Underlay | null;

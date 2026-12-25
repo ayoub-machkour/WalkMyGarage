@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import { PlanEditor } from './editor2d/PlanEditor';
+import { DragGhost } from './ui/library/DragGhost';
 import { Sidebar } from './ui/Sidebar';
 import { SplitView } from './ui/SplitView';
 import { TopBar } from './ui/TopBar';
@@ -27,6 +28,7 @@ export function App() {
           right={<PlanEditor />}
         />
       </div>
+      <DragGhost />
     </div>
   );
 }

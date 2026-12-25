@@ -1,4 +1,5 @@
 import { usePlanStore } from '../store/planStore';
+import { loadTemplate } from '../ui/templates';
 import { pickUnderlayImage } from '../ui/underlayImport';
 import { useEditorStore } from './editorStore';
 
@@ -26,6 +27,10 @@ export function EmptyState() {
         <button className="choice" onClick={pickUnderlayImage}>
           <strong>Trace a plan image</strong>
           <span>Load a photo or scan, calibrate, then draw over it</span>
+        </button>
+        <button className="choice" onClick={() => loadTemplate('garage')}>
+          <strong>Start from the garage</strong>
+          <span>9.02 × 25.55 m with columns, stairs and shutters</span>
         </button>
       </div>
     </div>

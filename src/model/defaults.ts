@@ -18,6 +18,9 @@ export const DEFAULT_SETTINGS: PlanSettings = {
 
 export const DOOR_DEFAULTS = { width: 0.9, height: 2.1, sill: 0 } as const;
 export const WINDOW_DEFAULTS = { width: 1.2, height: 1.3, sill: 0.9 } as const;
+export const SHUTTER_DEFAULTS = { width: 2.7, height: 3.0, sill: 0 } as const;
+
+export const OPENING_DEFAULTS = { door: DOOR_DEFAULTS, window: WINDOW_DEFAULTS, shutter: SHUTTER_DEFAULTS } as const;
 
 export function emptyPlan(name = 'Untitled plan'): Plan {
   return {
@@ -26,6 +29,7 @@ export function emptyPlan(name = 'Untitled plan'): Plan {
     nodes: {},
     walls: {},
     openings: {},
+    items: {},
     roomNames: {},
     settings: DEFAULT_SETTINGS,
     underlay: null,

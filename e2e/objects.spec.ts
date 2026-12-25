@@ -1,0 +1,41 @@
+import { expect, test } from '@playwright/test';
+
+const planItems = (page: import('@playwright/test').Page) =>
+  page.evaluate(() => {
+    const raw = localStorage.getItem('walkmygarage.plan.v1');
+    return raw ? Object.values(JSON.parse(raw).plan.items as Record<string, { type: string; rotation: number }>) : [];
+  });
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+});
+
+test('drag a chair from the library, rotate it, then delete it', async ({ page }) => {
+  const card = page.getByRole('button', { name: 'Add Chair' });
+  const from = (await card.boundingBox())!;
+  const plan = (await page.getByRole('application', { name: '2D plan editor' }).boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(plan.x + 200, plan.y + 200, { steps: 8 });
+  await expect(page.locator('.drag-ghost')).toHaveText('Chair');
+  await page.mouse.move(plan.x + 330, plan.y + 400, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.getByText('Locked (cannot be dragged)')).toBeVisible();
+
+  await page.keyboard.press('e');
+  await expect.poll(async () => (await planItems(page))[0]?.rotation ?? 0).toBeCloseTo(Math.PI / 12);
+
+  await page.keyboard.press('Delete');
+  await expect.poll(async () => (await planItems(page)).length).toBe(0);
+});
+
+test('loads the garage template in 2D and 3D', async ({ page }) => {
+  page.on('dialog', (d) => d.accept());
+  await page.getByRole('tab', { name: 'Plan settings' }).click();
+  await page.getByRole('button', { name: /Garage RN105/ }).click();
+  await expect(page.locator('.room-area')).toHaveCount(2);
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: 'test-results/garage.png' });
+});

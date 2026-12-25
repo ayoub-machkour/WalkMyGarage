@@ -157,3 +157,16 @@ describe('derivePlanGeometry', () => {
     }
   });
 });
+
+describe('exteriorSide', () => {
+  it('tells which face of an exterior wall is outside', async () => {
+    const { exteriorSide } = await import('./derive');
+    let plan = planFromLoop(rect(4, 3));
+    plan = addWall(plan, { x: 2, y: 0 }, { x: 2, y: 3 }).plan;
+    const sides = Object.keys(plan.walls).map((id) => exteriorSide(plan, id));
+    expect(sides.filter((s) => s === 0)).toHaveLength(1);
+    // Top wall runs 0,0 -> 2,0 (left = +y = inside), so outside is its right side.
+    const top = Object.values(plan.walls).find((w) => plan.nodes[w.a]!.y === 0 && plan.nodes[w.b]!.y === 0 && plan.nodes[w.a]!.x === 0)!;
+    expect(exteriorSide(plan, top.id)).toBe(-1);
+  });
+});

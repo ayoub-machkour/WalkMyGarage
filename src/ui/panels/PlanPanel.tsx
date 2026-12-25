@@ -2,6 +2,7 @@ import type { CorniceProfile } from '../../model/types';
 import { updateCornice, updateSettings } from '../../model/settings';
 import { usePlanStore } from '../../store/planStore';
 import { NumberField } from '../NumberField';
+import { loadTemplate, TEMPLATES } from '../templates';
 import { Section } from './Section';
 
 const PROFILES: { value: CorniceProfile; label: string }[] = [
@@ -17,6 +18,18 @@ export function PlanPanel() {
   const c = settings.cornice;
   return (
     <>
+      <Section title="Templates">
+        {TEMPLATES.map((t) => (
+          <button
+            key={t.id}
+            className="choice"
+            onClick={() => window.confirm(`Replace the current plan with "${t.name}"? Undo brings it back.`) && loadTemplate(t.id)}
+          >
+            <strong>{t.name}</strong>
+            <span>{t.description}</span>
+          </button>
+        ))}
+      </Section>
       <Section title="New walls">
         <NumberField label="Thickness" value={settings.defaultWallThickness} min={0.05} max={2} onCommit={(v) => apply((p) => updateSettings(p, { defaultWallThickness: v }))} />
         <NumberField label="Height" value={settings.defaultWallHeight} min={0.3} max={20} onCommit={(v) => apply((p) => updateSettings(p, { defaultWallHeight: v }))} />

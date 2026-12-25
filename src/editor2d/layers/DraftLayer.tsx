@@ -1,6 +1,6 @@
 import type { SnapKind } from '../../geometry/snap';
 import { add, distance, normalize, perp, scale, sub } from '../../geometry/vec';
-import { DOOR_DEFAULTS, WINDOW_DEFAULTS } from '../../model/defaults';
+import { OPENING_DEFAULTS } from '../../model/defaults';
 import { wallDirection } from '../../model/queries';
 import type { Plan, Vec2 } from '../../model/types';
 import type { Tool } from '../../store/planStore';
@@ -77,7 +77,7 @@ function RectDraft({ vp, start, end, typed }: { vp: Viewport; start: Vec2; end: 
 function OpeningGhost({ vp, plan, tool, ghost }: { vp: Viewport; plan: Plan; tool: Tool; ghost: NonNullable<Props['ghost']> }) {
   const wall = plan.walls[ghost.wallId];
   if (!wall) return null;
-  const width = tool === 'door' ? DOOR_DEFAULTS.width : WINDOW_DEFAULTS.width;
+  const width = OPENING_DEFAULTS[tool === 'door' || tool === 'window' || tool === 'shutter' ? tool : 'door'].width;
   const dir = wallDirection(plan, wall);
   const center = add(plan.nodes[wall.a]!, scale(dir, ghost.offset));
   const along = scale(dir, width / 2);
@@ -93,7 +93,7 @@ export function DraftLayer({ vp, plan, tool, chainStart, cursor, snapKind, typed
       {tool === 'wall' && chainStart && cursor && <WallDraft vp={vp} plan={plan} start={chainStart} end={cursor} typed={typed} />}
       {tool === 'rect' && chainStart && cursor && <RectDraft vp={vp} start={chainStart} end={cursor} typed={typed} />}
       {(tool === 'wall' || tool === 'rect') && cursorScreen && <SnapMarker at={cursorScreen} kind={snapKind} />}
-      {(tool === 'door' || tool === 'window') && ghost && <OpeningGhost vp={vp} plan={plan} tool={tool} ghost={ghost} />}
+      {(tool === 'door' || tool === 'window' || tool === 'shutter') && ghost && <OpeningGhost vp={vp} plan={plan} tool={tool} ghost={ghost} />}
       {tool === 'calibrate' &&
         calibration.map((p, i) => {
           const s = toScreen(vp, p);

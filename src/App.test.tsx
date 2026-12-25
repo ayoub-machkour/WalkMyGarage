@@ -12,7 +12,7 @@ describe('App', () => {
 
   it('switches tools from the toolbar and keyboard', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Wall' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Wall$/ }));
     expect(usePlanStore.getState().tool).toBe('wall');
     fireEvent.keyDown(window, { key: 'v' });
     expect(usePlanStore.getState().tool).toBe('select');

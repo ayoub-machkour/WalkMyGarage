@@ -1,0 +1,94 @@
+import { catalogEntry } from '../catalog/catalog';
+import { newId } from './ids';
+import type { Id, Item, Plan, Vec2 } from './types';
+
+export function createItem(type: string, at: Vec2, id: Id = newId('i')): Item {
+  const e = catalogEntry(type);
+  return {
+    id,
+    type,
+    x: at.x,
+    y: at.y,
+    rotation: 0,
+    width: e?.width ?? 0.6,
+    depth: e?.depth ?? 0.6,
+    height: e?.height ?? 0.8,
+    elevation: e?.elevation ?? 0,
+    locked: e?.locked ?? false,
+  };
+}
+
+export function addItem(plan: Plan, item: Item): Plan {
+  return { ...plan, items: { ...plan.items, [item.id]: item } };
+}
+
+export type ItemPatch = Partial<Omit<Item, 'id' | 'type'>>;
+
+export function updateItem(plan: Plan, id: Id, patch: ItemPatch): Plan {
+  const item = plan.items[id];
+  if (!item) return plan;
+  const next: Item = {
+    ...item,
+    ...patch,
+    width: Math.max(0.02, patch.width ?? item.width),
+    depth: Math.max(0.02, patch.depth ?? item.depth),
+    height: Math.max(0.005, patch.height ?? item.height),
+    elevation: Math.max(0, patch.elevation ?? item.elevation),
+  };
+  return { ...plan, items: { ...plan.items, [id]: next } };
+}
+
+export function moveItem(plan: Plan, id: Id, at: Vec2): Plan {
+  return updateItem(plan, id, { x: at.x, y: at.y });
+}
+
+/** Rotate by `delta` radians, normalised to [0, 2π). */
+export function rotateItem(plan: Plan, id: Id, delta: number): Plan {
+  const item = plan.items[id];
+  if (!item) return plan;
+  const full = 2 * Math.PI;
+  return updateItem(plan, id, { rotation: (((item.rotation + delta) % full) + full) % full });
+}
+
+export function deleteItem(plan: Plan, id: Id): Plan {
+  if (!plan.items[id]) return plan;
+  const { [id]: _gone, ...items } = plan.items;
+  return { ...plan, items };
+}
+
+export function duplicateItem(plan: Plan, id: Id, newItemId: Id = newId('i')): Plan {
+  const item = plan.items[id];
+  if (!item) return plan;
+  return addItem(plan, { ...item, id: newItemId, x: item.x + 0.3, y: item.y + 0.3 });
+}
+
+/** Footprint corners (rectangle), in plan coordinates. */
+export function itemCorners(item: Item): Vec2[] {
+  const c = Math.cos(item.rotation);
+  const s = Math.sin(item.rotation);
+  const hw = item.width / 2;
+  const hd = item.depth / 2;
+  return [
+    [-hw, -hd],
+    [hw, -hd],
+    [hw, hd],
+    [-hw, hd],
+  ].map(([lx, ly]) => ({ x: item.x + lx! * c - ly! * s, y: item.y + lx! * s + ly! * c }));
+}
+
+/** Point in item-local coordinates (x along width, y along depth). */
+export function toItemLocal(item: Item, p: Vec2): Vec2 {
+  const dx = p.x - item.x;
+  const dy = p.y - item.y;
+  const c = Math.cos(item.rotation);
+  const s = Math.sin(item.rotation);
+  return { x: dx * c + dy * s, y: -dx * s + dy * c };
+}
+
+export function itemContains(item: Item, p: Vec2, margin = 0): boolean {
+  const l = toItemLocal(item, p);
+  if (catalogEntry(item.type)?.round) {
+    return (l.x / (item.width / 2 + margin)) ** 2 + (l.y / (item.depth / 2 + margin)) ** 2 <= 1;
+  }
+  return Math.abs(l.x) <= item.width / 2 + margin && Math.abs(l.y) <= item.depth / 2 + margin;
+}

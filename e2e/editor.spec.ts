@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => {
 test('draws a wall with a typed length and edits a dimension', async ({ page }) => {
   await expect(page.getByText('Room 1')).toBeVisible();
   const box = await svgBox(page);
-  await page.getByRole('button', { name: 'Wall' }).click();
+  await page.getByRole('button', { name: 'Wall', exact: true }).click();
   const start = { x: box.x + 60, y: box.y + box.height - 60 };
   await page.mouse.click(start.x, start.y);
   await page.mouse.move(start.x + 200, start.y);
@@ -34,12 +34,16 @@ test('draws a wall with a typed length and edits a dimension', async ({ page }) 
 });
 
 test('autosaves to browser storage', async ({ page }) => {
-  await page.getByRole('button', { name: 'Wall' }).click();
+  await page.getByRole('button', { name: 'Wall', exact: true }).click();
   const box = await svgBox(page);
   await page.mouse.click(box.x + 50, box.y + 50);
   await page.mouse.click(box.x + 250, box.y + 50);
-  await page.waitForTimeout(900);
+  const savedWalls = () =>
+    page.evaluate(() => {
+      const raw = localStorage.getItem('walkmygarage.plan.v1');
+      return raw ? Object.keys(JSON.parse(raw).plan.walls).length : 0;
+    });
+  await expect.poll(savedWalls).toBe(8);
   await page.reload();
-  const walls = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('walkmygarage.plan.v1')!).plan.walls).length);
-  expect(walls).toBe(8);
+  expect(await savedWalls()).toBe(8);
 });
