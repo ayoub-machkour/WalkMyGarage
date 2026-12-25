@@ -72,7 +72,7 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
   **Step height** and **Step depth** resize every step.
 - **Clear dimensions:** a selected item shows its width and depth as dimension lines on the
   plan. Double-click a figure to type a new size, or use the Size group in the panel.
-- **Furnish a drawn plan:** `npx tsx scripts/furnish-plan.ts plan.json plan-furnished.json`
+- **Furnish a drawn plan:** `npm run furnish -- plan.json plan-furnished.json`
   fills your own drawing as a café (kitchen line and counter at the back, tables, TVs, AC
   units, cameras, glass shop front on a stone base, patio with tables and a tree). The
   original file is never changed; open the result with **Open...**.
@@ -109,7 +109,9 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
 npm install
 npm run dev        # start the app
 npm test           # unit tests (Vitest)
+npx playwright install chromium   # once, before the browser tests
 npm run test:e2e   # browser tests (Playwright)
+npm run furnish -- plan.json plan-furnished.json   # furnish your own drawing
 npm run build      # type-check and production build
 npm run models     # re-download and optimise the realistic models (or: npm run models -- sofa)
 npm run models:sketchfab  # same for the Sketchfab models (needs SKETCHFAB_TOKEN in .env)
