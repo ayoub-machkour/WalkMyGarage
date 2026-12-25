@@ -331,6 +331,14 @@ export function itemSymbol(type: string, w: number, d: number, scale: number): R
           <rect x={-hw - 3} y={-hd} width={w + 6} height={d} fill="none" stroke={C.soft} strokeWidth={0.8} strokeDasharray="1 2" />
         </g>
       );
+    case 'block':
+      // A sketched footprint: solid fill with an inset dashed outline, like an extruded profile.
+      return (
+        <g>
+          {body('#ddd5c9', C.line, 1)}
+          {rect(-hw + 3, -hd + 3, w - 6, d - 6, 'none', C.soft, { strokeDasharray: '4 3', strokeWidth: 0.8 })}
+        </g>
+      );
     default:
       return body(C.paper);
   }

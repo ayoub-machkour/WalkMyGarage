@@ -13,7 +13,9 @@ export function createTool(tool: Tool): ToolHandler {
     case 'wall':
       return createWallTool();
     case 'rect':
-      return createRectTool();
+      return createRectTool('room');
+    case 'block':
+      return createRectTool('block');
     case 'door':
       return createOpeningTool('door');
     case 'window':

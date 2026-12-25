@@ -35,6 +35,9 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
   brick, stone, marble, terrazzo, zellige, terracotta, oak, walnut, clear or frosted glass
   (drawn see-through), mirror, steel, black metal, aluminium, brass, fabric or leather.
   Ten floor finishes per room; click a floor in 3D to change it.
+- **Block tool (B):** draw a rectangle like a sketch (click two corners or type 3x0.8),
+  then type its height to extrude it into a solid: counters, podiums, built-in benches.
+  Give it any material like any other object.
 - **Cutaway view:** the **Cutaway** button cuts walls at 1.2 m to look into the rooms.
 - **Measurements:** in any number field, Arrow Up / Down change the value by 1 cm
   (10 cm with Shift) and apply it at once.
@@ -44,7 +47,8 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
 
 | Key | Action |
 | --- | --- |
-| V / W / D / N | Select / Wall / Door / Window tool |
+| V / R / W / B | Select / Room / Wall / Block tool |
+| D / N / G | Door / Window / Garage door tool |
 | Enter | Place a typed length while drawing |
 | Esc, double-click, right-click | Stop drawing |
 | Shift | Hold to disable snapping |

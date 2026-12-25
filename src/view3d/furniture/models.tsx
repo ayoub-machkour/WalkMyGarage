@@ -442,6 +442,8 @@ export function itemModel(item: Item, hl: boolean): ReactNode {
           <Box p={[0, 0.011, 0]} s={[w * 0.8, 0.002, d * 0.7]} m={{ color: '#ead7b8', roughness: 1, tex: 'fabric' }} {...p} />
         </>
       );
+    case 'block':
+      return <Box p={[0, h / 2, 0]} s={[w, h, d]} m={MAT.stone} {...p} />;
     default:
       return <Box p={[0, h / 2, 0]} s={[w, h, d]} m={MAT.lightWood} {...p} />;
   }

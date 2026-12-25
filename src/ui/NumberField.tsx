@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { arrowDirection, stepValue } from './stepValue';
 
 interface Props {
@@ -9,16 +9,24 @@ interface Props {
   min?: number;
   max?: number;
   digits?: number;
+  /** Focus and select the value when the field appears. */
+  autoFocus?: boolean;
 }
 
 /**
  * Numeric input that commits on Enter or blur (accepts "," as decimal separator).
  * Arrow Up / Down change the value by one unit of the last digit (ten with Shift) and apply it at once.
  */
-export function NumberField({ label, value, onCommit, unit = 'm', min, max, digits = 2 }: Props) {
+export function NumberField({ label, value, onCommit, unit = 'm', min, max, digits = 2, autoFocus = false }: Props) {
   const id = useId();
   const [text, setText] = useState(value.toFixed(digits));
   const [focused, setFocused] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!autoFocus) return;
+    input.current?.focus();
+    input.current?.select();
+  }, [autoFocus]);
   useEffect(() => {
     if (!focused) setText(value.toFixed(digits));
   }, [value, focused, digits]);
@@ -36,6 +44,7 @@ export function NumberField({ label, value, onCommit, unit = 'm', min, max, digi
       <span className="field-label">{label}</span>
       <span className="field-input">
         <input
+          ref={input}
           id={id}
           type="text"
           inputMode="decimal"

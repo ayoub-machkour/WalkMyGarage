@@ -34,6 +34,8 @@ export interface EditorState {
   dragging: { type: string; x: number; y: number } | null;
   /** Incremented to ask the 2D view to fit the plan on screen. */
   fitNonce: number;
+  /** A block just drawn: its panel focuses the height so it can be typed at once (extrude). */
+  extrudeItem: Id | null;
   patch: (patch: Partial<Omit<EditorState, 'patch' | 'resetTransient'>>) => void;
   resetTransient: () => void;
 }
@@ -54,6 +56,7 @@ export const useEditorStore = create<EditorState>()((set) => ({
   showDimensions: true,
   dragging: null,
   fitNonce: 0,
+  extrudeItem: null,
   patch: (patch) => set(patch),
   resetTransient: () =>
     set({ chainStart: null, typed: '', ghost: null, calibration: [], editingWall: null, editingClearance: null, guides: [] }),

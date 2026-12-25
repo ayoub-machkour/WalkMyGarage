@@ -4,7 +4,7 @@ import type { Id, Plan } from '../model/types';
 import { emptyHistory, record, redo, undo, type History } from './history';
 import { loadSavedPlan } from './persistence';
 
-export type Tool = 'select' | 'wall' | 'rect' | 'door' | 'window' | 'shutter' | 'calibrate';
+export type Tool = 'select' | 'wall' | 'rect' | 'block' | 'door' | 'window' | 'shutter' | 'calibrate';
 
 export type Selection =
   | { kind: 'wall'; id: Id }

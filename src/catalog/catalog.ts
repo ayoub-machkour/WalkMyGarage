@@ -33,6 +33,7 @@ export const CATEGORIES: { id: Category; label: string }[] = [
 export const CATALOG: readonly CatalogEntry[] = [
   { type: 'column', name: 'Column', category: 'structure', width: 0.25, depth: 0.25, height: 3.0, keywords: 'pillar pier poteau' },
   { type: 'round-column', name: 'Round column', category: 'structure', width: 0.3, depth: 0.3, height: 3.0, round: true, keywords: 'pillar' },
+  { type: 'block', name: 'Custom block', category: 'structure', width: 1.0, depth: 0.6, height: 1.1, keywords: 'extrude boss base box solid counter comptoir podium' },
   { type: 'stairs', name: 'Stairs', category: 'structure', width: 1.0, depth: 2.8, height: 3.0, keywords: 'staircase escalier steps' },
   { type: 'chair', name: 'Chair', category: 'seating', width: 0.45, depth: 0.55, height: 0.95, keywords: 'chaise' },
   { type: 'bistro-chair', name: 'Bistro chair', category: 'seating', width: 0.5, depth: 0.52, height: 0.9, keywords: 'cafe terrace' },

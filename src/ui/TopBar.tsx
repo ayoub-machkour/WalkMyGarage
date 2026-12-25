@@ -11,6 +11,7 @@ const TOOLS: { tool: Tool; label: string; key: string }[] = [
   { tool: 'select', label: 'Select', key: 'V' },
   { tool: 'rect', label: 'Room', key: 'R' },
   { tool: 'wall', label: 'Wall', key: 'W' },
+  { tool: 'block', label: 'Block', key: 'B' },
   { tool: 'door', label: 'Door', key: 'D' },
   { tool: 'window', label: 'Window', key: 'N' },
   { tool: 'shutter', label: 'Garage door', key: 'G' },

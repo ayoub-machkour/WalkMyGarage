@@ -89,3 +89,36 @@ test('a door opens inside or outside, on either hinge, and a garage door shows w
   await page.locator('.viewer3d').screenshot({ path: 'test-results/doors.png' });
   expect(errors).toEqual([]);
 });
+
+test('the block tool draws a footprint and extrudes it to a typed height', async ({ page }) => {
+  test.setTimeout(240_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('dialog', (d) => d.accept());
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await newRoom(page, '6x4');
+  await page.getByRole('button', { name: 'Cutaway' }).click();
+
+  await page.getByRole('button', { name: 'Block', exact: true }).click();
+  const box = (await page.getByRole('application', { name: '2D plan editor' }).boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2 - 40, box.y + box.height / 2 - 20);
+  await page.mouse.move(box.x + box.width / 2 + 40, box.y + box.height / 2 + 20);
+  await page.keyboard.type('3x0.8');
+  await page.keyboard.press('Enter');
+
+  // Like an extruded sketch: the height field is ready for typing.
+  const height = page.getByRole('textbox', { name: 'Height (extrude) m', exact: true });
+  await expect(height).toBeFocused();
+  await page.keyboard.type('1.1');
+  await page.keyboard.press('Enter');
+  await expect(height).toHaveValue('1.10');
+  await expect(page.getByRole('textbox', { name: 'Width m', exact: true })).toHaveValue('3.00');
+  await material(page).selectOption({ label: 'Walnut' });
+
+  await page.getByRole('button', { name: 'Fit' }).click();
+  await page.waitForTimeout(2000);
+  await page.locator('.viewer3d').screenshot({ path: 'test-results/block.png' });
+  expect(errors).toEqual([]);
+});

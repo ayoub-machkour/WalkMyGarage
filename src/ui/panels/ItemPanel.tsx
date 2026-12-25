@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { catalogEntry } from '../../catalog/catalog';
+import { useEditorStore } from '../../editor2d/editorStore';
 import { itemClearances, setClearance, type Side } from '../../geometry/clearance';
 import { ITEM_PAINT } from '../../model/defaults';
 import { deleteItem, duplicateItem, rotateItem, updateItem, type ItemPatch } from '../../model/items';
@@ -19,6 +21,11 @@ export function ItemPanel({ id }: { id: Id }) {
   const plan = usePlanStore((s) => s.plan);
   const apply = usePlanStore((s) => s.apply);
   const select = usePlanStore((s) => s.select);
+  const extrude = useEditorStore((s) => s.extrudeItem);
+  // The height field has focused itself (child effects run first); later visits leave focus alone.
+  useEffect(() => {
+    if (extrude) useEditorStore.getState().patch({ extrudeItem: null });
+  }, [extrude]);
   const item = plan.items[id];
   if (!item) return null;
   const clearances = itemClearances(plan, item);
@@ -54,7 +61,13 @@ export function ItemPanel({ id }: { id: Id }) {
       <NumberField label="Rotation" unit="°" digits={0} value={toDeg(item.rotation)} onCommit={(v) => set({ rotation: toRad(((v % 360) + 360) % 360) })} />
       <NumberField label="Width" value={item.width} min={0.02} onCommit={(width) => set({ width })} />
       <NumberField label="Depth" value={item.depth} min={0.02} onCommit={(depth) => set({ depth })} />
-      <NumberField label="Height" value={item.height} min={0.01} onCommit={(height) => set({ height })} />
+      <NumberField
+        label={item.type === 'block' ? 'Height (extrude)' : 'Height'}
+        value={item.height}
+        min={0.01}
+        autoFocus={extrude === id}
+        onCommit={(height) => set({ height })}
+      />
       <NumberField label="Above floor" value={item.elevation} min={0} onCommit={(elevation) => set({ elevation })} />
       <label className="check">
         <input type="checkbox" checked={item.locked} onChange={(e) => set({ locked: e.target.checked })} />

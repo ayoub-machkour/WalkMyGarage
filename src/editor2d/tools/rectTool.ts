@@ -1,4 +1,5 @@
 import { snapPoint } from '../../geometry/snap';
+import { addItem, createItem } from '../../model/items';
 import { addRectangle } from '../../model/shapes';
 import type { Vec2 } from '../../model/types';
 import { usePlanStore } from '../../store/planStore';
@@ -11,14 +12,36 @@ function snapped(input: PointerInput): Vec2 {
   return snapPoint(plan, input.point, { grid: plan.settings.gridSize, radius: input.radius, enabled: !input.free }).point;
 }
 
-function place(p1: Vec2, p2: Vec2) {
-  usePlanStore.getState().apply((p) => addRectangle(p, p1, p2));
-  useEditorStore.getState().patch({ chainStart: null, typed: '' });
-  usePlanStore.getState().setTool('select');
-}
+type Place = (p1: Vec2, p2: Vec2) => void;
 
-/** Draws a closed rectangular room: click two corners, or type "WxD" + Enter. */
-export function createRectTool(): ToolHandler {
+/** Four walls around the rectangle. */
+const placeRoom: Place = (p1, p2) => usePlanStore.getState().apply((p) => addRectangle(p, p1, p2));
+
+/** Smallest block side, so a stray click does not leave an invisible sliver. */
+const MIN_BLOCK = 0.05;
+
+/** A solid block on the rectangle (extruded later with its Height), selected for editing. */
+const placeBlock: Place = (p1, p2) => {
+  const width = Math.abs(p2.x - p1.x);
+  const depth = Math.abs(p2.y - p1.y);
+  if (width < MIN_BLOCK || depth < MIN_BLOCK) return;
+  const item = { ...createItem('block', { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 }), width, depth };
+  const store = usePlanStore.getState();
+  store.apply((p) => addItem(p, item));
+  store.select({ kind: 'item', id: item.id });
+  useEditorStore.getState().patch({ extrudeItem: item.id });
+};
+
+/**
+ * Draws a rectangle: click two corners, or click one and type "WxD" + Enter.
+ * The room tool builds four walls on it; the block tool a solid object (like an extruded sketch).
+ */
+export function createRectTool(shape: 'room' | 'block' = 'room'): ToolHandler {
+  const place: Place = (p1, p2) => {
+    (shape === 'room' ? placeRoom : placeBlock)(p1, p2);
+    useEditorStore.getState().patch({ chainStart: null, typed: '' });
+    usePlanStore.getState().setTool('select');
+  };
   return {
     onMove(input) {
       useEditorStore.getState().patch({ cursor: snapped(input), snapKind: 'grid' });
