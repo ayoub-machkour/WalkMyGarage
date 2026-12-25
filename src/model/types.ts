@@ -45,6 +45,10 @@ export interface Opening {
   readonly sill: number;
   /** Door swing side, or the face a shutter is mounted on. */
   readonly flip: boolean;
+  /** Doors: hinge at the wall-end side of the opening instead of the wall-start side. */
+  readonly hingeAtEnd: boolean;
+  /** Doors: how far the leaf stands open in 3D, in degrees (0 closed, up to 180). */
+  readonly openAngle: number;
   /** Shutters: rolled down (hides the inside) or rolled up into the box. */
   readonly closed: boolean;
   /** Shutters: what fills the opening behind the curtain (shop front). */

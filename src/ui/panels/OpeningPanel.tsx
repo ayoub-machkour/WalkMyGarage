@@ -1,4 +1,5 @@
 import { OPENING_SURFACES } from '../../model/defaults';
+import { hingeAtEndFor, hingeOnRight, swingSide } from '../../geometry/doorSwing';
 import { deleteOpening, updateOpening } from '../../model/openings';
 import { setOpeningSurface } from '../../model/surfaces';
 import type { Id, ShutterInfill } from '../../model/types';
@@ -6,6 +7,47 @@ import { usePlanStore } from '../../store/planStore';
 import { NumberField } from '../NumberField';
 import { SurfacePicker } from '../SurfacePicker';
 import { Section } from './Section';
+
+/** Which way a door opens: into the room or out, hinge hand, and how far it stands open in 3D. */
+function DoorSwing({ id }: { id: Id }) {
+  const plan = usePlanStore((s) => s.plan);
+  const apply = usePlanStore((s) => s.apply);
+  const o = plan.openings[id]!;
+  const side = swingSide(plan, o);
+  const right = hingeOnRight(plan, o);
+  const set = (patch: Parameters<typeof updateOpening>[2]) => apply((p) => updateOpening(p, id, patch));
+  const sides: [string, boolean][] = side
+    ? [['Inside', side === 'inside' ? o.flip : !o.flip], ['Outside', side === 'outside' ? o.flip : !o.flip]]
+    : [['Side A', false], ['Side B', true]];
+  return (
+    <>
+      <div className="segmented" role="radiogroup" aria-label="Opens">
+        <span className="field-label">Opens</span>
+        {sides.map(([label, flip]) => (
+          <button key={label} role="radio" aria-checked={o.flip === flip} className={o.flip === flip ? 'on' : ''} onClick={() => set({ flip })}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="segmented" role="radiogroup" aria-label="Hinge">
+        <span className="field-label">Hinge</span>
+        {([['Left', false], ['Right', true]] as const).map(([label, onRight]) => (
+          <button
+            key={label}
+            role="radio"
+            aria-checked={right === onRight}
+            className={right === onRight ? 'on' : ''}
+            onClick={() => set({ hingeAtEnd: hingeAtEndFor(plan, o, onRight) })}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <p className="muted hint">Hinge side as seen from where the door opens to.</p>
+      <NumberField label="Open angle" unit="°" digits={0} min={0} max={180} value={o.openAngle} onCommit={(openAngle) => set({ openAngle })} />
+    </>
+  );
+}
 
 export function OpeningPanel({ id }: { id: Id }) {
   const plan = usePlanStore((s) => s.plan);
@@ -22,12 +64,7 @@ export function OpeningPanel({ id }: { id: Id }) {
       <NumberField label="Height" value={o.height} min={0.2} onCommit={(height) => set({ height })} />
       {o.kind === 'window' && <NumberField label="Sill" value={o.sill} min={0} onCommit={(sill) => set({ sill })} />}
       <NumberField label="From start" value={o.offset - o.width / 2} min={0} onCommit={(v) => set({ offset: v + o.width / 2 })} />
-      {o.kind === 'door' && (
-        <label className="check">
-          <input type="checkbox" checked={o.flip} onChange={(e) => set({ flip: e.target.checked })} />
-          Swing to the other side
-        </label>
-      )}
+      {o.kind === 'door' && <DoorSwing id={id} />}
       {o.kind === 'shutter' && (
         <>
           <label className="check">

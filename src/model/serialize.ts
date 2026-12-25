@@ -96,6 +96,8 @@ function parseOpening(id: string, o: unknown, wallIds: ReadonlySet<string>): Ope
     height: o.height as number,
     sill: o.sill as number,
     flip: bool(o.flip, false),
+    hingeAtEnd: bool(o.hingeAtEnd, false),
+    openAngle: num(o.openAngle, 0, 0, 180),
     closed: bool(o.closed, false),
     infill: o.infill === 'glass' || o.infill === 'door' ? o.infill : 'none',
     ...withSurface(o.surface),

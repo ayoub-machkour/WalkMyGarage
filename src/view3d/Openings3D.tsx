@@ -6,6 +6,7 @@ import type { Opening, Plan } from '../model/types';
 import { palette } from '../ui/theme';
 import { useCut } from './cutaway';
 import { SurfaceMaterial } from './materials/SurfaceMaterial';
+import { SelectionOutline } from './SelectionOutline';
 import { selectOnClick } from './selectOnClick';
 
 /** Standard and glass materials that follow the cutaway view. */
@@ -26,20 +27,40 @@ function placement(plan: Plan, o: Opening) {
   return { x: center.x, z: center.y, yaw: -Math.atan2(dir.y, dir.x), thickness };
 }
 
+/**
+ * Door leaf hinged on the face it swings towards, open by `openAngle`.
+ * Local frame: x runs along the wall, z is the wall normal (plan normal).
+ */
 function Door({ plan, o, selected }: { plan: Plan; o: Opening; selected: boolean }) {
   const { x, z, yaw, thickness } = placement(plan, o);
+  const along = o.hingeAtEnd ? -1 : 1;
+  const side = o.flip ? -1 : 1;
+  const leafWidth = o.width - 2 * FRAME;
+  const leafHeight = o.height - FRAME;
+  const angle = (o.openAngle * Math.PI) / 180;
+  // Turn local x onto the open leaf direction: along·cos(a) on x, side·sin(a) on z.
+  const turn = Math.atan2(-side * Math.sin(angle), along * Math.cos(angle));
+  const pivot: [number, number, number] = [(-along * leafWidth) / 2, 0, side * (thickness / 2 - LEAF / 2)];
   return (
     <group position={[x, 0, z]} rotation={[0, yaw, 0]}>
-      <mesh position={[0, o.height / 2, 0]} castShadow>
-        <boxGeometry args={[o.width - 2 * FRAME, o.height - FRAME, LEAF]} />
-        <SurfaceMaterial surface={o.surface ?? OPENING_SURFACES.door} highlight={selected} />
-      </mesh>
+      <group position={pivot} rotation={[0, turn, 0]}>
+        <mesh position={[leafWidth / 2, leafHeight / 2, 0]} castShadow>
+          <boxGeometry args={[leafWidth, leafHeight, LEAF]} />
+          <SurfaceMaterial surface={o.surface ?? OPENING_SURFACES.door} highlight={selected} />
+        </mesh>
+        {[-1, 1].map((face) => (
+          <mesh key={face} position={[leafWidth - 0.08, 1.0, face * (LEAF / 2 + 0.03)]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.011, 0.011, 0.13, 10]} />
+            <Std color="#c3c7ca" metalness={0.8} roughness={0.3} />
+          </mesh>
+        ))}
+      </group>
       <mesh position={[0, o.height - FRAME / 2, 0]}>
         <boxGeometry args={[o.width, FRAME, thickness + 0.01]} />
         <Std color={palette.plaster} />
       </mesh>
-      {[-1, 1].map((side) => (
-        <mesh key={side} position={[(side * (o.width - FRAME)) / 2, o.height / 2, 0]}>
+      {[-1, 1].map((s) => (
+        <mesh key={s} position={[(s * (o.width - FRAME)) / 2, o.height / 2, 0]}>
           <boxGeometry args={[FRAME, o.height, thickness + 0.01]} />
           <Std color={palette.plaster} />
         </mesh>
@@ -157,6 +178,18 @@ function Shutter({ plan, o, selected }: { plan: Plan; o: Opening; selected: bool
   );
 }
 
+/** Outline around a selected opening, deep enough to show on both wall faces (and a shutter's box). */
+function OpeningOutline({ plan, o }: { plan: Plan; o: Opening }) {
+  const { x, z, yaw, thickness } = placement(plan, o);
+  const extra = o.kind === 'shutter' ? 0.9 : 0.06;
+  const top = o.kind === 'shutter' ? 0.34 : 0.02;
+  return (
+    <group position={[x, 0, z]} rotation={[0, yaw, 0]}>
+      <SelectionOutline width={o.width + 0.08} height={o.height + top} depth={thickness + extra} base={o.sill} />
+    </group>
+  );
+}
+
 interface Props {
   plan: Plan;
   selected: string | null;
@@ -176,6 +209,7 @@ export function Openings3D({ plan, selected, onSelect }: Props) {
         return (
           <group key={o.id} onClick={selectOnClick(() => onSelect(o.id))}>
             {model}
+            {isSelected && <OpeningOutline plan={plan} o={o} />}
           </group>
         );
       })}

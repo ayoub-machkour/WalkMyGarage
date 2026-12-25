@@ -1,3 +1,4 @@
+import { doorLeaf, leafDirection } from '../../geometry/doorSwing';
 import { openingFrame } from '../../geometry/wallPieces';
 import { add, scale } from '../../geometry/vec';
 import type { Id, Opening, Plan, Vec2 } from '../../model/types';
@@ -22,18 +23,14 @@ function corners(c: Vec2, dir: Vec2, normal: Vec2, halfW: number, halfT: number)
   ];
 }
 
+/** Plan convention: the leaf drawn fully open (90°) from its hinge, with the dashed swing arc. */
 function DoorSymbol({ vp, plan, o, color }: { vp: Viewport; plan: Plan; o: Opening; color: string }) {
   const { center, dir, normal, thickness } = openingFrame(plan, o);
-  const side = o.flip ? -1 : 1;
-  const hinge = add(add(center, scale(dir, -o.width / 2)), scale(normal, (side * thickness) / 2));
+  const leaf = doorLeaf(plan, o);
   const arc: Vec2[] = [];
-  for (let i = 0; i <= 16; i++) {
-    const a = (i / 16) * (Math.PI / 2);
-    arc.push(add(hinge, add(scale(dir, Math.cos(a) * o.width), scale(normal, side * Math.sin(a) * o.width))));
-  }
-  const open = arc[arc.length - 1]!;
-  const h = toScreen(vp, hinge);
-  const e = toScreen(vp, open);
+  for (let i = 0; i <= 16; i++) arc.push(add(leaf.hinge, scale(leafDirection(leaf, (i / 16) * (Math.PI / 2)), o.width)));
+  const h = toScreen(vp, leaf.hinge);
+  const e = toScreen(vp, arc[arc.length - 1]!);
   return (
     <g>
       <polygon points={points(vp, corners(center, dir, normal, o.width / 2, thickness / 2))} fill={palette.canvas} />

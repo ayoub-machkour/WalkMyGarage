@@ -6,6 +6,7 @@ export default defineConfig({
   outputDir: 'test-results',
   // WebGL runs in software in headless browsers; several 3D tests at once slow every test down.
   timeout: 90_000,
+  workers: 2,
   expect: { timeout: 10_000 },
   use: { baseURL: 'http://localhost:5199', viewport: { width: 1440, height: 860 } },
   webServer: {

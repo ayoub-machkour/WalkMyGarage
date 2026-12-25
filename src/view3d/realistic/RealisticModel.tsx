@@ -1,10 +1,10 @@
 import { useGLTF } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import { Component, Suspense, useEffect, useMemo, type ReactNode } from 'react';
-import { Box3, EdgesGeometry, BoxGeometry, type Mesh, type Object3D } from 'three';
+import { Box3, type Mesh, type Object3D } from 'three';
 import type { Item } from '../../model/types';
-import { palette } from '../../ui/theme';
 import { lookMaterial } from '../materials/SurfaceMaterial';
+import { SelectionOutline } from '../SelectionOutline';
 import { surfaceLook } from '../materials/surfaceLook';
 import { fitToBox, type Bounds } from './fit';
 import type { RealisticModelRef } from './registry';
@@ -82,16 +82,6 @@ function useSurfaceOn(instance: Object3D, item: Item) {
   }, [instance, material, color, invalidate]);
 }
 
-/** Outline of the object's box, drawn when it is selected. */
-export function SelectionBox({ item }: { item: Item }) {
-  const edges = useMemo(() => new EdgesGeometry(new BoxGeometry(item.width, item.height, item.depth)), [item.width, item.height, item.depth]);
-  return (
-    <lineSegments geometry={edges} position={[0, item.height / 2, 0]}>
-      <lineBasicMaterial color={palette.accent} />
-    </lineSegments>
-  );
-}
-
 interface Props {
   model: RealisticModelRef;
   item: Item;
@@ -109,7 +99,7 @@ export function RealisticModel({ model, item, selected, fallback }: Props) {
           <Loaded url={model.url} turn={model.turn} item={item} />
         </Suspense>
       </ModelBoundary>
-      {selected && <SelectionBox item={item} />}
+      {selected && <SelectionOutline width={item.width} height={item.height} depth={item.depth} />}
     </>
   );
 }

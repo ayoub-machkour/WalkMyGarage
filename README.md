@@ -27,6 +27,8 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
   on each side; double-click a distance (or use the panel) to type the exact value.
   While dragging, smart guides align it with other objects and wall faces.
 - **Garage doors:** motorised roller shutters with glass or door infill behind them.
+- **Doors:** choose whether a door opens inside or outside, its hinge side and how far
+  it stands open in 3D. Selected doors, windows and garage doors are outlined in 3D.
 - **Materials for everything:** pick a material and colour for any wall (or all walls),
   door, window, garage door, column or piece of furniture: paint, plaster, concrete,
   brick, stone, marble, terrazzo, zellige, terracotta, oak, walnut, clear or frosted glass

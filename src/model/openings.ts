@@ -45,6 +45,8 @@ export function addOpening(
     height: Math.min(defaults.height, wall.height - 0.05),
     sill: defaults.sill,
     flip: false,
+    hingeAtEnd: false,
+    openAngle: 0,
     closed: false,
     infill: 'none',
     offset: clampOffset(wallLength(plan, wall), width, offset),
@@ -63,7 +65,8 @@ export function updateOpening(plan: Plan, id: Id, patch: OpeningPatch): Plan {
   const width = Math.max(0.2, Math.min(merged.width, len - 0.1, LIMITS.openingSize));
   const height = Math.max(0.2, Math.min(merged.height, wall.height));
   const sill = Math.max(0, Math.min(merged.sill, wall.height - height));
-  const next: Opening = { ...merged, width, height, sill, offset: clampOffset(len, width, merged.offset) };
+  const openAngle = Math.max(0, Math.min(180, merged.openAngle));
+  const next: Opening = { ...merged, width, height, sill, openAngle, offset: clampOffset(len, width, merged.offset) };
   return { ...plan, openings: { ...plan.openings, [id]: next } };
 }
 
