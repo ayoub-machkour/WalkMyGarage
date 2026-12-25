@@ -19,7 +19,8 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
   pastry vitrine, glass display case, drinks fridge, espresso machine...), lighting and
   structure. Click any object in 2D or 3D to move, rotate, resize, duplicate or delete it.
 - **Realistic 3D models:** chairs, bistro chairs, bar stools, armchair, sofa, tables,
-  plants, pendant lamps and CCTV cameras use photo-scanned CC0 models from
+  plants, pendant lamps, CCTV cameras, a glass-front cabinet (vitrine) and a fluted
+  sideboard use photo-scanned CC0 models from
   [Poly Haven](https://polyhaven.com) (credits in `public/models/CREDITS.md`). They fit the
   size you give the object; the **Realistic** button in the 3D view switches back to the
   lighter built-in models.
@@ -64,7 +65,7 @@ npm run dev        # start the app
 npm test           # unit tests (Vitest)
 npm run test:e2e   # browser tests (Playwright)
 npm run build      # type-check and production build
-npm run models     # re-download and optimise the realistic models into public/models
+npm run models     # re-download and optimise the realistic models (or: npm run models -- sofa)
 ```
 
 ## Structure

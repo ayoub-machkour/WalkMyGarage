@@ -1,6 +1,7 @@
 // Downloads the realistic furniture models (CC0, Poly Haven) and optimises them into
-// public/models/<type>.glb. Run with `npm run models`; the results are committed, so the
-// app itself never fetches anything from outside.
+// public/models/<type>.glb. Run with `npm run models` (all) or `npm run models -- sofa plant`
+// (only those types); the results are committed, so the app itself never fetches anything
+// from outside.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -20,6 +21,8 @@ const MODELS = {
   plant: 'potted_plant_02',
   'pendant-lamp': 'modern_ceiling_lamp_01',
   cctv: 'security_camera_01',
+  'glass-cabinet': 'vintage_cabinet_01',
+  sideboard: 'modern_wooden_cabinet',
 };
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -68,23 +71,31 @@ async function fetchModel(type, id, work) {
     [CLI, 'optimize', main, out, '--compress', 'false', '--texture-compress', 'webp', '--texture-size', '1024', '--simplify', 'true', '--simplify-ratio', '0.5', '--simplify-error', '0.0005'],
     { stdio: ['ignore', 'ignore', 'inherit'] },
   );
+  return statSync(out).size;
+}
+
+async function credit(type, id) {
   const info = await getJson(`${API}/info/${encodeURIComponent(id)}`);
-  return { type, id, name: info.name ?? id, authors: Object.keys(info.authors ?? {}), size: statSync(out).size };
+  return { type, id, name: info.name ?? id, authors: Object.keys(info.authors ?? {}) };
 }
 
 async function main() {
   mkdirSync(OUT, { recursive: true });
+  const wanted = process.argv.slice(2);
+  const unknown = wanted.filter((t) => !Object.hasOwn(MODELS, t));
+  if (unknown.length) throw new Error(`unknown types: ${unknown.join(', ')}`);
   const work = mkdtempSync(join(tmpdir(), 'walkmygarage-models-'));
-  const done = [];
   try {
     for (const [type, id] of Object.entries(MODELS)) {
-      const result = await fetchModel(type, id, work);
-      console.log(`${type.padEnd(14)} ${id.padEnd(26)} ${(result.size / 1e6).toFixed(2)} MB`);
-      done.push(result);
+      if (wanted.length && !wanted.includes(type)) continue;
+      const size = await fetchModel(type, id, work);
+      console.log(`${type.padEnd(14)} ${id.padEnd(26)} ${(size / 1e6).toFixed(2)} MB`);
     }
   } finally {
     rmSync(work, { recursive: true, force: true });
   }
+  const done = [];
+  for (const [type, id] of Object.entries(MODELS)) done.push(await credit(type, id));
   const lines = [
     '# 3D model credits',
     '',

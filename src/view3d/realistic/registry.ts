@@ -21,6 +21,8 @@ const FILES: Record<string, ModelFile> = {
   plant: { file: 'plant' },
   'pendant-lamp': { file: 'pendant-lamp' },
   cctv: { file: 'cctv', turn: true },
+  'glass-cabinet': { file: 'glass-cabinet' },
+  sideboard: { file: 'sideboard' },
 };
 
 export interface RealisticModelRef {

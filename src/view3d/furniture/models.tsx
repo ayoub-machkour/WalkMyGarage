@@ -172,6 +172,7 @@ export function itemModel(item: Item, hl: boolean): ReactNode {
       );
     }
     case 'counter':
+    case 'sideboard':
       return (
         <>
           <Box p={[0, (h - 0.04) / 2, 0.02]} s={[w - 0.04, h - 0.04, d - 0.04]} m={MAT.walnut} {...p} />
@@ -228,7 +229,8 @@ export function itemModel(item: Item, hl: boolean): ReactNode {
         </>
       );
     }
-    case 'display-vitrine': {
+    case 'display-vitrine':
+    case 'glass-cabinet': {
       const shelves = [0.45, 0.85, 1.25, 1.6].filter((y) => y < h - 0.1);
       return (
         <>

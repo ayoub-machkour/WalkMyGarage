@@ -149,6 +149,7 @@ export function itemSymbol(type: string, w: number, d: number, scale: number): R
       );
     }
     case 'counter':
+    case 'sideboard':
       return (
         <g>
           {body(C.walnut, C.line, 2)}
@@ -172,6 +173,7 @@ export function itemSymbol(type: string, w: number, d: number, scale: number): R
         </g>
       );
     case 'display-vitrine':
+    case 'glass-cabinet':
       return (
         <g>
           {body(C.glass, C.glassLine, 1)}

@@ -48,6 +48,8 @@ export const CATALOG: readonly CatalogEntry[] = [
   { type: 'back-bar', name: 'Back bar', category: 'service', width: 2.4, depth: 0.45, height: 2.3, keywords: 'shelves bottles cups etagere arriere bar' },
   { type: 'pastry-vitrine', name: 'Pastry vitrine', category: 'service', width: 1.2, depth: 0.8, height: 1.35, keywords: 'display showcase cakes patisserie vitrine refrigeree' },
   { type: 'display-vitrine', name: 'Glass display case', category: 'service', width: 0.9, depth: 0.45, height: 1.9, keywords: 'vitrine showcase cabinet glass' },
+  { type: 'glass-cabinet', name: 'Glass-front cabinet', category: 'service', width: 2.0, depth: 0.67, height: 2.24, keywords: 'vitrine vaisselier buffet display showcase glass doors' },
+  { type: 'sideboard', name: 'Fluted sideboard', category: 'service', width: 2.4, depth: 0.52, height: 0.68, keywords: 'buffet credenza cabinet meuble low' },
   { type: 'drinks-fridge', name: 'Drinks fridge', category: 'service', width: 0.6, depth: 0.65, height: 2.0, keywords: 'glass door frigo boissons soda' },
   { type: 'espresso-machine', name: 'Espresso machine', category: 'service', width: 0.8, depth: 0.55, height: 0.5, elevation: 1.1, solid: false, keywords: 'coffee cafe' },
   { type: 'pos', name: 'POS terminal', category: 'service', width: 0.38, depth: 0.3, height: 0.4, elevation: 1.1, solid: false, keywords: 'cash register computer caisse' },
