@@ -1,18 +1,21 @@
 import { useEffect, useId, useState } from 'react';
+import { arrowDirection, stepValue } from './stepValue';
 
 interface Props {
   label: string;
   value: number;
   onCommit: (value: number) => void;
   unit?: string;
-  step?: number;
   min?: number;
   max?: number;
   digits?: number;
 }
 
-/** Numeric input that commits on Enter or blur (accepts "," as decimal separator). */
-export function NumberField({ label, value, onCommit, unit = 'm', step = 0.01, min, max, digits = 2 }: Props) {
+/**
+ * Numeric input that commits on Enter or blur (accepts "," as decimal separator).
+ * Arrow Up / Down change the value by one unit of the last digit (ten with Shift) and apply it at once.
+ */
+export function NumberField({ label, value, onCommit, unit = 'm', min, max, digits = 2 }: Props) {
   const id = useId();
   const [text, setText] = useState(value.toFixed(digits));
   const [focused, setFocused] = useState(false);
@@ -37,7 +40,6 @@ export function NumberField({ label, value, onCommit, unit = 'm', step = 0.01, m
           type="text"
           inputMode="decimal"
           value={text}
-          step={step}
           onFocus={() => setFocused(true)}
           onChange={(e) => setText(e.target.value)}
           onBlur={() => {
@@ -45,6 +47,15 @@ export function NumberField({ label, value, onCommit, unit = 'm', step = 0.01, m
             commit();
           }}
           onKeyDown={(e) => {
+            const direction = arrowDirection(e.key);
+            if (direction) {
+              e.preventDefault();
+              const typed = Number(text.replace(',', '.'));
+              const next = stepValue(Number.isFinite(typed) ? typed : value, direction, digits, e.shiftKey, min, max);
+              setText(next.toFixed(digits));
+              if (Math.abs(next - value) > 1e-9) onCommit(next);
+              return;
+            }
             if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
             if (e.key === 'Escape') {
               setText(value.toFixed(digits));

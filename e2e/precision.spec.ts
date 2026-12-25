@@ -34,4 +34,11 @@ test('a placed column shows its distances to the walls and moves to a typed dist
   await right.fill('2');
   await right.press('Enter');
   await expect(page.locator('.clearance-label', { hasText: /^2\.00 m$/ })).toHaveCount(1);
+
+  // Arrow keys step the value and move the object at once: 1 cm, or 10 cm with Shift.
+  await right.press('ArrowUp');
+  await expect(page.locator('.clearance-label', { hasText: /^2\.01 m$/ })).toHaveCount(1);
+  await right.press('Shift+ArrowDown');
+  await expect(right).toHaveValue('1.91');
+  await expect(page.locator('.clearance-label', { hasText: /^1\.91 m$/ })).toHaveCount(1);
 });
