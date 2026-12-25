@@ -1,18 +1,9 @@
-import { expect, test, type Page } from '@playwright/test';
-
-/** Add an object from the library and put it at an exact plan position with the panel fields. */
-async function place(page: Page, name: string, x: number, y: number, rotation = 0) {
-  await page.getByRole('button', { name: `Add ${name}`, exact: true }).click();
-  for (const [label, value] of [['X m', x], ['Y m', y], ['Rotation °', rotation]] as const) {
-    const field = page.getByRole('textbox', { name: label, exact: true });
-    await field.fill(String(value));
-    await field.press('Enter');
-  }
-}
+import { expect, test } from '@playwright/test';
+import { place } from './helpers';
 
 test('furnished café corner renders with materials and no errors', async ({ page }) => {
   // Headless Chromium renders WebGL on the CPU, so soft shadows make each frame slow.
-  test.setTimeout(150_000);
+  test.setTimeout(240_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));

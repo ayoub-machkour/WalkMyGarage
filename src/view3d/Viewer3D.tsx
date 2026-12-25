@@ -14,6 +14,7 @@ import { Roof3D } from './Roof3D';
 import { isClick } from './selectOnClick';
 import { frameScene } from './sceneBounds';
 import { Stage } from './Stage';
+import { useViewStore } from './viewStore';
 import { Walls3D } from './Walls3D';
 
 /** Live 3D model of the plan; rebuilt from the same derived geometry as the 2D view. */
@@ -22,6 +23,8 @@ export function Viewer3D() {
   const selection = usePlanStore((s) => s.selection);
   const select = usePlanStore((s) => s.select);
   const apply = usePlanStore((s) => s.apply);
+  const realistic = useViewStore((s) => s.realistic);
+  const toggleRealistic = useViewStore((s) => s.toggleRealistic);
   const geometry = useMemo(() => derivePlanGeometry(plan), [plan]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const downAt = useRef<{ x: number; y: number } | null>(null);
@@ -56,6 +59,9 @@ export function Viewer3D() {
         <CameraRig />
       </Canvas>
       <div className="viewer-overlay">
+        <button className={realistic ? 'on' : ''} onClick={toggleRealistic} title="Use realistic 3D models for furniture">
+          Realistic
+        </button>
         <button
           className={plan.settings.showRoof ? 'on' : ''}
           onClick={() => apply((p) => updateSettings(p, { showRoof: !p.settings.showRoof }))}

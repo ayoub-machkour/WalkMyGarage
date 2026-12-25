@@ -1,6 +1,9 @@
 import type { Id, Item } from '../model/types';
 import { itemModel } from './furniture/models';
+import { RealisticModel } from './realistic/RealisticModel';
+import { realisticModel } from './realistic/registry';
 import { selectOnClick } from './selectOnClick';
+import { useViewStore } from './viewStore';
 
 interface Props {
   items: readonly Item[];
@@ -10,6 +13,7 @@ interface Props {
 
 /** Every placed object; plan rotation is clockwise on screen, i.e. -yaw in world. */
 export function Items3D({ items, selected, onSelect }: Props) {
+  const realistic = useViewStore((s) => s.realistic);
   return (
     <group>
       {items.map((item) => (
@@ -19,7 +23,12 @@ export function Items3D({ items, selected, onSelect }: Props) {
           rotation={[0, -item.rotation, 0]}
           onClick={selectOnClick(() => onSelect(item.id))}
         >
-          {itemModel(item, item.id === selected)}
+          {(() => {
+            const isSelected = item.id === selected;
+            const model = realistic ? realisticModel(item.type) : null;
+            if (!model) return itemModel(item, isSelected);
+            return <RealisticModel model={model} item={item} selected={isSelected} fallback={itemModel(item, false)} />;
+          })()}
         </group>
       ))}
     </group>

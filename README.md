@@ -18,6 +18,11 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
 - **Objects library:** drag and drop furniture, café equipment (café counter, back bar,
   pastry vitrine, glass display case, drinks fridge, espresso machine...), lighting and
   structure. Click any object in 2D or 3D to move, rotate, resize, duplicate or delete it.
+- **Realistic 3D models:** chairs, bistro chairs, bar stools, armchair, sofa, tables,
+  plants, pendant lamps and CCTV cameras use photo-scanned CC0 models from
+  [Poly Haven](https://polyhaven.com) (credits in `public/models/CREDITS.md`). They fit the
+  size you give the object; the **Realistic** button in the 3D view switches back to the
+  lighter built-in models.
 - **Exact object placement:** a selected object shows its distance to the nearest wall
   on each side; double-click a distance (or use the panel) to type the exact value.
   While dragging, smart guides align it with other objects and wall faces.
@@ -50,6 +55,7 @@ npm run dev        # start the app
 npm test           # unit tests (Vitest)
 npm run test:e2e   # browser tests (Playwright)
 npm run build      # type-check and production build
+npm run models     # re-download and optimise the realistic models into public/models
 ```
 
 ## Structure
