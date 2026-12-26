@@ -30,6 +30,9 @@ const FILES: Record<string, ModelFile> = {
   'glass-cabinet': { file: 'glass-cabinet' },
   sideboard: { file: 'sideboard' },
   // Sketchfab, CC Attribution (credits in public/models/CREDITS-SKETCHFAB.md).
+  'kitchen-sink-counter': { file: 'kitchen-sink-counter' },
+  'sink-compact': { file: 'sink-compact' },
+  'modern-sofa': { file: 'modern-sofa' },
   toilet: { file: 'toilet' },
   tv: { file: 'tv' },
   'espresso-machine': { file: 'espresso-machine' },

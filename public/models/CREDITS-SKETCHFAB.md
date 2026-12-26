@@ -13,3 +13,6 @@ They were optimised (smaller textures, simplified meshes) for this app.
 | washbasin.glb | [Sink](https://sketchfab.com/3d-models/a278d63585494921906ab3500c421ff7) | lagesnpiet | CC Attribution |
 | urinal.glb | [Toilet and urinal](https://sketchfab.com/3d-models/13548e42613847deba1b395dd4976cb2) | photon (that one larry) | CC Attribution |
 | fridge.glb | [Refrigerator - Grey Polished Metal](https://sketchfab.com/3d-models/2071bda681b642218b6829b82e4fd93b) | Glowbox 3D | CC Attribution |
+| kitchen-sink-counter.glb | [Blue Kitchen Marble Counter & Sink 🚰](https://sketchfab.com/3d-models/02e3dc8586684dc5805ab8d9cbea3fff) | Glowbox 3D | CC Attribution |
+| sink-compact.glb | [Sink - 400KB](https://sketchfab.com/3d-models/2a3837fa6b124e769b8440af339ae393) | Mehdi Shahsavan | CC Attribution |
+| modern-sofa.glb | [Modern  Sofa](https://sketchfab.com/3d-models/ac92f6e97eaa43c4ad6cb8f7c65ac43f) | 3dimentionalben | CC Attribution |

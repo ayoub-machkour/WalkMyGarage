@@ -75,6 +75,9 @@ export const CATALOG: readonly CatalogEntry[] = [
   { type: 'bed', name: 'Bed', category: 'living', width: 1.6, depth: 2.05, height: 0.9, keywords: 'lit' },
   { type: 'plant', name: 'Plant', category: 'decor', width: 0.5, depth: 0.5, height: 1.2, round: true, keywords: 'pot plante' },
   { type: 'tree', name: 'Tree', category: 'decor', width: 1.6, depth: 1.6, height: 4.0, round: true, keywords: 'arbre outdoor' },
+  { type: 'kitchen-sink-counter', name: 'Kitchen corner counter with sink', category: 'kitchen', width: 2.35, depth: 2.18, height: 1.25, keywords: 'blue marble counter sink evier comptoir cuisine angle' },
+  { type: 'sink-compact', name: 'Sink (compact)', category: 'kitchen', width: 0.8, depth: 0.43, height: 0.55, elevation: 0.9, keywords: 'sink basin vasque evier lavabo' },
+  { type: 'modern-sofa', name: 'Modern sofa', category: 'living', width: 2.0, depth: 0.78, height: 0.6, keywords: 'sofa canape salon couch' },
   { type: 'platform', name: 'Base / podium', category: 'structure', width: 3.0, depth: 2.0, height: 0.15, solid: false, keywords: 'base podium dais deck estrade plateforme socle raised floor' },
   { type: 'rug', name: 'Rug', category: 'decor', width: 2.0, depth: 1.4, height: 0.01, solid: false, keywords: 'tapis carpet' },
 ];

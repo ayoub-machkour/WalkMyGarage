@@ -89,10 +89,13 @@ test('café and bathroom models from Sketchfab load in their boxes', async ({ pa
   await place(page, 'Washbasin', cx - 1.9, cy - 0.9);
   await place(page, 'Urinal', cx - 1.2, cy - 1.2);
   await place(page, 'Fridge', cx + 1.9, cy + 0.9);
+  await place(page, 'Modern sofa', cx, cy + 1.0);
+  await place(page, 'Sink (compact)', cx + 1.0, cy - 1.1);
+  await place(page, 'Kitchen corner counter with sink', cx - 1.0, cy - 0.4);
   await page.getByRole('button', { name: 'Cutaway' }).click();
   await page.getByRole('button', { name: 'Overview', exact: true }).click();
   await expect
-    .poll(() => ['toilet.glb', 'pastry-vitrine.glb', 'espresso-machine.glb', 'tv.glb', 'washbasin.glb', 'urinal.glb', 'fridge.glb'].every((f) => models.includes(f)), { timeout: 120_000 })
+    .poll(() => ['toilet.glb', 'pastry-vitrine.glb', 'espresso-machine.glb', 'tv.glb', 'washbasin.glb', 'urinal.glb', 'fridge.glb', 'modern-sofa.glb', 'sink-compact.glb', 'kitchen-sink-counter.glb'].every((f) => models.includes(f)), { timeout: 120_000 })
     .toBe(true);
   await page.waitForTimeout(3000);
   await page.locator('.viewer3d').screenshot({ path: 'test-results/models-sketchfab.png' });
