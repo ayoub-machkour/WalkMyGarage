@@ -24,7 +24,7 @@ export interface Wall {
   readonly b: Id;
   readonly thickness: number;
   readonly height: number;
-  /** Distance from the floor to the bottom of the wall (0 = standing on the floor); the top stays at `height`. */
+  /** Distance from the floor to the bottom of the wall (0 = standing on the floor); the top is at `elevation + height`. */
   readonly elevation?: number;
   /** Own material; walls without one use the plan's wall material and colour. */
   readonly surface?: Surface;
@@ -136,6 +136,21 @@ export interface PlanSettings {
   /** Material of every wall that has no material of its own. */
   readonly wallSurface: Surface;
   readonly defaultFloor: FloorFinish;
+  /** The slab the whole building stands on; absent means none. */
+  readonly base?: BaseSlab;
+}
+
+/** The ground slab under the building: its top is the floor level, it extends past the walls by the margins. */
+export interface BaseSlab {
+  readonly on: boolean;
+  /** Thickness below the floor level (m). */
+  readonly thickness: number;
+  /** How far it extends past the outermost walls on each side (m). */
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+  readonly bottom: number;
+  readonly color: string;
 }
 
 export interface Plan {

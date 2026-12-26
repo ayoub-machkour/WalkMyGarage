@@ -42,27 +42,31 @@ export function wallTriangles(plan: Plan, wall: Wall, out: Triangles = []): Tria
   const u = normalize(sub(b, a));
   const n = perp(u);
   const half = wall.thickness / 2;
-  const h = wall.height;
+  // A lifted wall keeps its height: bottom at `bot`, top at `h`.
+  const bot = wall.elevation ?? 0;
+  const h = bot + wall.height;
   const along = (p: Vec2) => dot(sub(p, a), u);
 
-  const gaps: Gap[] = openingsOnWall(plan, wall.id).map((o) => ({
-    s0: o.offset - o.width / 2,
-    s1: o.offset + o.width / 2,
-    z0: o.sill,
-    z1: Math.min(h, o.sill + o.height),
-  }));
+  const gaps: Gap[] = openingsOnWall(plan, wall.id)
+    .map((o) => ({
+      s0: o.offset - o.width / 2,
+      s1: o.offset + o.width / 2,
+      z0: Math.max(bot, o.sill),
+      z1: Math.min(h, o.sill + o.height),
+    }))
+    .filter((g) => g.z1 > g.z0 + 1e-6);
 
   const face = (sign: 1 | -1, from: number, to: number) => {
     const base = add(a, scale(n, sign * half));
     const inside = gaps.filter((g) => g.s0 > from + 1e-6 && g.s1 < to - 1e-6);
     // Contour in (s, z): bottom edge with door notches, then up and back along the top.
-    const contour: Vector2[] = [new Vector2(from, 0)];
-    for (const g of inside.filter((g) => g.z0 <= 1e-6)) {
-      contour.push(new Vector2(g.s0, 0), new Vector2(g.s0, g.z1), new Vector2(g.s1, g.z1), new Vector2(g.s1, 0));
+    const contour: Vector2[] = [new Vector2(from, bot)];
+    for (const g of inside.filter((g) => g.z0 <= bot + 1e-6)) {
+      contour.push(new Vector2(g.s0, bot), new Vector2(g.s0, g.z1), new Vector2(g.s1, g.z1), new Vector2(g.s1, bot));
     }
-    contour.push(new Vector2(to, 0), new Vector2(to, h), new Vector2(from, h));
+    contour.push(new Vector2(to, bot), new Vector2(to, h), new Vector2(from, h));
     const holes = inside
-      .filter((g) => g.z0 > 1e-6)
+      .filter((g) => g.z0 > bot + 1e-6)
       .map((g) => [new Vector2(g.s0, g.z0), new Vector2(g.s1, g.z0), new Vector2(g.s1, g.z1), new Vector2(g.s0, g.z1)]);
     const points = [...contour, ...holes.flat()];
     const facing: V3 = [n.x * sign, 0, n.y * sign];
@@ -76,10 +80,10 @@ export function wallTriangles(plan: Plan, wall: Wall, out: Triangles = []): Tria
 
   // Free ends get a cap; joined ends are hidden inside the neighbouring wall.
   if (wallsAtNode(plan, wall.a).length === 1) {
-    quad(out, w3(fp.aLeft, 0), w3(fp.aRight, 0), w3(fp.aRight, h), w3(fp.aLeft, h), [-u.x, 0, -u.y]);
+    quad(out, w3(fp.aLeft, bot), w3(fp.aRight, bot), w3(fp.aRight, h), w3(fp.aLeft, h), [-u.x, 0, -u.y]);
   }
   if (wallsAtNode(plan, wall.b).length === 1) {
-    quad(out, w3(fp.bLeft, 0), w3(fp.bRight, 0), w3(fp.bRight, h), w3(fp.bLeft, h), [u.x, 0, u.y]);
+    quad(out, w3(fp.bLeft, bot), w3(fp.bRight, bot), w3(fp.bRight, h), w3(fp.bLeft, h), [u.x, 0, u.y]);
   }
 
   // Reveals: the faces inside each opening.
@@ -89,7 +93,7 @@ export function wallTriangles(plan: Plan, wall: Wall, out: Triangles = []): Tria
     quad(out, w3(L(g.s0), g.z0), w3(R(g.s0), g.z0), w3(R(g.s0), g.z1), w3(L(g.s0), g.z1), [u.x, 0, u.y]);
     quad(out, w3(L(g.s1), g.z0), w3(R(g.s1), g.z0), w3(R(g.s1), g.z1), w3(L(g.s1), g.z1), [-u.x, 0, -u.y]);
     quad(out, w3(L(g.s0), g.z1), w3(L(g.s1), g.z1), w3(R(g.s1), g.z1), w3(R(g.s0), g.z1), [0, -1, 0]);
-    if (g.z0 > 1e-6) quad(out, w3(L(g.s0), g.z0), w3(L(g.s1), g.z0), w3(R(g.s1), g.z0), w3(R(g.s0), g.z0), [0, 1, 0]);
+    if (g.z0 > bot + 1e-6) quad(out, w3(L(g.s0), g.z0), w3(L(g.s1), g.z0), w3(R(g.s1), g.z0), w3(R(g.s0), g.z0), [0, 1, 0]);
   }
   return out;
 }

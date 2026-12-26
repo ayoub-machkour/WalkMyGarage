@@ -38,3 +38,17 @@ describe('wallTriangles', () => {
     expect(areaFacing(t, 1, 1)).toBeCloseTo(0.8 + 1.2 * 0.2);
   });
 });
+
+describe('lifted walls in 3D', () => {
+  it('rise with Above floor and keep their height', async () => {
+    const { emptyPlan } = await import('../model/defaults');
+    const { addWall, updateWall } = await import('../model/walls');
+    const made = addWall(emptyPlan(), { x: 0, y: 0 }, { x: 4, y: 0 });
+    const id = made.wallIds[0]!;
+    const lifted = updateWall(updateWall(made.plan, id, { height: 2 }), id, { elevation: 5 });
+    const tris = wallTriangles(lifted, lifted.walls[id]!);
+    const ys = tris.filter((_, i) => i % 3 === 1);
+    expect(Math.min(...ys)).toBeCloseTo(5);
+    expect(Math.max(...ys)).toBeCloseTo(7);
+  });
+});

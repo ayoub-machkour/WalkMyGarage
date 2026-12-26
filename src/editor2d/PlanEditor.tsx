@@ -9,6 +9,7 @@ import { selectedIds, usePlanStore } from '../store/planStore';
 import { calibrateUnderlay } from '../model/underlay';
 import { useEditorStore } from './editorStore';
 import { TOOL_HINTS } from './hints';
+import { BaseLayer } from './layers/BaseLayer';
 import { CutPopup } from './CutPopup';
 import { RelationPopup } from './RelationPopup';
 import { EmptyState } from './EmptyState';
@@ -156,6 +157,7 @@ export function PlanEditor() {
       >
         <GridLayer vp={vp} />
         <UnderlayLayer vp={vp} underlay={plan.underlay} />
+        <BaseLayer vp={vp} plan={plan} />
         <RoomsLayer vp={vp} rooms={geometry.rooms} names={plan.roomNames} selectedKey={selection?.kind === 'room' ? selection.id : null} />
         <WallsLayer
           vp={vp}

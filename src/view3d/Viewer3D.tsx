@@ -15,6 +15,7 @@ import { WalkRig } from './WalkRig';
 import { CUT_PLANES, CutPlanes } from './cutaway';
 import { Cornice3D } from './Cornice3D';
 import { Floors3D } from './Floors3D';
+import { Base3D } from './Base3D';
 import { Items3D } from './Items3D';
 import { Openings3D } from './Openings3D';
 import { Roof3D } from './Roof3D';
@@ -76,6 +77,7 @@ export function Viewer3D({ readOnly = false }: { readOnly?: boolean }) {
         onCreated={({ gl }) => (gl.localClippingEnabled = true)}
       >
         <Stage frame={frame} />
+        <Base3D plan={plan} />
         <Floors3D
           plan={plan}
           rooms={geometry.rooms}

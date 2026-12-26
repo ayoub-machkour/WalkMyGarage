@@ -1,5 +1,6 @@
 import type { CorniceProfile } from '../../model/types';
 import { FLOOR_FINISHES, type FloorFinish } from '../../model/finishes';
+import { updateBase } from '../../model/base';
 import { updateCornice, updateSettings } from '../../model/settings';
 import { usePlanStore } from '../../store/planStore';
 import { NumberField } from '../NumberField';
@@ -18,6 +19,7 @@ export function PlanPanel() {
   const settings = usePlanStore((s) => s.plan.settings);
   const apply = usePlanStore((s) => s.apply);
   const c = settings.cornice;
+  const base = settings.base;
   return (
     <>
       <Section title="Templates">
@@ -52,6 +54,26 @@ export function PlanPanel() {
             ))}
           </select>
         </label>
+      </Section>
+      <Section title="Building base (ground slab)">
+        <label className="check">
+          <input type="checkbox" checked={!!base?.on} onChange={(e) => apply((p) => updateBase(p, { on: e.target.checked }))} />
+          Stand the building on a slab
+        </label>
+        {base?.on && (
+          <>
+            <NumberField label="Thickness" value={base.thickness} min={0.02} max={5} onCommit={(v) => apply((p) => updateBase(p, { thickness: v }))} />
+            <NumberField label="Extra left" value={base.left} min={0} max={50} onCommit={(v) => apply((p) => updateBase(p, { left: v }))} />
+            <NumberField label="Extra right" value={base.right} min={0} max={50} onCommit={(v) => apply((p) => updateBase(p, { right: v }))} />
+            <NumberField label="Extra top" value={base.top} min={0} max={50} onCommit={(v) => apply((p) => updateBase(p, { top: v }))} />
+            <NumberField label="Extra bottom" value={base.bottom} min={0} max={50} onCommit={(v) => apply((p) => updateBase(p, { bottom: v }))} />
+            <label className="field">
+              <span className="field-label">Colour</span>
+              <input type="color" value={base.color} onChange={(e) => apply((p) => updateBase(p, { color: e.target.value }))} />
+            </label>
+            <p className="muted hint">The slab starts at the outer faces of the walls and extends by the amounts above. Its top is the floor level.</p>
+          </>
+        )}
       </Section>
       <Section title="Roof & cornice">
         <label className="check">

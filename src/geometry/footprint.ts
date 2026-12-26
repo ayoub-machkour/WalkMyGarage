@@ -121,7 +121,10 @@ export function junctionHubs(plan: Plan): JunctionHub[] {
       if (wall.a === node.id) pts.push(fp.aLeft, fp.aRight);
       else pts.push(fp.bLeft, fp.bRight);
     }
-    hubs.push({ nodeId: node.id, polygon: convexHull(pts), base: Math.min(...walls.map((w) => w.elevation ?? 0)), height: Math.max(...walls.map((w) => (w.elevation ?? 0) + w.height)) });
+    // Only the height range every wall here shares gets filled, so a lifted wall is never tied to the ground by the corner.
+    const base = Math.max(...walls.map((w) => w.elevation ?? 0));
+    const height = Math.min(...walls.map((w) => (w.elevation ?? 0) + w.height));
+    if (height > base + 1e-6) hubs.push({ nodeId: node.id, polygon: convexHull(pts), base, height });
   }
   return hubs;
 }
