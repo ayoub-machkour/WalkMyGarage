@@ -14,7 +14,7 @@
     "models": "node scripts/fetch-models.mjs",
     "models:sketchfab": "node scripts/fetch-sketchfab.mjs",
     "furnish": "tsx scripts/furnish-plan.ts",
-    "share": "node scripts/build-share.mjs",
+    "share": "tsx scripts/build-share.ts",
     "share:serve": "vite preview --outDir share --host --port 4173"
   },
   "dependencies": {
