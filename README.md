@@ -67,6 +67,15 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
   the doors to every room it can reach, turns all the way round in each room (several stops
   along a long hall) and shows the room name. Play or pause with Space, replay, drag the
   progress bar, speed it up to 4x, Esc to leave.
+  The pace is slow and smooth on purpose (about half a metre per second, long unhurried
+  turns), like a property video.
+- **Crop:** double-click an object (or use **Crop with handles** in its panel) and drag an
+  edge handle inward to cut that side away, for example half of a corner counter. Amounts
+  can also be typed. The cut part disappears from 3D, the plan, walking and measuring.
+- **Above floor:** a wall can be lifted as high as you like. If you lift it past its top,
+  the top rises too, so you can leave a walkway under it without a door.
+- **Garage door head:** each garage door has a **Roller box** checkbox; untick it to remove
+  the box above the opening.
 - **Stairs steps:** select stairs and use **+ Step** / **- Step** (or type the number of
   steps, 2 to 60). Each step keeps its size, so the height and depth grow by whole steps;
   **Step height** and **Step depth** resize every step.

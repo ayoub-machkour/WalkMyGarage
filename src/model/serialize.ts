@@ -2,7 +2,7 @@ import { DEFAULT_SETTINGS } from './defaults';
 import { isFloorFinish, type FloorFinish } from './finishes';
 import { LIMITS } from './limits';
 import { parseSurface, type Surface } from './materials';
-import type { CorniceProfile, CorniceSettings, Item, Opening, Plan, PlanSettings, Underlay } from './types';
+import type { CorniceProfile, CorniceSettings, Item, ItemCrop, Opening, Plan, PlanSettings, Underlay } from './types';
 
 export const FILE_FORMAT = 'walkmygarage-plan';
 
@@ -31,6 +31,13 @@ const bool = (v: unknown, fallback: boolean) => (typeof v === 'boolean' ? v : fa
 /** A stair step count from a file: a whole number in the allowed range, otherwise ignored. */
 function withSteps(raw: unknown): { steps?: number } {
   return typeof raw === 'number' && Number.isInteger(raw) && raw >= 2 && raw <= 60 ? { steps: raw } : {};
+}
+
+function withCrop(raw: unknown): { crop?: ItemCrop } {
+  if (!isRecord(raw)) return {};
+  const side = (v: unknown) => (isNum(v) && v > 0 && v < 100 ? v : 0);
+  const crop = { left: side(raw.left), right: side(raw.right), back: side(raw.back), front: side(raw.front) };
+  return Object.values(crop).some((v) => v > 0) ? { crop } : {};
 }
 
 function withSurface(raw: unknown): { surface?: Surface } {
@@ -105,6 +112,7 @@ function parseOpening(id: string, o: unknown, wallIds: ReadonlySet<string>): Ope
     openAngle: num(o.openAngle, 0, 0, 180),
     closed: bool(o.closed, false),
     infill: o.infill === 'glass' || o.infill === 'door' ? o.infill : 'none',
+    ...(o.rollerBox === false ? { rollerBox: false } : {}),
     ...withSurface(o.surface),
   };
 }
@@ -128,6 +136,7 @@ function parseItem(id: string, raw: unknown): Item {
     elevation: Math.max(0, elevation as number),
     locked: bool(raw.locked, false),
     ...withSteps(raw.steps),
+    ...withCrop(raw.crop),
     ...withSurface(raw.surface),
   };
 }

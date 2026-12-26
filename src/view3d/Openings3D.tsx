@@ -170,10 +170,12 @@ function Shutter({ plan, o, selected }: { plan: Plan; o: Opening; selected: bool
         </mesh>
       ))}
       {o.infill !== 'none' && <Storefront o={o} />}
-      <mesh position={[0, head + 0.16, face + side * 0.12]} castShadow>
-        <boxGeometry args={[o.width + 0.16, 0.32, 0.32]} />
-        {steel}
-      </mesh>
+      {o.rollerBox !== false && (
+        <mesh position={[0, head + 0.16, face + side * 0.12]} castShadow>
+          <boxGeometry args={[o.width + 0.16, 0.32, 0.32]} />
+          {steel}
+        </mesh>
+      )}
     </group>
   );
 }
@@ -182,7 +184,7 @@ function Shutter({ plan, o, selected }: { plan: Plan; o: Opening; selected: bool
 function OpeningOutline({ plan, o }: { plan: Plan; o: Opening }) {
   const { x, z, yaw, thickness } = placement(plan, o);
   const extra = o.kind === 'shutter' ? 0.9 : 0.06;
-  const top = o.kind === 'shutter' ? 0.34 : 0.02;
+  const top = o.kind === 'shutter' && o.rollerBox !== false ? 0.34 : 0.02;
   return (
     <group position={[x, 0, z]} rotation={[0, yaw, 0]}>
       <SelectionOutline width={o.width + 0.08} height={o.height + top} depth={thickness + extra} base={o.sill} />

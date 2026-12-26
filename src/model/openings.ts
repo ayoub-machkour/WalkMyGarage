@@ -66,7 +66,8 @@ export function updateOpening(plan: Plan, id: Id, patch: OpeningPatch): Plan {
   const height = Math.max(0.2, Math.min(merged.height, wall.height));
   const sill = Math.max(0, Math.min(merged.sill, wall.height - height));
   const openAngle = Math.max(0, Math.min(180, merged.openAngle));
-  const next: Opening = { ...merged, width, height, sill, openAngle, offset: clampOffset(len, width, merged.offset) };
+  const { rollerBox, ...rest } = merged;
+  const next: Opening = { ...rest, ...(rollerBox === false ? { rollerBox: false } : {}), width, height, sill, openAngle, offset: clampOffset(len, width, merged.offset) };
   return { ...plan, openings: { ...plan.openings, [id]: next } };
 }
 

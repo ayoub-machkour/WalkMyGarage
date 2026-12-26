@@ -1,3 +1,4 @@
+import { hasCrop, keptBox } from '../../model/crop';
 import { drawOrder } from '../../model/platform';
 import { stepCount } from '../../model/stairs';
 import type { Id, Item } from '../../model/types';
@@ -15,6 +16,33 @@ interface Props {
 }
 
 const deg = (rad: number) => (rad * 180) / Math.PI;
+
+/** The kept part of a cropped object, in the object's own axes (pixels). */
+function CropClipPath({ item, scale }: { item: Item; scale: number }) {
+  const k = keptBox(item);
+  return (
+    <clipPath id={`crop-${item.id}`}>
+      <rect x={k.x0 * scale} y={k.z0 * scale} width={(k.x1 - k.x0) * scale} height={(k.z1 - k.z0) * scale} />
+    </clipPath>
+  );
+}
+
+/** A faint dashed outline where the cropped-away part used to be. */
+function CutAway({ item, scale }: { item: Item; scale: number }) {
+  return (
+    <rect
+      x={(-item.width / 2) * scale}
+      y={(-item.depth / 2) * scale}
+      width={item.width * scale}
+      height={item.depth * scale}
+      fill="none"
+      stroke={palette.accent}
+      strokeWidth={0.8}
+      strokeDasharray="2 4"
+      opacity={0.5}
+    />
+  );
+}
 
 function SelectionFrame({ vp, item, handle: withHandle }: { vp: Viewport; item: Item; handle: boolean }) {
   const c = toScreen(vp, item);
@@ -54,7 +82,11 @@ export function ItemsLayer({ vp, items, selected, hovered }: Props) {
         return (
           <g key={item.id} data-item={item.id} opacity={item.id === hovered && !selected.has(item.id) ? 0.85 : 1}>
             <g transform={`translate(${c.x} ${c.y}) rotate(${deg(item.rotation)})`}>
-              {itemSymbol(item.type, item.width * vp.scale, item.depth * vp.scale, vp.scale, item.type === 'stairs' ? stepCount(item) : undefined)}
+              {hasCrop(item) && <CropClipPath item={item} scale={vp.scale} />}
+              <g clipPath={hasCrop(item) ? `url(#crop-${item.id})` : undefined}>
+                {itemSymbol(item.type, item.width * vp.scale, item.depth * vp.scale, vp.scale, item.type === 'stairs' ? stepCount(item) : undefined)}
+              </g>
+              {hasCrop(item) && <CutAway item={item} scale={vp.scale} />}
             </g>
           </g>
         );

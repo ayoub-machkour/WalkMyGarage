@@ -84,4 +84,20 @@ describe('long rooms', () => {
     const ys = new Set(stops.map((p) => Math.round(p.y)));
     expect(ys.size).toBeGreaterThanOrEqual(3);
   });
+
+  it('moves and turns slowly enough to feel like a film, never in a rush', () => {
+    const tour = buildTour(twoRooms(true))!;
+    const poses = sample(tour, 0.1);
+    let fastestMove = 0;
+    let fastestTurn = 0;
+    for (let i = 1; i < poses.length; i++) {
+      const a = poses[i - 1]!;
+      const b = poses[i]!;
+      fastestMove = Math.max(fastestMove, Math.hypot(b.x - a.x, b.y - a.y) / 0.1);
+      const turn = Math.abs(((b.yaw - a.yaw + 3 * Math.PI) % (2 * Math.PI)) - Math.PI);
+      fastestTurn = Math.max(fastestTurn, (turn * 180) / Math.PI / 0.1);
+    }
+    expect(fastestMove).toBeLessThan(1.0); // metres per second
+    expect(fastestTurn).toBeLessThan(30); // degrees per second
+  });
 });

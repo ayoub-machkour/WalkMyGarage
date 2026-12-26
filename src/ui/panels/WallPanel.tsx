@@ -42,11 +42,11 @@ export function WallPanel({ id }: { id: Id }) {
         label="Above floor"
         value={wall.elevation ?? 0}
         min={0}
-        max={wall.height - 0.1}
+        max={19.7}
         disabled={wall.locked}
         onCommit={(v) => apply((p) => updateWall(p, id, { elevation: v }))}
       />
-      <p className="muted hint">The top stays at the height above. Raise the bottom to leave an open passage under the wall, no door needed.</p>
+      <p className="muted hint">The top stays at the height above (it only rises if the bottom is lifted past it). Raise the bottom to leave an open passage under the wall, no door needed.</p>
       <div className="field-group-title">Finish</div>
       <SurfacePicker
         value={wall.surface}

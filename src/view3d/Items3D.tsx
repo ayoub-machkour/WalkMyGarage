@@ -1,5 +1,7 @@
 import type { Id, Item } from '../model/types';
+import { hasCrop } from '../model/crop';
 import { supportHeight } from '../model/platform';
+import { CropClip } from './CropClip';
 import { itemModel } from './furniture/models';
 import { SurfaceOverride } from './materials/SurfaceMaterial';
 import { RealisticModel } from './realistic/RealisticModel';
@@ -29,8 +31,12 @@ export function Items3D({ items, selected, onSelect }: Props) {
             {(() => {
               const isSelected = selected.has(item.id);
               const model = realistic ? realisticModel(item.type) : null;
-              if (!model) return itemModel(item, isSelected);
-              return <RealisticModel model={model} item={item} selected={isSelected} fallback={itemModel(item, false)} />;
+              const shown = model ? (
+                <RealisticModel model={model} item={item} selected={isSelected} fallback={itemModel(item, false)} />
+              ) : (
+                itemModel(item, isSelected)
+              );
+              return hasCrop(item) ? <CropClip item={item}>{shown}</CropClip> : shown;
             })()}
           </SurfaceOverride.Provider>
         </group>

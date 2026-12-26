@@ -114,6 +114,26 @@ describe('raised walls', () => {
     expect(parsePlan(serializePlan(raised)).walls[a]!.elevation).toBe(2.2);
     // Back to the floor drops the field; the bottom can never reach the top.
     expect(updateWall(raised, a, { elevation: 0 }).walls[a]!.elevation).toBeUndefined();
-    expect(updateWall(plan, a, { elevation: 99 }).walls[a]!.elevation).toBeCloseTo(top - 0.1);
+    // Raising the bottom past the top lifts the top just enough; lowering the top lowers the bottom.
+    const past = updateWall(plan, a, { elevation: top + 1 }).walls[a]!;
+    expect(past.elevation).toBeCloseTo(top + 1);
+    expect(past.height).toBeCloseTo(top + 1.3);
+    const lowered = updateWall(raised, a, { height: 2 }).walls[a]!;
+    expect(lowered.height).toBe(2);
+    expect(lowered.elevation).toBeCloseTo(1.7);
+  });
+});
+
+describe('garage door roller box', () => {
+  it('is on by default and can be switched off and on again', async () => {
+    const { addOpening, updateOpening } = await import('./openings');
+    const { plan, a } = twoWalls();
+    const withDoor = addOpening(plan, a, 'shutter', 2);
+    const id = Object.keys(withDoor.openings)[0]!;
+    expect(withDoor.openings[id]!.rollerBox).toBeUndefined();
+    const off = updateOpening(withDoor, id, { rollerBox: false });
+    expect(off.openings[id]!.rollerBox).toBe(false);
+    expect(parsePlan(serializePlan(off)).openings[id]!.rollerBox).toBe(false);
+    expect(updateOpening(off, id, { rollerBox: true }).openings[id]!.rollerBox).toBeUndefined();
   });
 });

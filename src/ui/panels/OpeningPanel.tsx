@@ -75,6 +75,10 @@ export function OpeningPanel({ id }: { id: Id }) {
             <input type="checkbox" checked={o.flip} onChange={(e) => set({ flip: e.target.checked })} />
             Mount on the other face
           </label>
+          <label className="check">
+            <input type="checkbox" checked={o.rollerBox !== false} onChange={(e) => set({ rollerBox: e.target.checked })} />
+            Roller box (the head above the door)
+          </label>
           <label className="field">
             <span className="field-label">Behind it</span>
             <select value={o.infill} onChange={(e) => set({ infill: e.target.value as ShutterInfill })}>

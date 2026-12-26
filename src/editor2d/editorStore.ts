@@ -32,6 +32,8 @@ export interface EditorState {
   editingSize: SizeSide | null;
   /** Which side of an object stays put when its width, depth or height is changed. */
   anchor: ResizeAnchor;
+  /** Object being cropped with edge handles (opened by double-clicking it). */
+  cropItem: Id | null;
   /** Measure tool: the two things picked so far. */
   measure: { first: MeasureHit | null; second: MeasureHit | null };
   /** Drag rectangle (plan coordinates) while selecting several things with Shift-drag. */
@@ -66,6 +68,7 @@ export const useEditorStore = create<EditorState>()((set) => ({
   editingClearance: null,
   editingSize: null,
   anchor: DEFAULT_ANCHOR,
+  cropItem: null,
   measure: { first: null, second: null },
   marquee: null,
   guides: [],
@@ -77,5 +80,5 @@ export const useEditorStore = create<EditorState>()((set) => ({
   extrudeItem: null,
   patch: (patch) => set(patch),
   resetTransient: () =>
-    set({ chainStart: null, typed: '', ghost: null, calibration: [], editingWall: null, editingClearance: null, editingSize: null, marquee: null, measure: { first: null, second: null }, guides: [] }),
+    set({ chainStart: null, typed: '', ghost: null, calibration: [], editingWall: null, editingClearance: null, editingSize: null, marquee: null, measure: { first: null, second: null }, cropItem: null, guides: [] }),
 }));

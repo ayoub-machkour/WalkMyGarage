@@ -8,19 +8,21 @@ import { openingFrame } from './wallPieces';
 const CLEARANCE = 0.3;
 /** Size of a path-finding cell, in metres. */
 const CELL = 0.15;
-/** Average speed between stops (the camera eases in and out, so the peak is higher). */
-const SPEED = 0.9;
-/** Seconds spent turning on the spot at a stop (a room with several stops turns faster), and at the entrance before setting off. */
-const LOOK_SECONDS = 9;
-const LOOK_SECONDS_LONG_ROOM = 6;
+/** Average speed between stops, a calm walking pace (the camera eases in and out, so the peak is higher). */
+const SPEED = 0.55;
+/** Seconds for the slow full turn at a stop (under 30 degrees a second at the fastest; a room with several stops turns faster), and the opening shot at the entrance. */
+const LOOK_SECONDS = 28;
+const LOOK_SECONDS_LONG_ROOM = 22;
 /** A room longer than this gets a stop about every this many metres along its length. */
 const STOP_SPACING = 8;
-const INTRO_SECONDS = 2;
+const INTRO_SECONDS = 4;
 /** How far ahead (m) along the path the camera looks, so it turns before corners. */
-const LOOK_AHEAD = 1.0;
+const LOOK_AHEAD = 1.8;
 /** Distance over which the view swings from the old heading to the new one. */
-const TURN_IN = 1.5;
-const CORNER_RADIUS = 0.6;
+const TURN_IN = 3.5;
+/** Metres of walking allowed per radian of turn (about 18 degrees a metre at most). */
+const TURN_PER_RADIAN = 3.2;
+const CORNER_RADIUS = 0.9;
 /** The camera looks very slightly down, as a person does. */
 export const TOUR_PITCH = -0.04;
 
@@ -301,7 +303,9 @@ function moveSegment(t0: number, pts: readonly Vec2[], entryYaw: number): Segmen
       const ahead = at(Math.min(len, s + LOOK_AHEAD));
       const dir = distance(p, ahead) > 1e-6 ? sub(ahead, p) : sub(at(len), at(Math.max(0, len - 0.3)));
       const want = heading(dir);
-      const yaw = entryYaw + turnBetween(entryYaw, want) * smooth(Math.min(1, s / TURN_IN));
+      const swing = turnBetween(entryYaw, want);
+      // A bigger turn takes a longer stretch of the walk, so the view never whips round.
+      const yaw = entryYaw + swing * smooth(Math.min(1, s / Math.max(TURN_IN, Math.abs(swing) * TURN_PER_RADIAN)));
       return { x: p.x, y: p.y, yaw, pitch: TOUR_PITCH };
     },
   };
@@ -311,7 +315,7 @@ function lookSegment(t0: number, at: Vec2, yaw0: number, seconds: number): Segme
   return {
     t0,
     t1: t0 + seconds,
-    pose: (t) => ({ x: at.x, y: at.y, yaw: yaw0 + TAU * smooth((t - t0) / seconds), pitch: TOUR_PITCH }),
+    pose: (t) => ({ x: at.x, y: at.y, yaw: yaw0 + TAU * easeSine((t - t0) / seconds), pitch: TOUR_PITCH }),
   };
 }
 

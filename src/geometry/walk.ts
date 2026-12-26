@@ -1,5 +1,5 @@
 import { isSolid } from '../catalog/catalog';
-import { itemCorners } from '../model/items';
+import { croppedCorners } from '../model/crop';
 import { wallEnds } from '../model/queries';
 import type { Opening, Plan, Vec2 } from '../model/types';
 import { findRooms } from './rooms';
@@ -43,7 +43,7 @@ export function walkObstacles(plan: Plan): Obstacle[] {
     }
   }
   for (const item of Object.values(plan.items)) {
-    if (isSolid(item.type) && item.elevation < MAX_ELEVATION) found.push(obstacle(itemCorners(item)));
+    if (isSolid(item.type) && item.elevation < MAX_ELEVATION) found.push(obstacle(croppedCorners(item)));
   }
   return found;
 }

@@ -4,6 +4,8 @@ import { findRooms } from '../../geometry/rooms';
 import { hitTest } from '../../geometry/hitTest';
 import { snapPoint, snapToGrid } from '../../geometry/snap';
 import { distance, dot, perp, scale, sub } from '../../geometry/vec';
+import { cropHandlePoint } from '../layers/CropLayer';
+import { CROP_SIDES, setCrop, type CropSide } from '../../model/crop';
 import { lockedNodeIds } from '../../model/locks';
 import { moveItem, moveItemsBy, updateItem } from '../../model/items';
 import { offsetOf, updateOpening } from '../../model/openings';
@@ -17,6 +19,8 @@ import { pan } from '../viewport';
 
 import type { ToolHandler } from './types';
 
+/** Cropping snaps to 5 cm unless Shift is held. */
+const CROP_STEP = 0.05;
 /** Rotation snaps to 15° unless Shift is held. */
 const ROTATION_STEP = Math.PI / 12;
 /** How close (in screen pixels) an edge or centre must come to align with another. */
@@ -29,6 +33,7 @@ type Drag =
   | { kind: 'rotate'; id: Id }
   | { kind: 'wall'; id: Id; base: Plan; origin: Vec2 }
   | { kind: 'opening'; id: Id }
+  | { kind: 'crop'; id: Id; side: CropSide }
   | { kind: 'marquee'; from: Vec2 }
   | { kind: 'pan'; last: Vec2 };
 
@@ -48,6 +53,20 @@ export function createSelectTool(): ToolHandler {
       const vp = useEditorStore.getState().viewport;
       useEditorStore.getState().patch({ notice: null });
       const sel = store.selection;
+      const cropId = useEditorStore.getState().cropItem;
+      if (cropId) {
+        const target = store.plan.items[cropId];
+        const side =
+          target && sel?.kind === 'item' && sel.id === cropId
+            ? CROP_SIDES.find((s) => distance(cropHandlePoint(target, s), input.point) <= input.radius * 1.6)
+            : undefined;
+        if (side) {
+          store.begin();
+          drag = { kind: 'crop', id: cropId, side };
+          return;
+        }
+        useEditorStore.getState().patch({ cropItem: null, notice: null });
+      }
       if (sel?.kind === 'item' && store.group.length === 0) {
         const item = store.plan.items[sel.id];
         if (item && !item.locked && distance(rotationHandle(item, vp.scale), input.point) <= input.radius * 1.4) {
@@ -183,6 +202,20 @@ export function createSelectTool(): ToolHandler {
           const opening = store.plan.openings[id]!;
           const offset = offsetOf(store.plan, opening.wallId, input.free ? input.point : snapToGrid(input.point, grid));
           store.preview((p) => updateOpening(p, id, { offset }));
+          break;
+        }
+        case 'crop': {
+          const { id, side } = drag;
+          const item = store.plan.items[id]!;
+          const cos = Math.cos(item.rotation);
+          const sin = Math.sin(item.rotation);
+          const dx = input.point.x - item.x;
+          const dy = input.point.y - item.y;
+          const lx = dx * cos + dy * sin;
+          const lz = -dx * sin + dy * cos;
+          const raw = { left: lx + item.width / 2, right: item.width / 2 - lx, back: lz + item.depth / 2, front: item.depth / 2 - lz }[side];
+          const amount = Math.max(0, input.free ? raw : Math.round(raw / CROP_STEP) * CROP_STEP);
+          store.preview((p) => setCrop(p, id, { [side]: amount }));
           break;
         }
         case 'marquee':

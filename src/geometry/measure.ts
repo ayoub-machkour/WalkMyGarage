@@ -1,4 +1,4 @@
-import { itemCorners } from '../model/items';
+import { croppedCorners } from '../model/crop';
 import { openingCenter } from '../model/openings';
 import { catalogEntry } from '../catalog/catalog';
 import type { Plan, Vec2 } from '../model/types';
@@ -37,7 +37,7 @@ export function shapeOf(plan: Plan, hit: MeasureHit): Shape | null {
   switch (hit.kind) {
     case 'item': {
       const item = plan.items[hit.id];
-      return item ? { label: catalogEntry(item.type)?.name ?? item.type, polygon: itemCorners(item), center: { x: item.x, y: item.y } } : null;
+      return item ? { label: catalogEntry(item.type)?.name ?? item.type, polygon: croppedCorners(item), center: { x: item.x, y: item.y } } : null;
     }
     case 'wall': {
       const wall = plan.walls[hit.id];

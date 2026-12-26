@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { catalogEntry } from '../../catalog/catalog';
 import { useEditorStore } from '../../editor2d/editorStore';
 import { itemClearances, setClearance, type Side } from '../../geometry/clearance';
+import { CROP_SIDES, cropOf, hasCrop, resetCrop, setCrop } from '../../model/crop';
 import { ITEM_PAINT } from '../../model/defaults';
 import { deleteItem, duplicateItem, resizeItem, rotateItem, updateItem, type Grow, type ItemPatch } from '../../model/items';
 import { MAX_STEPS, MIN_STEPS, setRiser, setStepCount, setTread, stepCount, stepSize } from '../../model/stairs';
@@ -79,6 +80,21 @@ export function ItemPanel({ id }: { id: Id }) {
       />
       <NumberField label="Above floor" value={item.elevation} min={0} onCommit={(elevation) => set({ elevation })} />
       {item.type === 'stairs' && <StairsControls id={id} />}
+      <div className="field-group-title">Crop</div>
+      <p className="muted size-note">Cut away a part you do not want. Double-click the object on the plan to drag its edges, or type the amounts.</p>
+      {CROP_SIDES.map((side) => (
+        <NumberField
+          key={side}
+          label={`Crop ${side}`}
+          value={cropOf(item)[side]}
+          min={0}
+          onCommit={(v) => apply((p) => setCrop(p, id, { [side]: v }))}
+        />
+      ))}
+      <div className="row buttons">
+        <button className="btn" onClick={() => useEditorStore.getState().patch({ cropItem: id })}>Crop with handles</button>
+        <button className="btn" disabled={!hasCrop(item)} onClick={() => apply((p) => resetCrop(p, id))}>Reset crop</button>
+      </div>
       <label className="check">
         <input type="checkbox" checked={item.locked} onChange={(e) => set({ locked: e.target.checked })} />
         Locked (cannot be dragged)

@@ -57,8 +57,18 @@ export interface Opening {
   readonly closed: boolean;
   /** Shutters: what fills the opening behind the curtain (shop front). */
   readonly infill: ShutterInfill;
+  /** Shutters: the roller box (head) above the opening; shown unless set to false. */
+  readonly rollerBox?: boolean;
   /** Material of the main part: door leaf, window frame, shutter curtain. */
   readonly surface?: Surface;
+}
+
+/** Metres cut away from each side of an object's box (left and right of its width, back and front of its depth). */
+export interface ItemCrop {
+  readonly left: number;
+  readonly right: number;
+  readonly back: number;
+  readonly front: number;
 }
 
 /** A placed object: structural column, stairs or furniture (see the catalog). */
@@ -80,6 +90,8 @@ export interface Item {
   readonly locked: boolean;
   /** Stairs only: number of steps. Without it, one step about every 17.5 cm of height. */
   readonly steps?: number;
+  /** Parts of the object cut away; the rest keeps its place and size. */
+  readonly crop?: ItemCrop;
   /** Replaces the model's own materials when set (e.g. a glass table, a marble column). */
   readonly surface?: Surface;
 }

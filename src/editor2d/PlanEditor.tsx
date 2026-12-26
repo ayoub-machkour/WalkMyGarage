@@ -32,7 +32,9 @@ import { usePointerRouting } from './usePointerRouting';
 import { registerSnapshotSource } from '../ui/snapshot';
 import { svgToPng } from './svgToPng';
 import type { Vec2 } from '../model/types';
-import { boundsOf, fitBounds, toScreen, type Viewport } from './viewport';
+import { hitTest } from '../geometry/hitTest';
+import { CropLayer } from './layers/CropLayer';
+import { boundsOf, fitBounds, toPlan, toScreen, type Viewport } from './viewport';
 
 function isTyping(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT');
@@ -120,6 +122,7 @@ export function PlanEditor() {
     [selectedItem, group, tool],
   );
   const editingSize = sizeLines.find((l) => l.side === editor.editingSize);
+  const cropping = editor.cropItem && selection?.kind === 'item' && selection.id === editor.cropItem ? plan.items[editor.cropItem] : undefined;
   const calibrationReady = tool === 'calibrate' && editor.calibration.length === 2 && plan.underlay;
 
   return (
@@ -133,7 +136,18 @@ export function PlanEditor() {
         onPointerUp={pointer.onPointerUp}
         onPointerCancel={pointer.onPointerCancel}
         onPointerLeave={() => editor.patch({ hover: { kind: 'none' } })}
-        onDoubleClick={() => tool === 'wall' && handler.onCancel?.()}
+        onDoubleClick={(e) => {
+          if (tool === 'wall') return handler.onCancel?.();
+          if (tool !== 'select') return;
+          // Double-click an object to crop it with edge handles.
+          const rect = svgRef.current!.getBoundingClientRect();
+          const at = toPlan(vp, { x: e.clientX - rect.left, y: e.clientY - rect.top });
+          const hit = hitTest(plan, at, 9 / vp.scale);
+          if (hit.kind === 'item') {
+            select({ kind: 'item', id: hit.id });
+            editor.patch({ cropItem: hit.id, notice: 'Crop: drag an edge handle inward. Esc or a click elsewhere to finish.' });
+          }
+        }}
         onContextMenu={(e) => {
           e.preventDefault();
           handler.onCancel?.();
@@ -170,6 +184,7 @@ export function PlanEditor() {
         <ClearanceLayer vp={vp} clearances={clearances} onEdit={(side) => editor.patch({ editingClearance: side })} />
         <ItemSizeLayer vp={vp} lines={sizeLines} onEdit={(side) => editor.patch({ editingSize: side })} />
         <GuidesLayer vp={vp} guides={editor.guides} />
+        {tool === 'select' && cropping && <CropLayer vp={vp} item={cropping} />}
         {tool === 'measure' && <MeasureLayer vp={vp} plan={plan} first={editor.measure.first} second={editor.measure.second} />}
         {editor.marquee && <MarqueeRect vp={vp} a={editor.marquee.a} b={editor.marquee.b} />}
         {tool === 'select' && (
