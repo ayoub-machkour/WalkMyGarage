@@ -450,3 +450,18 @@ button, input, select { font: inherit; color: inherit; }
 .plan-editor.tool-measure svg {
   cursor: crosshair;
 }
+
+/* Shared, view-only build (phones). */
+.viewer-app { position: fixed; inset: 0; }
+.viewer-app .viewer3d { position: absolute; inset: 0; }
+.viewer-message { height: 100%; display: grid; place-items: center; color: var(--muted); font-size: 16px; }
+.viewer-title { position: absolute; left: 12px; bottom: 12px; padding: 4px 10px; border-radius: 8px; background: rgb(255 255 255 / 80%); font-weight: 600; font-size: 13px; pointer-events: none; }
+.viewer-help { position: absolute; left: 12px; bottom: 44px; padding: 3px 9px; border-radius: 8px; background: rgb(255 255 255 / 70%); font-size: 12px; color: var(--muted); pointer-events: none; }
+@media (max-width: 700px) {
+  .viewer-views { right: 10px; flex-wrap: wrap; }
+  .viewer-views button { padding: 7px 10px; }
+  .viewer-overlay { top: auto; bottom: 12px; right: 10px; }
+  .viewer-overlay button { padding: 7px 10px; }
+  .viewer-help { bottom: 72px; }
+}
+.viewer-app.playing .viewer-title, .viewer-app.playing .viewer-help, .viewer-app.playing .viewer-overlay { display: none; }

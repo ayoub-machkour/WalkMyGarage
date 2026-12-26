@@ -100,6 +100,19 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
   (10 cm with Shift) and apply it at once.
 - **Undo/redo, auto-save** in the browser, JSON save/open, PNG export of both views.
 
+## Sharing a view-only copy (phones included)
+
+```bash
+npm run share -- plan.json   # builds ./share: the 3D view of that one plan, no editor
+npm run share:serve          # same Wi-Fi: open the printed Network address on a phone
+```
+
+The `share` folder is a plain static site: upload it to any web host (GitHub Pages, Netlify,
+Vercel, your own server) and send the link. Visitors can look around, zoom, switch views, Walk
+(with an on-screen pad) and take the Tour, but cannot change anything. Only the plan file you
+name is included. It must be served over http(s): opening `index.html` straight from a folder
+does not work in browsers.
+
 ## Shortcuts
 
 | Key | Action |

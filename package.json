@@ -13,7 +13,9 @@
     "test:e2e": "playwright test",
     "models": "node scripts/fetch-models.mjs",
     "models:sketchfab": "node scripts/fetch-sketchfab.mjs",
-    "furnish": "tsx scripts/furnish-plan.ts"
+    "furnish": "tsx scripts/furnish-plan.ts",
+    "share": "node scripts/build-share.mjs",
+    "share:serve": "vite preview --outDir share --host --port 4173"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

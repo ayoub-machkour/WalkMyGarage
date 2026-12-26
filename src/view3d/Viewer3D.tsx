@@ -25,14 +25,18 @@ import { useViewStore } from './viewStore';
 import { Walls3D } from './Walls3D';
 
 const NO_PLANES: Plane[] = [];
+const ignore = () => undefined;
 
 /** Live 3D model of the plan; rebuilt from the same derived geometry as the 2D view. */
-export function Viewer3D() {
+export function Viewer3D({ readOnly = false }: { readOnly?: boolean }) {
   const plan = usePlanStore((s) => s.plan);
   const selection = usePlanStore((s) => s.selection);
-  const select = usePlanStore((s) => s.select);
+  const storeSelect = usePlanStore((s) => s.select);
+  // A shared, view-only copy cannot select (and so cannot edit) anything.
+  const select = readOnly ? ignore : storeSelect;
   const group = usePlanStore((s) => s.group);
-  const toggleSelect = usePlanStore((s) => s.toggleSelect);
+  const storeToggle = usePlanStore((s) => s.toggleSelect);
+  const toggleSelect = readOnly ? ignore : storeToggle;
   const selectedWalls = useMemo(() => new Set(selectedIds({ selection, group }, 'wall')), [selection, group]);
   const selectedItems = useMemo(() => new Set(selectedIds({ selection, group }, 'item')), [selection, group]);
   const apply = usePlanStore((s) => s.apply);
@@ -132,17 +136,19 @@ export function Viewer3D() {
       {walking && <WalkOverlay />}
       {touring && <TourOverlay />}
       <div className="viewer-overlay">
+        {!readOnly && (
+          <button
+            className={plan.settings.showRoof ? 'on' : ''}
+            onClick={() => apply((p) => updateSettings(p, { showRoof: !p.settings.showRoof }))}
+          >
+            Roof
+          </button>
+        )}
         <button className={cutaway ? 'on' : ''} onClick={toggleCutaway} title="Cut the walls at 1.2 m to see floors and furniture">
           Cutaway
         </button>
         <button className={realistic ? 'on' : ''} onClick={toggleRealistic} title="Use realistic 3D models for furniture">
           Realistic
-        </button>
-        <button
-          className={plan.settings.showRoof ? 'on' : ''}
-          onClick={() => apply((p) => updateSettings(p, { showRoof: !p.settings.showRoof }))}
-        >
-          Roof
         </button>
       </div>
     </div>
