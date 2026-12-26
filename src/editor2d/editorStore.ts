@@ -34,6 +34,8 @@ export interface EditorState {
   anchor: ResizeAnchor;
   /** Object being cropped with edge handles (opened by double-clicking it). */
   cropItem: Id | null;
+  /** Sinks the user said no to, so the question is not asked again. */
+  cutDeclined: readonly Id[];
   /** Measure tool: the two things picked so far. */
   measure: { first: MeasureHit | null; second: MeasureHit | null };
   /** Drag rectangle (plan coordinates) while selecting several things with Shift-drag. */
@@ -69,6 +71,7 @@ export const useEditorStore = create<EditorState>()((set) => ({
   editingSize: null,
   anchor: DEFAULT_ANCHOR,
   cropItem: null,
+  cutDeclined: [],
   measure: { first: null, second: null },
   marquee: null,
   guides: [],

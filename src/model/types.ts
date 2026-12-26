@@ -92,6 +92,8 @@ export interface Item {
   readonly steps?: number;
   /** Parts of the object cut away; the rest keeps its place and size. */
   readonly crop?: ItemCrop;
+  /** Sinks: the block this one is cut into (a through hole the shape of the sink). */
+  readonly cutInto?: Id;
   /** Replaces the model's own materials when set (e.g. a glass table, a marble column). */
   readonly surface?: Surface;
 }

@@ -1,5 +1,7 @@
 import type { Id, Item } from '../model/types';
 import { hasCrop } from '../model/crop';
+import { holesIn } from '../model/cuts';
+import { HoledBlock } from './HoledBlock';
 import { supportHeight } from '../model/platform';
 import { CropClip } from './CropClip';
 import { itemModel } from './furniture/models';
@@ -31,7 +33,10 @@ export function Items3D({ items, selected, onSelect }: Props) {
             {(() => {
               const isSelected = selected.has(item.id);
               const model = realistic ? realisticModel(item.type) : null;
-              const shown = model ? (
+              const holes = item.type === 'block' ? holesIn(item, items) : [];
+              const shown = holes.length ? (
+                <HoledBlock item={item} holes={holes} hl={isSelected} />
+              ) : model ? (
                 <RealisticModel model={model} item={item} selected={isSelected} fallback={itemModel(item, false)} />
               ) : (
                 itemModel(item, isSelected)

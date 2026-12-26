@@ -9,6 +9,7 @@ import { selectedIds, usePlanStore } from '../store/planStore';
 import { calibrateUnderlay } from '../model/underlay';
 import { useEditorStore } from './editorStore';
 import { TOOL_HINTS } from './hints';
+import { CutPopup } from './CutPopup';
 import { RelationPopup } from './RelationPopup';
 import { EmptyState } from './EmptyState';
 import { InlineInput } from './InlineInput';
@@ -267,6 +268,8 @@ export function PlanEditor() {
       {tool === 'select' && selection?.kind === 'wall' && group.length === 1 && (
         <RelationPopup first={selection.id} second={group[0]!} />
       )}
+
+      {tool === 'select' && selection?.kind === 'item' && group.length === 0 && <CutPopup id={selection.id} />}
 
       {tool === 'measure' && editor.measure.first && editor.measure.second && (
         <div className="measure-hud" role="status" aria-label="Measurement">

@@ -72,6 +72,10 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
 - **Crop:** double-click an object (or use **Crop with handles** in its panel) and drag an
   edge handle inward to cut that side away, for example half of a corner counter. Amounts
   can also be typed. The cut part disappears from 3D, the plan, walking and measuring.
+- **Sink cut (like an extrude cut):** put a sink, washbasin or compact sink on a custom
+  block and the editor asks whether to cut a hole for it. The block gets a through hole the
+  exact shape of the sink, in 3D and on the plan. It can also be switched on or off with the
+  checkbox in the sink's panel, so you can design a counter around its sink.
 - **Above floor:** a wall can be lifted as high as you like. If you lift it past its top,
   the top rises too, so you can leave a walkway under it without a door.
 - **Garage door head:** each garage door has a **Roller box** checkbox; untick it to remove

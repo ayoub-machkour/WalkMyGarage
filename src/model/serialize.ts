@@ -137,6 +137,7 @@ function parseItem(id: string, raw: unknown): Item {
     locked: bool(raw.locked, false),
     ...withSteps(raw.steps),
     ...withCrop(raw.crop),
+    ...(typeof raw.cutInto === 'string' && raw.cutInto.length <= 80 ? { cutInto: raw.cutInto } : {}),
     ...withSurface(raw.surface),
   };
 }

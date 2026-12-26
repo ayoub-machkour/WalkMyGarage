@@ -1,7 +1,8 @@
 import { hasCrop, keptBox } from '../../model/crop';
+import { holesIn } from '../../model/cuts';
 import { drawOrder } from '../../model/platform';
 import { stepCount } from '../../model/stairs';
-import type { Id, Item } from '../../model/types';
+import type { Id, Item, Vec2 } from '../../model/types';
 import { palette } from '../../ui/theme';
 import { rotationHandle } from '../itemHandles';
 import { toScreen, type Viewport } from '../viewport';
@@ -24,6 +25,25 @@ function CropClipPath({ item, scale }: { item: Item; scale: number }) {
     <clipPath id={`crop-${item.id}`}>
       <rect x={k.x0 * scale} y={k.z0 * scale} width={(k.x1 - k.x0) * scale} height={(k.z1 - k.z0) * scale} />
     </clipPath>
+  );
+}
+
+/** Outlines of the holes cut through a block (sink openings). */
+function CutHoles({ holes, scale }: { holes: readonly (readonly Vec2[])[]; scale: number }) {
+  return (
+    <>
+      {holes.map((h, i) => (
+        <polygon
+          key={i}
+          points={h.map((p) => `${p.x * scale},${p.y * scale}`).join(' ')}
+          fill="#fff"
+          fillOpacity={0.75}
+          stroke={palette.accent}
+          strokeWidth={1}
+          strokeDasharray="4 3"
+        />
+      ))}
+    </>
   );
 }
 
@@ -87,6 +107,7 @@ export function ItemsLayer({ vp, items, selected, hovered }: Props) {
                 {itemSymbol(item.type, item.width * vp.scale, item.depth * vp.scale, vp.scale, item.type === 'stairs' ? stepCount(item) : undefined)}
               </g>
               {hasCrop(item) && <CutAway item={item} scale={vp.scale} />}
+              {item.type === 'block' && <CutHoles holes={holesIn(item, items)} scale={vp.scale} />}
             </g>
           </g>
         );

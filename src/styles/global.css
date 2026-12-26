@@ -403,7 +403,8 @@ button, input, select { font: inherit; color: inherit; }
   stroke-dasharray: 5 3;
 }
 
-.relation-popup {
+.relation-popup,
+.cut-popup {
   position: absolute;
   z-index: 6;
   width: 230px;
