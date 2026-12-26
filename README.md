@@ -76,8 +76,8 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
   block and the editor asks whether to cut a hole for it. The block gets a through hole the
   exact shape of the sink, in 3D and on the plan. It can also be switched on or off with the
   checkbox in the sink's panel, so you can design a counter around its sink.
-- **Above floor:** a wall can be lifted as high as you like. If you lift it past its top,
-  the top rises too, so you can leave a walkway under it without a door.
+- **Above floor:** set a wall's height (say 2 m), then lift it with Above floor. The whole
+  wall moves up and keeps its height, so you can leave a walkway under it without a door.
 - **Garage door head:** each garage door has a **Roller box** checkbox; untick it to remove
   the box above the opening.
 - **Stairs steps:** select stairs and use **+ Step** / **- Step** (or type the number of

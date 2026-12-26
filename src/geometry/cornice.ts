@@ -94,7 +94,7 @@ function sweep(
 export function corniceRuns(plan: Plan, settings: CorniceSettings = plan.settings.cornice): CorniceRun[] {
   const profile = profilePoints(settings.profile, settings.height, settings.projection);
   const heightOf = (edges: readonly HalfEdge[], pick: (hs: number[]) => number) =>
-    pick(edges.map((e) => plan.walls[e.wallId]!.height));
+    pick(edges.map((e) => (plan.walls[e.wallId]!.elevation ?? 0) + plan.walls[e.wallId]!.height));
   const runs: CorniceRun[] = [];
   if (settings.exterior) {
     for (const face of exteriorFaces(plan)) {

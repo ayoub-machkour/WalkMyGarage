@@ -32,7 +32,7 @@ export function WallGroupPanel({ ids }: { ids: readonly Id[] }) {
         label="Above floor"
         value={first.elevation ?? 0}
         min={0}
-        max={19.7}
+        max={20}
         onCommit={(v) => apply(each(ids, (p, id) => updateWall(p, id, { elevation: v })))}
       />
       <label className="check">

@@ -121,7 +121,7 @@ export function junctionHubs(plan: Plan): JunctionHub[] {
       if (wall.a === node.id) pts.push(fp.aLeft, fp.aRight);
       else pts.push(fp.bLeft, fp.bRight);
     }
-    hubs.push({ nodeId: node.id, polygon: convexHull(pts), base: Math.min(...walls.map((w) => w.elevation ?? 0)), height: Math.max(...walls.map((w) => w.height)) });
+    hubs.push({ nodeId: node.id, polygon: convexHull(pts), base: Math.min(...walls.map((w) => w.elevation ?? 0)), height: Math.max(...walls.map((w) => (w.elevation ?? 0) + w.height)) });
   }
   return hubs;
 }

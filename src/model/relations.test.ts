@@ -99,28 +99,24 @@ describe('fixed walls', () => {
 });
 
 describe('raised walls', () => {
-  it('keeps the top fixed, leaves room under the wall and survives the file format', async () => {
+  it('lifts the whole wall and keeps its height, and survives the file format', async () => {
     const { updateWall } = await import('./walls');
     const { wallPieces } = await import('../geometry/wallPieces');
     const { plan, a } = twoWalls();
-    const top = plan.walls[a]!.height;
-    const raised = updateWall(plan, a, { elevation: 2.2 });
-    expect(raised.walls[a]!.height).toBe(top);
-    expect(raised.walls[a]!.elevation).toBe(2.2);
+    const raised = updateWall(updateWall(plan, a, { height: 2 }), a, { elevation: 1.5 });
+    expect(raised.walls[a]!.height).toBe(2);
+    expect(raised.walls[a]!.elevation).toBe(1.5);
     for (const piece of wallPieces(raised, raised.walls[a]!)) {
-      expect(piece.z0).toBeCloseTo(2.2);
-      expect(piece.z1).toBeCloseTo(top);
+      expect(piece.z0).toBeCloseTo(1.5);
+      expect(piece.z1).toBeCloseTo(3.5);
     }
-    expect(parsePlan(serializePlan(raised)).walls[a]!.elevation).toBe(2.2);
-    // Back to the floor drops the field; the bottom can never reach the top.
+    // Lifting further moves the top with it; changing the height never moves the bottom.
+    const higher = updateWall(raised, a, { elevation: 4 }).walls[a]!;
+    expect([higher.height, higher.elevation]).toEqual([2, 4]);
+    const taller = updateWall(raised, a, { height: 3 }).walls[a]!;
+    expect([taller.height, taller.elevation]).toEqual([3, 1.5]);
+    expect(parsePlan(serializePlan(raised)).walls[a]!.elevation).toBe(1.5);
     expect(updateWall(raised, a, { elevation: 0 }).walls[a]!.elevation).toBeUndefined();
-    // Raising the bottom past the top lifts the top just enough; lowering the top lowers the bottom.
-    const past = updateWall(plan, a, { elevation: top + 1 }).walls[a]!;
-    expect(past.elevation).toBeCloseTo(top + 1);
-    expect(past.height).toBeCloseTo(top + 1.3);
-    const lowered = updateWall(raised, a, { height: 2 }).walls[a]!;
-    expect(lowered.height).toBe(2);
-    expect(lowered.elevation).toBeCloseTo(1.7);
   });
 });
 

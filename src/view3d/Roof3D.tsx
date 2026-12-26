@@ -14,7 +14,7 @@ export function Roof3D({ plan }: { plan: Plan }) {
     for (const face of exteriorFaces(plan)) {
       const walls = face.edges.map((e) => plan.walls[e.wallId]!);
       const outline = offsetLoop(face.polygon, walls.map((w) => w.thickness / 2));
-      const top = Math.max(...walls.map((w) => w.height));
+      const top = Math.max(...walls.map((w) => (w.elevation ?? 0) + w.height));
       slabTriangles(outline, top, top + plan.settings.roofThickness, out);
     }
     return out;

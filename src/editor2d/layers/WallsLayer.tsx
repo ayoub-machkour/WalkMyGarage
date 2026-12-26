@@ -36,8 +36,8 @@ export function WallsLayer({ vp, plan, geometry, selectedWalls, hoveredWall }: P
         <polygon key={hub.nodeId} points={points(vp, hub.polygon)} fill={palette.wall2d} />
       ))}
       {geometry.walls.map((w) => {
-        const height = plan.walls[w.id]!.height;
         const base = plan.walls[w.id]!.elevation ?? 0;
+        const height = base + plan.walls[w.id]!.height;
         const selected = selectedWalls.has(w.id);
         const color = selected ? palette.wallSelected : palette.wall2d;
         return (

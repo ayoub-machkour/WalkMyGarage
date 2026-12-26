@@ -178,9 +178,11 @@ export function deleteWall(plan: Plan, wallId: Id): Plan {
   return dropOrphanNodes({ ...plan, walls, openings });
 }
 
-/** Least wall left above a raised bottom, and the highest the bottom can be lifted. */
-const MIN_BAND = 0.3;
-const MAX_RAISE = 19.7;
+/** The highest a wall can be lifted off the floor. */
+const MAX_RAISE = 20;
+
+/** Where the top of a wall is, measured from the floor. */
+export const wallTop = (wall: Wall): number => (wall.elevation ?? 0) + wall.height;
 
 export type WallPatch = Partial<Pick<Wall, 'thickness' | 'height' | 'elevation'>>;
 
@@ -188,15 +190,10 @@ export function updateWall(plan: Plan, wallId: Id, patch: WallPatch): Plan {
   const wall = getWall(plan, wallId);
   if (wall.locked) return plan;
   const thickness = Math.max(0.05, Math.min(2, patch.thickness ?? wall.thickness));
-  let height = Math.max(0.3, Math.min(20, patch.height ?? wall.height));
-  // The bottom is raised from the floor and the top stays at `height`. Raising the bottom to
-  // (or past) the top lifts the top just enough to keep a band of wall; lowering the top
-  // below the bottom brings the bottom down instead.
-  let raised = Math.max(0, Math.min(MAX_RAISE, patch.elevation ?? wall.elevation ?? 0));
-  if (raised + MIN_BAND > height) {
-    if (patch.height !== undefined && patch.elevation === undefined) raised = Math.max(0, height - MIN_BAND);
-    else height = Math.min(20, raised + MIN_BAND);
-  }
+  // The height is the wall's own size and never changes with the lift: raising the wall
+  // moves the whole thing up, its bottom at `elevation` and its top at `elevation + height`.
+  const height = Math.max(0.3, Math.min(20, patch.height ?? wall.height));
+  const raised = Math.max(0, Math.min(MAX_RAISE, patch.elevation ?? wall.elevation ?? 0));
   const { elevation: _old, ...rest } = wall;
   const walls = { ...plan.walls, [wallId]: { ...rest, thickness, height, ...(raised > 0 ? { elevation: raised } : {}) } };
   const openings: Record<Id, Opening> = {};
