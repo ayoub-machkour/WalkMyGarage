@@ -133,3 +133,18 @@ describe('garage door roller box', () => {
     expect(updateOpening(off, id, { rollerBox: true }).openings[id]!.rollerBox).toBeUndefined();
   });
 });
+
+describe('opening height', () => {
+  it('can exceed the wall height, which then grows to fit', async () => {
+    const { addOpening, updateOpening } = await import('./openings');
+    const { plan, a } = twoWalls();
+    const withDoor = addOpening(plan, a, 'shutter', 2);
+    const id = Object.keys(withDoor.openings)[0]!;
+    const wallHeight = withDoor.walls[a]!.height;
+    const taller = updateOpening(withDoor, id, { height: wallHeight + 1.5 });
+    expect(taller.openings[id]!.height).toBeCloseTo(wallHeight + 1.5);
+    expect(taller.walls[a]!.height).toBeCloseTo(wallHeight + 1.5);
+    // Making it shorter leaves the wall alone.
+    expect(updateOpening(taller, id, { height: 2 }).walls[a]!.height).toBeCloseTo(wallHeight + 1.5);
+  });
+});

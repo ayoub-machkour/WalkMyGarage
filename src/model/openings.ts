@@ -59,8 +59,15 @@ export type OpeningPatch = Partial<Omit<Opening, 'id' | 'wallId'>>;
 export function updateOpening(plan: Plan, id: Id, patch: OpeningPatch): Plan {
   const current = plan.openings[id];
   if (!current) return plan;
-  const wall = getWall(plan, current.wallId);
+  let wall = getWall(plan, current.wallId);
   const merged = { ...current, ...patch };
+  // A taller opening lifts the wall to fit it, so the height is never silently capped.
+  const needed = Math.min(20, merged.sill + merged.height);
+  let walls = plan.walls;
+  if (patch.height !== undefined && needed > wall.height) {
+    wall = { ...wall, height: needed };
+    walls = { ...plan.walls, [wall.id]: wall };
+  }
   const len = wallLength(plan, wall);
   const width = Math.max(0.2, Math.min(merged.width, len - 0.1, LIMITS.openingSize));
   const height = Math.max(0.2, Math.min(merged.height, wall.height));
@@ -68,7 +75,7 @@ export function updateOpening(plan: Plan, id: Id, patch: OpeningPatch): Plan {
   const openAngle = Math.max(0, Math.min(180, merged.openAngle));
   const { rollerBox, ...rest } = merged;
   const next: Opening = { ...rest, ...(rollerBox === false ? { rollerBox: false } : {}), width, height, sill, openAngle, offset: clampOffset(len, width, merged.offset) };
-  return { ...plan, openings: { ...plan.openings, [id]: next } };
+  return { ...plan, walls, openings: { ...plan.openings, [id]: next } };
 }
 
 export function deleteOpening(plan: Plan, id: Id): Plan {
