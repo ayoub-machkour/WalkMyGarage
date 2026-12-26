@@ -1,9 +1,10 @@
 import { isSolid } from '../catalog/catalog';
 import { itemCorners } from '../model/items';
-import type { Plan, Vec2 } from '../model/types';
+import { wallEnds } from '../model/queries';
+import type { Opening, Plan, Vec2 } from '../model/types';
 import { findRooms } from './rooms';
-import { wallPieces } from './wallPieces';
-import { add, centroid, distance, normalize, pointInPolygon, projectOnSegment, scale, sub } from './vec';
+import { openingFrame, wallPieces } from './wallPieces';
+import { add, centroid, distance, dot, normalize, pointInPolygon, projectOnSegment, scale, sub } from './vec';
 
 /** Body radius of the walker, in metres (shoulder width about 44 cm). */
 export const WALK_RADIUS = 0.22;
@@ -98,15 +99,50 @@ export interface WalkStart {
   yaw: number;
 }
 
-/** Start in the middle of the biggest room (or of the plan), on a free spot, facing north. */
+/** How far inside the entrance the walker starts. */
+const ENTRANCE_DEPTH = 1.3;
+
+/**
+ * The street entrance: on the wall with the most garage-door width (or, without garage doors,
+ * door width), the opening nearest the middle of that wall.
+ */
+function frontEntrance(plan: Plan): Opening | null {
+  const all = Object.values(plan.openings).filter((o) => o.kind === 'shutter' || o.kind === 'door');
+  const kind = all.some((o) => o.kind === 'shutter') ? 'shutter' : 'door';
+  const byWall = new Map<string, Opening[]>();
+  for (const o of all.filter((o) => o.kind === kind)) byWall.set(o.wallId, [...(byWall.get(o.wallId) ?? []), o]);
+  let best: Opening[] = [];
+  let bestWidth = 0;
+  for (const list of byWall.values()) {
+    const width = list.reduce((sum, o) => sum + o.width, 0);
+    if (width > bestWidth) [best, bestWidth] = [list, width];
+  }
+  if (best.length === 0) return null;
+  const wall = plan.walls[best[0]!.wallId]!;
+  const { a, b } = wallEnds(plan, wall);
+  const middle = distance(a, b) / 2;
+  return best.sort((p, q) => Math.abs(p.offset - middle) - Math.abs(q.offset - middle))[0]!;
+}
+
+/**
+ * Start just inside the front entrance, facing into the building; without an entrance,
+ * in the middle of the biggest room. Always on a free spot.
+ */
 export function walkStart(plan: Plan): WalkStart {
-  const biggest = findRooms(plan).sort((a, b) => b.area - a.area)[0];
   const nodes = Object.values(plan.nodes);
-  const centre = biggest
-    ? biggest.center
-    : nodes.length
-      ? { x: nodes.reduce((s, n) => s + n.x, 0) / nodes.length, y: nodes.reduce((s, n) => s + n.y, 0) / nodes.length }
-      : { x: 0, y: 0 };
+  const middle = nodes.length
+    ? { x: nodes.reduce((s, n) => s + n.x, 0) / nodes.length, y: nodes.reduce((s, n) => s + n.y, 0) / nodes.length }
+    : { x: 0, y: 0 };
+  const entrance = frontEntrance(plan);
+  if (entrance) {
+    const { center, normal } = openingFrame(plan, entrance);
+    const inward = dot(normal, sub(middle, center)) >= 0 ? normal : scale(normal, -1);
+    const at = add(center, scale(inward, ENTRANCE_DEPTH));
+    const free = resolveMove(walkObstacles(plan), at, at);
+    return { x: free.x, y: free.y, yaw: Math.atan2(inward.x, -inward.y) };
+  }
+  const biggest = findRooms(plan).sort((a, b) => b.area - a.area)[0];
+  const centre = biggest ? biggest.center : middle;
   const free = resolveMove(walkObstacles(plan), centre, centre);
   return { x: free.x, y: free.y, yaw: 0 };
 }

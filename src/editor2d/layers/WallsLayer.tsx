@@ -37,14 +37,23 @@ export function WallsLayer({ vp, plan, geometry, selectedWalls, hoveredWall }: P
       ))}
       {geometry.walls.map((w) => {
         const height = plan.walls[w.id]!.height;
+        const base = plan.walls[w.id]!.elevation ?? 0;
         const selected = selectedWalls.has(w.id);
         const color = selected ? palette.wallSelected : palette.wall2d;
         return (
           <g key={w.id} data-wall={w.id} opacity={w.id === hoveredWall && !selected ? 0.82 : 1}>
             {w.pieces
-              .filter((p) => p.z0 === 0 && p.z1 === height)
+              .filter((p) => p.z0 === base && p.z1 === height)
               .map((p, i) => (
-                <polygon key={i} points={points(vp, p.polygon)} fill={color} stroke={color} strokeWidth={0.5} />
+                <polygon
+                  key={i}
+                  points={points(vp, p.polygon)}
+                  fill={color}
+                  fillOpacity={base > 0 ? 0.45 : 1}
+                  stroke={color}
+                  strokeWidth={base > 0 ? 1 : 0.5}
+                  strokeDasharray={base > 0 ? '5 3' : undefined}
+                />
               ))}
             {plan.walls[w.id]!.locked && <LockMark vp={vp} plan={plan} id={w.id} />}
           </g>

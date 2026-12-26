@@ -57,4 +57,17 @@ describe('walking', () => {
     expect(clear.y).toBeCloseTo(start.y);
     expect(Math.hypot(start.x - 5, start.y - 4)).toBeGreaterThan(0.3);
   });
+
+  it('starts just inside the front garage door, facing into the building', () => {
+    // A 10 x 8 room whose south wall (y = 8) holds the garage door: the front.
+    const plan = room();
+    const south = wallAt(plan, (a, b) => a.y === 8 && b.y === 8);
+    const withDoor = addOpening(plan, south.id, 'shutter', 5);
+    const start = walkStart(withDoor);
+    expect(start.y).toBeGreaterThan(5.5);
+    expect(start.y).toBeLessThan(8);
+    expect(Math.abs(start.x - 5)).toBeLessThan(1);
+    // Facing north (yaw 0), up the plan and into the room.
+    expect(Math.abs(Math.atan2(Math.sin(start.yaw), Math.cos(start.yaw)))).toBeLessThan(0.01);
+  });
 });

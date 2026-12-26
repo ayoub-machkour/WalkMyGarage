@@ -38,6 +38,15 @@ export function WallPanel({ id }: { id: Id }) {
       </div>
       <NumberField label="Thickness" value={wall.thickness} min={0.05} max={2} disabled={wall.locked} onCommit={(v) => apply((p) => updateWall(p, id, { thickness: v }))} />
       <NumberField label="Height" value={wall.height} min={0.3} max={20} disabled={wall.locked} onCommit={(v) => apply((p) => updateWall(p, id, { height: v }))} />
+      <NumberField
+        label="Above floor"
+        value={wall.elevation ?? 0}
+        min={0}
+        max={wall.height - 0.1}
+        disabled={wall.locked}
+        onCommit={(v) => apply((p) => updateWall(p, id, { elevation: v }))}
+      />
+      <p className="muted hint">The top stays at the height above. Raise the bottom to leave an open passage under the wall, no door needed.</p>
       <div className="field-group-title">Finish</div>
       <SurfacePicker
         value={wall.surface}

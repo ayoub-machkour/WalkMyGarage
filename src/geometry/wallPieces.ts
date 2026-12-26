@@ -32,6 +32,7 @@ export function wallPieces(plan: Plan, wall: Wall): Prism[] {
     z1,
   });
 
+  const base = wall.elevation ?? 0;
   const start = Math.min(left.from, right.from);
   const end = Math.max(left.to, right.to);
   const pieces: Prism[] = [];
@@ -39,13 +40,13 @@ export function wallPieces(plan: Plan, wall: Wall): Prism[] {
   for (const o of openingsOnWall(plan, wall.id)) {
     const s0 = o.offset - o.width / 2;
     const s1 = o.offset + o.width / 2;
-    if (s0 > cursor) pieces.push(slab(cursor, s0, 0, wall.height));
-    if (o.sill > 0) pieces.push(slab(s0, s1, 0, o.sill));
+    if (s0 > cursor) pieces.push(slab(cursor, s0, base, wall.height));
+    if (o.sill > base) pieces.push(slab(s0, s1, base, o.sill));
     const head = o.sill + o.height;
-    if (head < wall.height) pieces.push(slab(s0, s1, head, wall.height));
+    if (head < wall.height) pieces.push(slab(s0, s1, Math.max(head, base), wall.height));
     cursor = Math.max(cursor, s1);
   }
-  if (end > cursor) pieces.push(slab(cursor, end, 0, wall.height));
+  if (end > cursor) pieces.push(slab(cursor, end, base, wall.height));
   return pieces;
 }
 

@@ -28,6 +28,13 @@ export function WallGroupPanel({ ids }: { ids: readonly Id[] }) {
       <p className="muted hint">Shift-click a wall to add or remove it. Changes apply to every selected wall.</p>
       <NumberField label="Thickness" value={first.thickness} min={0.05} max={2} onCommit={(v) => apply(each(ids, (p, id) => updateWall(p, id, { thickness: v })))} />
       <NumberField label="Height" value={first.height} min={0.3} max={20} onCommit={(v) => apply(each(ids, (p, id) => updateWall(p, id, { height: v })))} />
+      <NumberField
+        label="Above floor"
+        value={first.elevation ?? 0}
+        min={0}
+        max={first.height - 0.1}
+        onCommit={(v) => apply(each(ids, (p, id) => updateWall(p, id, { elevation: v })))}
+      />
       <label className="check">
         <input
           type="checkbox"

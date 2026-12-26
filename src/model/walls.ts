@@ -178,14 +178,17 @@ export function deleteWall(plan: Plan, wallId: Id): Plan {
   return dropOrphanNodes({ ...plan, walls, openings });
 }
 
-export type WallPatch = Partial<Pick<Wall, 'thickness' | 'height'>>;
+export type WallPatch = Partial<Pick<Wall, 'thickness' | 'height' | 'elevation'>>;
 
 export function updateWall(plan: Plan, wallId: Id, patch: WallPatch): Plan {
   const wall = getWall(plan, wallId);
   if (wall.locked) return plan;
   const thickness = Math.max(0.05, Math.min(2, patch.thickness ?? wall.thickness));
   const height = Math.max(0.3, Math.min(20, patch.height ?? wall.height));
-  const walls = { ...plan.walls, [wallId]: { ...wall, thickness, height } };
+  // The bottom is raised from the floor; the top stays at `height`, and some wall must remain.
+  const raised = Math.max(0, Math.min(height - 0.1, patch.elevation ?? wall.elevation ?? 0));
+  const { elevation: _old, ...rest } = wall;
+  const walls = { ...plan.walls, [wallId]: { ...rest, thickness, height, ...(raised > 0 ? { elevation: raised } : {}) } };
   const openings: Record<Id, Opening> = {};
   for (const o of Object.values(plan.openings)) {
     if (o.wallId !== wallId) openings[o.id] = o;

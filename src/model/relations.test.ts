@@ -97,3 +97,23 @@ describe('fixed walls', () => {
     expect(moveNode(free, node, { x: 9, y: 9 })).not.toBe(free);
   });
 });
+
+describe('raised walls', () => {
+  it('keeps the top fixed, leaves room under the wall and survives the file format', async () => {
+    const { updateWall } = await import('./walls');
+    const { wallPieces } = await import('../geometry/wallPieces');
+    const { plan, a } = twoWalls();
+    const top = plan.walls[a]!.height;
+    const raised = updateWall(plan, a, { elevation: 2.2 });
+    expect(raised.walls[a]!.height).toBe(top);
+    expect(raised.walls[a]!.elevation).toBe(2.2);
+    for (const piece of wallPieces(raised, raised.walls[a]!)) {
+      expect(piece.z0).toBeCloseTo(2.2);
+      expect(piece.z1).toBeCloseTo(top);
+    }
+    expect(parsePlan(serializePlan(raised)).walls[a]!.elevation).toBe(2.2);
+    // Back to the floor drops the field; the bottom can never reach the top.
+    expect(updateWall(raised, a, { elevation: 0 }).walls[a]!.elevation).toBeUndefined();
+    expect(updateWall(plan, a, { elevation: 99 }).walls[a]!.elevation).toBeCloseTo(top - 0.1);
+  });
+});

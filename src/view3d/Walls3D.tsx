@@ -35,7 +35,7 @@ function WallMesh({ plan, wall, selected, onSelect }: WallMeshProps) {
 function Hubs({ geometry, surface }: { geometry: PlanGeometry; surface: Surface }) {
   const triangles = useMemo(() => {
     const out: number[] = [];
-    for (const hub of geometry.hubs) prismTriangles({ polygon: hub.polygon, z0: 0, z1: hub.height }, out);
+    for (const hub of geometry.hubs) prismTriangles({ polygon: hub.polygon, z0: hub.base, z1: hub.height }, out);
     return out;
   }, [geometry.hubs]);
   const mesh = useTriangles(triangles);

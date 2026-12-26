@@ -24,6 +24,8 @@ export interface Wall {
   readonly b: Id;
   readonly thickness: number;
   readonly height: number;
+  /** Distance from the floor to the bottom of the wall (0 = standing on the floor); the top stays at `height`. */
+  readonly elevation?: number;
   /** Own material; walls without one use the plan's wall material and colour. */
   readonly surface?: Surface;
   /** Fixed: cannot be moved, resized, rewired or deleted until unlocked. */

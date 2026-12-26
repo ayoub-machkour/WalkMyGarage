@@ -104,6 +104,8 @@ export function convexHull(points: readonly Vec2[]): Vec2[] {
 export interface JunctionHub {
   nodeId: Id;
   polygon: Vec2[];
+  /** Bottom and top of the filler: it follows the lowest bottom and the highest top of the walls meeting there. */
+  base: number;
   height: number;
 }
 
@@ -119,7 +121,7 @@ export function junctionHubs(plan: Plan): JunctionHub[] {
       if (wall.a === node.id) pts.push(fp.aLeft, fp.aRight);
       else pts.push(fp.bLeft, fp.bRight);
     }
-    hubs.push({ nodeId: node.id, polygon: convexHull(pts), height: Math.max(...walls.map((w) => w.height)) });
+    hubs.push({ nodeId: node.id, polygon: convexHull(pts), base: Math.min(...walls.map((w) => w.elevation ?? 0)), height: Math.max(...walls.map((w) => w.height)) });
   }
   return hubs;
 }
