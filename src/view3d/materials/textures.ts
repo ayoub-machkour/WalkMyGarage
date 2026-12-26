@@ -1,5 +1,6 @@
 import { CanvasTexture, RepeatWrapping, SRGBColorSpace, type Texture } from 'three';
 import type { FloorFinish } from '../../model/finishes';
+import type { PhotoId } from './photo';
 
 interface Spec {
   /** Real-world size covered by one texture image, in metres. */
@@ -116,7 +117,7 @@ const WHITE: [number, number, number] = [40, 30, 92];
 const COBALT: [number, number, number] = [206, 80, 34];
 
 /** Everything drawn with UVs in metres: floors, walls and large surfaces. */
-export type TextureKind = FloorFinish | 'plaster' | 'brick';
+export type TextureKind = Exclude<FloorFinish, PhotoId> | 'plaster' | 'brick';
 
 const SPECS: Record<TextureKind, Spec> = {
   oak: {
@@ -404,6 +405,9 @@ export function surfaceTexture(kind: SurfaceKind): Texture | null {
 }
 
 export const FINISH_ROUGHNESS: Record<FloorFinish, number> = {
+  'terrazzo-rose': 1,
+  'terrazzo-dark': 1,
+  slate: 1,
   oak: 0.55,
   stone: 0.6,
   terrazzo: 0.35,

@@ -78,6 +78,11 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
   checkbox in the sink's panel, so you can design a counter around its sink.
 - **Above floor:** set a wall's height (say 2 m), then lift it with Above floor. The whole
   wall moves up and keeps its height, so you can leave a walkway under it without a door.
+- **Photo textures:** black slate tiles, two terrazzos and poplar bark have real photo maps
+  (colour, normal, roughness) in `public/textures/<name>/`. Pick them as a material or, for
+  slate and terrazzo, as a room floor. The full-size downloads are kept in `assets-src/`
+  (git-ignored). To add a set, resize it to 1024 px as `color.jpg`, `normal.jpg` and
+  `roughness.jpg`, then add it to `PHOTOS` in `src/view3d/materials/photo.ts`.
 - **Building base:** in the plan settings, "Building base (ground slab)" puts the whole shop
   on a slab. Set its thickness and how far it extends past the walls on the left, right, top
   and bottom, and its colour. Its top is the floor level.

@@ -20,6 +20,8 @@ export function SurfaceMaterial({ surface, highlight = false }: { surface: Surfa
     key: `${surface.material}-${cut.length}`,
     color: look.color,
     map: look.map,
+    normalMap: look.normalMap ?? null,
+    roughnessMap: look.roughnessMap ?? null,
     roughness: look.roughness,
     metalness: look.metalness,
     transparent: seeThrough,
@@ -46,6 +48,8 @@ export function lookMaterial(look: Look): MeshStandardMaterial {
   const params = {
     color: look.color,
     map: look.map,
+    normalMap: look.normalMap ?? null,
+    roughnessMap: look.roughnessMap ?? null,
     roughness: look.roughness,
     metalness: look.metalness,
     transparent: seeThrough,

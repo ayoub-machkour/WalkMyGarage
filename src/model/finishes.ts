@@ -7,6 +7,9 @@ export type FloorFinish =
   | 'stone'
   | 'marble'
   | 'terrazzo'
+  | 'terrazzo-rose'
+  | 'terrazzo-dark'
+  | 'slate'
   | 'concrete'
   | 'epoxy'
   | 'zellige'
@@ -23,6 +26,9 @@ export const FLOOR_FINISHES: { id: FloorFinish; label: string }[] = [
   { id: 'stone', label: 'Beige stone tiles' },
   { id: 'marble', label: 'White marble slabs' },
   { id: 'terrazzo', label: 'Terrazzo' },
+  { id: 'terrazzo-rose', label: 'Terrazzo, rose chips (photo)' },
+  { id: 'terrazzo-dark', label: 'Terrazzo, dark large chips (photo)' },
+  { id: 'slate', label: 'Black slate tiles (photo)' },
   { id: 'concrete', label: 'Polished concrete' },
   { id: 'epoxy', label: 'Grey epoxy resin' },
   { id: 'zellige', label: 'Zellige, red and indigo squares' },

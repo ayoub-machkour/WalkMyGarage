@@ -1,5 +1,6 @@
 import type { Texture } from 'three';
 import { isGlass, materialInfo, type MaterialId, type Surface } from '../../model/materials';
+import { photoMaps, type PhotoId } from './photo';
 import { finishTexture, surfaceTexture } from './textures';
 
 /** Everything a renderer needs to draw a surface. */
@@ -8,6 +9,8 @@ export interface Look {
   roughness: number;
   metalness: number;
   map: Texture | null;
+  normalMap?: Texture | null;
+  roughnessMap?: Texture | null;
   /** 1 is opaque; glass is below 1 and drawn see-through. */
   opacity: number;
   /** Clear lacquer layer (glass, polished stone). */
@@ -20,6 +23,8 @@ interface Recipe {
   opacity?: number;
   clearcoat?: number;
   texture?: () => Texture | null;
+  /** A photographic material: colour, normal and roughness maps. */
+  photo?: PhotoId;
 }
 
 const RECIPES: Record<MaterialId, Recipe> = {
@@ -30,6 +35,10 @@ const RECIPES: Record<MaterialId, Recipe> = {
   stone: { roughness: 0.6, texture: () => finishTexture('stone') },
   marble: { roughness: 0.15, clearcoat: 0.6, texture: () => surfaceTexture('marble') },
   terrazzo: { roughness: 0.35, clearcoat: 0.3, texture: () => finishTexture('terrazzo') },
+  'terrazzo-rose': { roughness: 1, clearcoat: 0.15, photo: 'terrazzo-rose' },
+  'terrazzo-dark': { roughness: 1, clearcoat: 0.15, photo: 'terrazzo-dark' },
+  slate: { roughness: 1, photo: 'slate' },
+  bark: { roughness: 1, photo: 'bark' },
   zellige: { roughness: 0.2, clearcoat: 0.5, texture: () => finishTexture('zellige') },
   terracotta: { roughness: 0.8, texture: () => finishTexture('terracotta') },
   oak: { roughness: 0.55, texture: () => finishTexture('oak') },
@@ -51,13 +60,16 @@ const RECIPES: Record<MaterialId, Recipe> = {
  */
 export function surfaceLook(surface: Surface): Look {
   const recipe = RECIPES[surface.material];
-  const map = recipe.texture?.() ?? null;
+  const photo = recipe.photo ? photoMaps(recipe.photo) : null;
+  const map = photo?.map ?? recipe.texture?.() ?? null;
   const natural = materialInfo(surface.material).base;
   return {
     color: surface.color ?? (map ? '#ffffff' : natural),
     roughness: recipe.roughness,
     metalness: recipe.metalness ?? 0,
     map,
+    normalMap: photo?.normalMap ?? null,
+    roughnessMap: photo?.roughnessMap ?? null,
     opacity: isGlass(surface.material) ? (recipe.opacity ?? 0.2) : 1,
     clearcoat: recipe.clearcoat ?? 0,
   };

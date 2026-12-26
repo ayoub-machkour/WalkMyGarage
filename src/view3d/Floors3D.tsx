@@ -4,6 +4,7 @@ import { floorOf, type FloorFinish } from '../model/finishes';
 import type { Plan } from '../model/types';
 import { palette } from '../ui/theme';
 import { selectOnClick } from './selectOnClick';
+import { isPhotoId, photoMaps } from './materials/photo';
 import { FINISH_ROUGHNESS, finishTexture } from './materials/textures';
 import { slabTriangles } from './polygonSlab';
 import { useTriangles } from './useTriangles';
@@ -20,11 +21,15 @@ interface FloorProps {
 function Floor({ room, finish, selected, onSelect }: FloorProps) {
   const triangles = useMemo(() => slabTriangles(room.inner, 0, FLOOR_THICKNESS), [room.inner]);
   const geometry = useTriangles(triangles);
-  const map = finishTexture(finish);
+  const photo = isPhotoId(finish) ? photoMaps(finish) : null;
+  const map = isPhotoId(finish) ? photo?.map ?? null : finishTexture(finish);
   return (
     <mesh geometry={geometry} receiveShadow onClick={selectOnClick(() => onSelect(room.key))}>
       <meshStandardMaterial
+        key={finish}
         map={map}
+        normalMap={photo?.normalMap}
+        roughnessMap={photo?.roughnessMap}
         color={map ? '#ffffff' : palette.floor}
         roughness={FINISH_ROUGHNESS[finish]}
         emissive={selected ? palette.accent : '#000000'}

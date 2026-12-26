@@ -7,6 +7,10 @@ export type MaterialId =
   | 'stone'
   | 'marble'
   | 'terrazzo'
+  | 'terrazzo-rose'
+  | 'terrazzo-dark'
+  | 'slate'
+  | 'bark'
   | 'zellige'
   | 'terracotta'
   | 'oak'
@@ -43,6 +47,10 @@ export const MATERIALS: readonly MaterialInfo[] = [
   { id: 'stone', label: 'Stone', group: 'Stone & tiles', base: '#d9cbb6' },
   { id: 'marble', label: 'Marble', group: 'Stone & tiles', base: '#f3f1ec' },
   { id: 'terrazzo', label: 'Terrazzo', group: 'Stone & tiles', base: '#eee7dc' },
+  { id: 'terrazzo-rose', label: 'Terrazzo, rose chips', group: 'Stone & tiles', base: '#e6d3cb' },
+  { id: 'terrazzo-dark', label: 'Terrazzo, dark large chips', group: 'Stone & tiles', base: '#3a3a3c' },
+  { id: 'slate', label: 'Black slate tiles', group: 'Stone & tiles', base: '#3b3d40' },
+  { id: 'bark', label: 'Poplar bark', group: 'Wood', base: '#6f665a' },
   { id: 'zellige', label: 'Zellige tiles', group: 'Stone & tiles', base: '#a32a33' },
   { id: 'terracotta', label: 'Terracotta', group: 'Stone & tiles', base: '#c2673f' },
   { id: 'oak', label: 'Oak', group: 'Wood', base: '#d6ab7c' },
