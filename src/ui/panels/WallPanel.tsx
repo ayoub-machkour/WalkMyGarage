@@ -4,6 +4,7 @@ import { setWallLength } from '../../model/stretch';
 import type { Id } from '../../model/types';
 import { setAllWallsSurface, setWallSurface, wallSurface } from '../../model/surfaces';
 import { deleteWall, updateWall } from '../../model/walls';
+import { setWallsLocked } from '../../model/locks';
 import { usePlanStore } from '../../store/planStore';
 import { NumberField } from '../NumberField';
 import { SurfacePicker } from '../SurfacePicker';
@@ -16,15 +17,27 @@ export function WallPanel({ id }: { id: Id }) {
   const wall = plan.walls[id];
   if (!wall) return null;
   return (
-    <Section title="Wall" actions={<button className="link danger" onClick={() => apply((p) => deleteWall(p, id))}>Delete</button>}>
-      <NumberField label="Length" value={wallLength(plan, wall)} min={0.1} onCommit={(v) => apply((p) => setWallLength(p, id, v, fixed))} />
+    <Section
+      title="Wall"
+      actions={
+        <button className="link danger" disabled={wall.locked} onClick={() => apply((p) => deleteWall(p, id))}>
+          Delete
+        </button>
+      }
+    >
+      <p className="muted hint">Shift-click a second wall to make them parallel, perpendicular or equal.</p>
+      <label className="check">
+        <input type="checkbox" checked={wall.locked === true} onChange={(e) => apply((p) => setWallsLocked(p, [id], e.target.checked))} />
+        Fixed (never moves or changes)
+      </label>
+      <NumberField label="Length" value={wallLength(plan, wall)} min={0.1} disabled={wall.locked} onCommit={(v) => apply((p) => setWallLength(p, id, v, fixed))} />
       <div className="segmented" role="radiogroup" aria-label="Keep fixed">
         <span className="field-label">Keep fixed</span>
         <button className={fixed === 'a' ? 'on' : ''} onClick={() => setFixed('a')}>Start</button>
         <button className={fixed === 'b' ? 'on' : ''} onClick={() => setFixed('b')}>End</button>
       </div>
-      <NumberField label="Thickness" value={wall.thickness} min={0.05} max={2} onCommit={(v) => apply((p) => updateWall(p, id, { thickness: v }))} />
-      <NumberField label="Height" value={wall.height} min={0.3} max={20} onCommit={(v) => apply((p) => updateWall(p, id, { height: v }))} />
+      <NumberField label="Thickness" value={wall.thickness} min={0.05} max={2} disabled={wall.locked} onCommit={(v) => apply((p) => updateWall(p, id, { thickness: v }))} />
+      <NumberField label="Height" value={wall.height} min={0.3} max={20} disabled={wall.locked} onCommit={(v) => apply((p) => updateWall(p, id, { height: v }))} />
       <div className="field-group-title">Finish</div>
       <SurfacePicker
         value={wall.surface}

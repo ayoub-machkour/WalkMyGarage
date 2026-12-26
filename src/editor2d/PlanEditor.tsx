@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { itemClearances, setClearance } from '../geometry/clearance';
 import { itemSizeLines } from '../geometry/itemSize';
-import { updateItem } from '../model/items';
+import { resizeItem } from '../model/items';
 import { derivePlanGeometry } from '../geometry/derive';
 import { distance } from '../geometry/vec';
 import { setWallLength } from '../model/stretch';
@@ -9,9 +9,11 @@ import { selectedIds, usePlanStore } from '../store/planStore';
 import { calibrateUnderlay } from '../model/underlay';
 import { useEditorStore } from './editorStore';
 import { TOOL_HINTS } from './hints';
+import { RelationPopup } from './RelationPopup';
 import { EmptyState } from './EmptyState';
 import { InlineInput } from './InlineInput';
 import { ClearanceLayer, clearanceLabelAt, GuidesLayer } from './layers/ClearanceLayer';
+import { MeasureLayer, measureSummary } from './layers/MeasureLayer';
 import { ItemSizeLayer, sizeLabelAt } from './layers/ItemSizeLayer';
 import { DimensionsLayer, dimensionLine } from './layers/DimensionsLayer';
 import { DraftLayer } from './layers/DraftLayer';
@@ -29,10 +31,26 @@ import { createTool } from './tools';
 import { usePointerRouting } from './usePointerRouting';
 import { registerSnapshotSource } from '../ui/snapshot';
 import { svgToPng } from './svgToPng';
-import { boundsOf, fitBounds, toScreen } from './viewport';
+import type { Vec2 } from '../model/types';
+import { boundsOf, fitBounds, toScreen, type Viewport } from './viewport';
 
 function isTyping(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT');
+}
+
+function MarqueeRect({ vp, a, b }: { vp: Viewport; a: Vec2; b: Vec2 }) {
+  const p = toScreen(vp, a);
+  const q = toScreen(vp, b);
+  return (
+    <rect
+      className="marquee"
+      x={Math.min(p.x, q.x)}
+      y={Math.min(p.y, q.y)}
+      width={Math.abs(p.x - q.x)}
+      height={Math.abs(p.y - q.y)}
+      pointerEvents="none"
+    />
+  );
 }
 
 export function PlanEditor() {
@@ -152,6 +170,8 @@ export function PlanEditor() {
         <ClearanceLayer vp={vp} clearances={clearances} onEdit={(side) => editor.patch({ editingClearance: side })} />
         <ItemSizeLayer vp={vp} lines={sizeLines} onEdit={(side) => editor.patch({ editingSize: side })} />
         <GuidesLayer vp={vp} guides={editor.guides} />
+        {tool === 'measure' && <MeasureLayer vp={vp} plan={plan} first={editor.measure.first} second={editor.measure.second} />}
+        {editor.marquee && <MarqueeRect vp={vp} a={editor.marquee.a} b={editor.marquee.b} />}
         {tool === 'select' && (
           <HandlesLayer
             vp={vp}
@@ -207,7 +227,7 @@ export function PlanEditor() {
           at={sizeLabelAt(vp, editingSize)}
           initial={editingSize.value}
           onCommit={(value) => {
-            apply((p) => updateItem(p, selectedItem.id, { [editingSize.side]: value }));
+            apply((p) => resizeItem(p, selectedItem.id, { [editingSize.side]: value }, editor.anchor));
             editor.patch({ editingSize: null });
           }}
           onCancel={() => editor.patch({ editingSize: null })}
@@ -227,6 +247,18 @@ export function PlanEditor() {
           }}
           onCancel={() => editor.patch({ calibration: [] })}
         />
+      )}
+
+      {tool === 'select' && selection?.kind === 'wall' && group.length === 1 && (
+        <RelationPopup first={selection.id} second={group[0]!} />
+      )}
+
+      {tool === 'measure' && editor.measure.first && editor.measure.second && (
+        <div className="measure-hud" role="status" aria-label="Measurement">
+          {(measureSummary(plan, editor.measure.first, editor.measure.second) ?? ['These are gone']).map((line, i) => (
+            <div key={line} className={i === 0 ? 'measure-title' : ''}>{line}</div>
+          ))}
+        </div>
       )}
 
       {editor.notice && <div className="canvas-notice">{editor.notice}</div>}

@@ -1,3 +1,4 @@
+import { keepLocks } from './locks';
 import { add, cross, distance, dot, scale, sub } from '../geometry/vec';
 import { newId } from './ids';
 import { offsetOf, reclampOpenings } from './openings';
@@ -116,7 +117,7 @@ export function addWall(
 
 export function moveNode(plan: Plan, nodeId: Id, p: Vec2): Plan {
   const node = getNode(plan, nodeId);
-  return reclampOpenings({ ...plan, nodes: { ...plan.nodes, [nodeId]: { ...node, x: p.x, y: p.y } } });
+  return keepLocks(plan, reclampOpenings({ ...plan, nodes: { ...plan.nodes, [nodeId]: { ...node, x: p.x, y: p.y } } }));
 }
 
 export function moveNodes(plan: Plan, nodeIds: Iterable<Id>, delta: Vec2): Plan {
@@ -125,7 +126,7 @@ export function moveNodes(plan: Plan, nodeIds: Iterable<Id>, delta: Vec2): Plan 
     const node = nodes[id];
     if (node) nodes[id] = { ...node, x: node.x + delta.x, y: node.y + delta.y };
   }
-  return reclampOpenings({ ...plan, nodes });
+  return keepLocks(plan, reclampOpenings({ ...plan, nodes }));
 }
 
 /** Replace node `from` by node `into`, dropping walls that collapse or duplicate. */
@@ -149,7 +150,7 @@ export function mergeNodes(plan: Plan, from: Id, into: Id): Plan {
   const openings = Object.fromEntries(
     Object.entries(plan.openings).filter(([, o]) => !removed.has(o.wallId)),
   );
-  return reclampOpenings({ ...plan, nodes, walls, openings });
+  return keepLocks(plan, reclampOpenings({ ...plan, nodes, walls, openings }));
 }
 
 /** Merge a node into any other node sitting on top of it. */
@@ -171,7 +172,7 @@ function dropOrphanNodes(plan: Plan): Plan {
 }
 
 export function deleteWall(plan: Plan, wallId: Id): Plan {
-  if (!plan.walls[wallId]) return plan;
+  if (!plan.walls[wallId] || plan.walls[wallId]!.locked) return plan;
   const { [wallId]: _gone, ...walls } = plan.walls;
   const openings = Object.fromEntries(Object.entries(plan.openings).filter(([, o]) => o.wallId !== wallId));
   return dropOrphanNodes({ ...plan, walls, openings });
@@ -181,6 +182,7 @@ export type WallPatch = Partial<Pick<Wall, 'thickness' | 'height'>>;
 
 export function updateWall(plan: Plan, wallId: Id, patch: WallPatch): Plan {
   const wall = getWall(plan, wallId);
+  if (wall.locked) return plan;
   const thickness = Math.max(0.05, Math.min(2, patch.thickness ?? wall.thickness));
   const height = Math.max(0.3, Math.min(20, patch.height ?? wall.height));
   const walls = { ...plan.walls, [wallId]: { ...wall, thickness, height } };

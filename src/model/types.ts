@@ -26,6 +26,8 @@ export interface Wall {
   readonly height: number;
   /** Own material; walls without one use the plan's wall material and colour. */
   readonly surface?: Surface;
+  /** Fixed: cannot be moved, resized, rewired or deleted until unlocked. */
+  readonly locked?: boolean;
 }
 
 export type ShutterInfill = 'none' | 'glass' | 'door';

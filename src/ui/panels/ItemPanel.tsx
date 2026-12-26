@@ -3,7 +3,7 @@ import { catalogEntry } from '../../catalog/catalog';
 import { useEditorStore } from '../../editor2d/editorStore';
 import { itemClearances, setClearance, type Side } from '../../geometry/clearance';
 import { ITEM_PAINT } from '../../model/defaults';
-import { deleteItem, duplicateItem, rotateItem, updateItem, type ItemPatch } from '../../model/items';
+import { deleteItem, duplicateItem, resizeItem, rotateItem, updateItem, type Grow, type ItemPatch } from '../../model/items';
 import { MAX_STEPS, MIN_STEPS, setRiser, setStepCount, setTread, stepCount, stepSize } from '../../model/stairs';
 import { setItemSurface } from '../../model/surfaces';
 import type { Id } from '../../model/types';
@@ -23,6 +23,7 @@ export function ItemPanel({ id }: { id: Id }) {
   const apply = usePlanStore((s) => s.apply);
   const select = usePlanStore((s) => s.select);
   const extrude = useEditorStore((s) => s.extrudeItem);
+  const anchor = useEditorStore((s) => s.anchor);
   // The height field has focused itself (child effects run first); later visits leave focus alone.
   useEffect(() => {
     if (extrude) useEditorStore.getState().patch({ extrudeItem: null });
@@ -62,16 +63,19 @@ export function ItemPanel({ id }: { id: Id }) {
       <NumberField label="Rotation" unit="°" digits={0} value={toDeg(item.rotation)} onCommit={(v) => set({ rotation: toRad(((v % 360) + 360) % 360) })} />
       <div className="field-group-title">Size</div>
       <p className="muted size-note">
-        Width runs left to right, depth front to back, as drawn in 2D (the sizes show on the plan: double-click one to type it).
+        Width runs left to right, depth front to back, as drawn in 2D (the sizes show on the plan: double-click one to type it). Pick which side grows before you type a size.
       </p>
-      <NumberField label="Width" value={item.width} min={0.02} onCommit={(width) => set({ width })} />
-      <NumberField label="Depth" value={item.depth} min={0.02} onCommit={(depth) => set({ depth })} />
+      <GrowPicker axis="width" labels={['Left', 'Both', 'Right']} />
+      <NumberField label="Width" value={item.width} min={0.02} onCommit={(width) => apply((p) => resizeItem(p, id, { width }, anchor))} />
+      <GrowPicker axis="depth" labels={['Back', 'Both', 'Front']} />
+      <NumberField label="Depth" value={item.depth} min={0.02} onCommit={(depth) => apply((p) => resizeItem(p, id, { depth }, anchor))} />
+      <GrowPicker axis="height" labels={['Down', 'Both', 'Up']} />
       <NumberField
         label={item.type === 'block' ? 'Height (extrude)' : 'Height'}
         value={item.height}
         min={0.01}
         autoFocus={extrude === id}
-        onCommit={(height) => set({ height })}
+        onCommit={(height) => apply((p) => resizeItem(p, id, { height }, anchor))}
       />
       <NumberField label="Above floor" value={item.elevation} min={0} onCommit={(elevation) => set({ elevation })} />
       {item.type === 'stairs' && <StairsControls id={id} />}
@@ -87,6 +91,25 @@ export function ItemPanel({ id }: { id: Id }) {
         onChange={(s) => apply((p) => setItemSurface(p, id, s))}
       />
     </Section>
+  );
+}
+
+const GROW: Grow[] = ['start', 'both', 'end'];
+
+/** Choose which side of the object stays put when this size changes: one side, or both. */
+function GrowPicker({ axis, labels }: { axis: 'width' | 'depth' | 'height'; labels: [string, string, string] }) {
+  const anchor = useEditorStore((s) => s.anchor);
+  const patch = useEditorStore((s) => s.patch);
+  const name = axis[0]!.toUpperCase() + axis.slice(1);
+  return (
+    <div className="segmented grow-picker" role="radiogroup" aria-label={`${name} grows`}>
+      <span className="field-label">{name} grows</span>
+      {GROW.map((g, i) => (
+        <button key={g} className={anchor[axis] === g ? 'on' : ''} onClick={() => patch({ anchor: { ...anchor, [axis]: g } })}>
+          {labels[i]}
+        </button>
+      ))}
+    </div>
   );
 }
 

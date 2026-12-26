@@ -1,9 +1,11 @@
 import { create } from 'zustand';
 import type { SizeSide } from '../geometry/itemSize';
 import type { Side } from '../geometry/clearance';
+import type { MeasureHit } from '../geometry/measure';
 import type { Guide } from '../geometry/guides';
 import type { Hit } from '../geometry/hitTest';
 import type { SnapKind } from '../geometry/snap';
+import { DEFAULT_ANCHOR, type ResizeAnchor } from '../model/items';
 import type { Id, Vec2 } from '../model/types';
 import type { Viewport } from './viewport';
 
@@ -28,6 +30,12 @@ export interface EditorState {
   editingClearance: Side | null;
   /** Which of the selected object's own dimensions is being typed in 2D. */
   editingSize: SizeSide | null;
+  /** Which side of an object stays put when its width, depth or height is changed. */
+  anchor: ResizeAnchor;
+  /** Measure tool: the two things picked so far. */
+  measure: { first: MeasureHit | null; second: MeasureHit | null };
+  /** Drag rectangle (plan coordinates) while selecting several things with Shift-drag. */
+  marquee: { a: Vec2; b: Vec2 } | null;
   /** Smart alignment guides shown while dragging an object. */
   guides: Guide[];
   /** Short message shown over the canvas (e.g. why an object does not move). */
@@ -57,6 +65,9 @@ export const useEditorStore = create<EditorState>()((set) => ({
   editingWall: null,
   editingClearance: null,
   editingSize: null,
+  anchor: DEFAULT_ANCHOR,
+  measure: { first: null, second: null },
+  marquee: null,
   guides: [],
   notice: null,
   showDimensions: true,
@@ -66,5 +77,5 @@ export const useEditorStore = create<EditorState>()((set) => ({
   extrudeItem: null,
   patch: (patch) => set(patch),
   resetTransient: () =>
-    set({ chainStart: null, typed: '', ghost: null, calibration: [], editingWall: null, editingClearance: null, editingSize: null, guides: [] }),
+    set({ chainStart: null, typed: '', ghost: null, calibration: [], editingWall: null, editingClearance: null, editingSize: null, marquee: null, measure: { first: null, second: null }, guides: [] }),
 }));

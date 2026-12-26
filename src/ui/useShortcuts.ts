@@ -1,12 +1,13 @@
 import { useEffect } from 'react';
 import { useEditorStore } from '../editor2d/editorStore';
-import { deleteItem, duplicateItem, moveItem, moveItemsBy, rotateItem } from '../model/items';
+import { deleteItem, moveItem, moveItemsBy, rotateItem } from '../model/items';
 import { deleteOpening } from '../model/openings';
 import { deleteWall } from '../model/walls';
 import { selectedIds, usePlanStore, type GroupKind, type Tool } from '../store/planStore';
+import { duplicateSelection, selectAllItems } from '../store/selectionActions';
 import { useViewStore } from '../view3d/viewStore';
 
-const TOOL_KEYS: Record<string, Tool> = { v: 'select', r: 'rect', b: 'block', t: 'tables', w: 'wall', d: 'door', n: 'window', g: 'shutter' };
+const TOOL_KEYS: Record<string, Tool> = { v: 'select', r: 'rect', b: 'block', t: 'tables', w: 'wall', d: 'door', n: 'window', g: 'shutter', m: 'measure' };
 
 function isTyping(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
@@ -20,10 +21,7 @@ function handleItemKey(e: KeyboardEvent, id: string): boolean {
   const store = usePlanStore.getState();
   const key = e.key.toLowerCase();
   if ((e.ctrlKey || e.metaKey) && key === 'd') {
-    const before = new Set(Object.keys(store.plan.items));
-    store.apply((p) => duplicateItem(p, id));
-    const copy = Object.keys(usePlanStore.getState().plan.items).find((k) => !before.has(k));
-    if (copy) store.select({ kind: 'item', id: copy });
+    duplicateSelection();
     return true;
   }
   if (e.ctrlKey || e.metaKey || e.altKey) return false;
@@ -43,6 +41,10 @@ function handleItemKey(e: KeyboardEvent, id: string): boolean {
 
 /** Several walls or objects selected: Delete removes them all, arrows nudge all objects. */
 function handleGroupKey(e: KeyboardEvent, kind: GroupKind): boolean {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd' && kind === 'item') {
+    duplicateSelection();
+    return true;
+  }
   if (e.ctrlKey || e.metaKey || e.altKey) return false;
   const store = usePlanStore.getState();
   const ids = selectedIds(store, kind);
@@ -77,6 +79,10 @@ export function useShortcuts() {
       if ((e.ctrlKey || e.metaKey) && key === 'y') {
         e.preventDefault();
         return store.redo();
+      }
+      if ((e.ctrlKey || e.metaKey) && key === 'a') {
+        e.preventDefault();
+        return selectAllItems();
       }
       const sel = store.selection;
       if (store.group.length > 0 && sel && (sel.kind === 'item' || sel.kind === 'wall')) {

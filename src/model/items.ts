@@ -39,6 +39,51 @@ export function updateItem(plan: Plan, id: Id, patch: ItemPatch): Plan {
   return { ...plan, items: { ...plan.items, [id]: next } };
 }
 
+/**
+ * Which side of an object stays put when one of its sizes changes: `both` grows or shrinks
+ * around the centre, `start` keeps the far (end) side fixed so only the start side moves,
+ * `end` keeps the start side fixed. Width: start = left, end = right. Depth: start = back,
+ * end = front. Height: start = down (the top stays), end = up (the base stays).
+ */
+export type Grow = 'both' | 'start' | 'end';
+
+export interface ResizeAnchor {
+  readonly width: Grow;
+  readonly depth: Grow;
+  readonly height: Grow;
+}
+
+export const DEFAULT_ANCHOR: ResizeAnchor = { width: 'both', depth: 'both', height: 'end' };
+
+/** Offset of the centre when a size changes by `delta`: half of it toward the side that grows. */
+const shift = (grow: Grow, delta: number): number => (grow === 'both' ? 0 : grow === 'end' ? delta / 2 : -delta / 2);
+
+/** Change width, depth and/or height, keeping the chosen sides of the object where they are. */
+export function resizeItem(
+  plan: Plan,
+  id: Id,
+  sizes: { width?: number; depth?: number; height?: number },
+  anchor: ResizeAnchor = DEFAULT_ANCHOR,
+): Plan {
+  const item = plan.items[id];
+  if (!item) return plan;
+  const sized = updateItem(plan, id, sizes).items[id]!;
+  const dw = sized.width - item.width;
+  const dd = sized.depth - item.depth;
+  const dh = sized.height - item.height;
+  const c = Math.cos(item.rotation);
+  const s = Math.sin(item.rotation);
+  const along = shift(anchor.width, dw);
+  const deep = shift(anchor.depth, dd);
+  return updateItem(plan, id, {
+    ...sizes,
+    x: item.x + along * c - deep * s,
+    y: item.y + along * s + deep * c,
+    // Up keeps the base fixed; down keeps the top fixed; both grows around the middle.
+    elevation: item.elevation + (anchor.height === 'start' ? -dh : anchor.height === 'both' ? -dh / 2 : 0),
+  });
+}
+
 export function moveItem(plan: Plan, id: Id, at: Vec2): Plan {
   return updateItem(plan, id, { x: at.x, y: at.y });
 }
@@ -61,6 +106,15 @@ export function duplicateItem(plan: Plan, id: Id, newItemId: Id = newId('i')): P
   const item = plan.items[id];
   if (!item) return plan;
   return addItem(plan, { ...item, id: newItemId, x: item.x + 0.3, y: item.y + 0.3 });
+}
+
+/** Copies of several objects, each nudged by `offset`; returns the new plan and the copies' ids. */
+export function duplicateItems(plan: Plan, ids: readonly Id[], offset: Vec2 = { x: 0.3, y: 0.3 }): { plan: Plan; ids: Id[] } {
+  const copies = ids.flatMap((id) => {
+    const item = plan.items[id];
+    return item ? [{ ...item, id: newId('i'), x: item.x + offset.x, y: item.y + offset.y }] : [];
+  });
+  return { plan: addItems(plan, copies), ids: copies.map((c) => c.id) };
 }
 
 /** Footprint corners (rectangle), in plan coordinates. */

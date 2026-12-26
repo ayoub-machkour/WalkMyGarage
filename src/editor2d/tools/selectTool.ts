@@ -1,8 +1,10 @@
 import { alignItem } from '../../geometry/guides';
+import { pickInRect } from '../../geometry/marquee';
 import { findRooms } from '../../geometry/rooms';
 import { hitTest } from '../../geometry/hitTest';
 import { snapPoint, snapToGrid } from '../../geometry/snap';
 import { distance, dot, perp, scale, sub } from '../../geometry/vec';
+import { lockedNodeIds } from '../../model/locks';
 import { moveItem, moveItemsBy, updateItem } from '../../model/items';
 import { offsetOf, updateOpening } from '../../model/openings';
 import { wallDirection } from '../../model/queries';
@@ -27,11 +29,13 @@ type Drag =
   | { kind: 'rotate'; id: Id }
   | { kind: 'wall'; id: Id; base: Plan; origin: Vec2 }
   | { kind: 'opening'; id: Id }
+  | { kind: 'marquee'; from: Vec2 }
   | { kind: 'pan'; last: Vec2 };
 
 /**
  * Select and drag corners, walls (perpendicular slide), openings and objects; pan on empty space.
- * Shift-click adds walls or objects to the selection; dragging one of several selected objects moves them all.
+ * Shift-click adds walls or objects to the selection, Shift-drag on empty space picks everything
+ * in a rectangle; dragging one of several selected objects moves them all.
  */
 export function createSelectTool(): ToolHandler {
   let drag: Drag | null = null;
@@ -66,6 +70,12 @@ export function createSelectTool(): ToolHandler {
           return;
         }
       }
+      if (hit.kind === 'wall' && store.plan.walls[hit.id]?.locked) {
+        useEditorStore.getState().patch({ notice: 'This wall is fixed. Untick "Fixed" in the panel to move or change it.' });
+      }
+      if (hit.kind === 'node' && lockedNodeIds(store.plan).has(hit.id)) {
+        useEditorStore.getState().patch({ notice: 'This corner belongs to a fixed wall, so it stays where it is.' });
+      }
       switch (hit.kind) {
         case 'node':
           store.select({ kind: 'node', id: hit.id });
@@ -99,6 +109,10 @@ export function createSelectTool(): ToolHandler {
           drag = { kind: 'pan', last: screenLast };
           break;
         case 'none':
+          if (input.free) {
+            drag = { kind: 'marquee', from: input.point };
+            break;
+          }
           store.select(null);
           drag = { kind: 'pan', last: screenLast };
       }
@@ -171,6 +185,9 @@ export function createSelectTool(): ToolHandler {
           store.preview((p) => updateOpening(p, id, { offset }));
           break;
         }
+        case 'marquee':
+          editor.patch({ marquee: { a: drag.from, b: input.point } });
+          break;
         case 'pan': {
           const vp = editor.viewport;
           const screen = { x: input.point.x * vp.scale + vp.ox, y: input.point.y * vp.scale + vp.oy };
@@ -183,8 +200,16 @@ export function createSelectTool(): ToolHandler {
       }
     },
 
-    onUp() {
+    onUp(input) {
       const store = usePlanStore.getState();
+      if (drag?.kind === 'marquee') {
+        const picked = pickInRect(store.plan, drag.from, input.point);
+        if (picked) store.selectMany(picked.kind, picked.ids);
+        else store.select(null);
+        useEditorStore.getState().patch({ marquee: null });
+        drag = null;
+        return;
+      }
       if (drag?.kind === 'node') {
         const id = drag.id;
         store.preview((p) => (p.nodes[id] ? mergeIfOverlapping(p, id) : p));
@@ -200,7 +225,8 @@ export function createSelectTool(): ToolHandler {
     },
 
     onInterrupt() {
-      if (drag && drag.kind !== 'pan') usePlanStore.getState().commit();
+      if (drag && drag.kind !== 'pan' && drag.kind !== 'marquee') usePlanStore.getState().commit();
+      useEditorStore.getState().patch({ marquee: null });
       drag = null;
       screenLast = null;
       useEditorStore.getState().patch({ guides: [] });

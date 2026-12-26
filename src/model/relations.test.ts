@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest';
+import { distance } from '../geometry/vec';
+import { emptyPlan } from './defaults';
+import { setWallsLocked } from './locks';
+import { angleBetween, applyRelation } from './relations';
+import { wallDirection, wallLength } from './queries';
+import { deleteWall, moveNode, addWall } from './walls';
+import { parsePlan, serializePlan } from './serialize';
+
+/** Two separate walls: A horizontal, B tilted about 20 degrees. */
+function twoWalls() {
+  const first = addWall(emptyPlan(), { x: 0, y: 0 }, { x: 4, y: 0 });
+  const second = addWall(first.plan, { x: 1, y: 3 }, { x: 4, y: 4.09 });
+  return { plan: second.plan, a: first.wallIds[0]!, b: second.wallIds[0]! };
+}
+
+describe('relations', () => {
+  it('makes the second wall parallel and keeps its length and midpoint', () => {
+    const { plan, a, b } = twoWalls();
+    const before = wallLength(plan, plan.walls[b]!);
+    const out = applyRelation(plan, 'parallel', a, b);
+    expect(out.changed).toBe(b);
+    expect(angleBetween(out.plan, a, b)).toBeCloseTo(0, 5);
+    expect(wallLength(out.plan, out.plan.walls[b]!)).toBeCloseTo(before, 6);
+  });
+
+  it('makes it perpendicular', () => {
+    const { plan, a, b } = twoWalls();
+    const out = applyRelation(plan, 'perpendicular', a, b);
+    expect(angleBetween(out.plan, a, b)).toBeCloseTo(90, 5);
+  });
+
+  it('gives equal length and puts a wall on the other one line', () => {
+    const { plan, a, b } = twoWalls();
+    expect(wallLength(applyRelation(plan, 'equal', a, b).plan, applyRelation(plan, 'equal', a, b).plan.walls[b]!)).toBeCloseTo(4, 6);
+    const line = applyRelation(plan, 'collinear', a, b).plan;
+    for (const id of [line.walls[b]!.a, line.walls[b]!.b]) expect(line.nodes[id]!.y).toBeCloseTo(0, 6);
+  });
+
+  it('changes the other wall when the second one is fixed, and nothing when both are', () => {
+    const { plan, a, b } = twoWalls();
+    const fixedB = setWallsLocked(plan, [b], true);
+    const out = applyRelation(fixedB, 'parallel', a, b);
+    expect(out.changed).toBe(a);
+    expect(angleBetween(out.plan, a, b)).toBeCloseTo(0, 5);
+    const both = setWallsLocked(plan, [a, b], true);
+    const none = applyRelation(both, 'parallel', a, b);
+    expect(none.changed).toBeNull();
+    expect(none.plan).toBe(both);
+  });
+});
+
+describe('relations between walls that meet', () => {
+  /** A square room: walls 0 and 1 share a corner. */
+  const room = () => {
+    let plan = emptyPlan();
+    const ids: string[] = [];
+    for (const [p, q] of [
+      [{ x: 0, y: 0 }, { x: 4, y: 0 }],
+      [{ x: 4, y: 0 }, { x: 4, y: 3 }],
+    ] as const) {
+      const out = addWall(plan, p, q);
+      plan = out.plan;
+      ids.push(out.wallIds[0]!);
+    }
+    return { plan, a: ids[0]!, b: ids[1]! };
+  };
+
+  it('never moves the reference wall: the shared corner stays and the other end turns', () => {
+    const { plan, a, b } = room();
+    const out = applyRelation(plan, 'parallel', a, b).plan;
+    expect(angleBetween(out, a, b)).toBeCloseTo(0, 5);
+    for (const id of [plan.walls[a]!.a, plan.walls[a]!.b]) expect(out.nodes[id]).toEqual(plan.nodes[id]);
+    expect(wallLength(out, out.walls[b]!)).toBeCloseTo(3, 6);
+  });
+
+  it('gives equal length without touching the reference', () => {
+    const { plan, a, b } = room();
+    const out = applyRelation(plan, 'equal', a, b).plan;
+    expect(wallLength(out, out.walls[b]!)).toBeCloseTo(4, 6);
+    expect(wallLength(out, out.walls[a]!)).toBeCloseTo(4, 6);
+  });
+});
+
+describe('fixed walls', () => {
+  it('cannot be moved, resized or deleted, but survive the file format', () => {
+    const { plan, a } = twoWalls();
+    const fixed = setWallsLocked(plan, [a], true);
+    const node = fixed.walls[a]!.b;
+    expect(moveNode(fixed, node, { x: 9, y: 9 })).toBe(fixed);
+    expect(deleteWall(fixed, a)).toBe(fixed);
+    expect(distance(fixed.nodes[node]!, { x: 4, y: 0 })).toBe(0);
+    expect(parsePlan(serializePlan(fixed)).walls[a]!.locked).toBe(true);
+    expect(wallDirection(fixed, fixed.walls[a]!)).toEqual({ x: 1, y: 0 });
+    const free = setWallsLocked(fixed, [a], false);
+    expect(free.walls[a]!.locked).toBeUndefined();
+    expect(moveNode(free, node, { x: 9, y: 9 })).not.toBe(free);
+  });
+});

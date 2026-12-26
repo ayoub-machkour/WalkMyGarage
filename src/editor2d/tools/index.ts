@@ -1,5 +1,6 @@
 import type { Tool } from '../../store/planStore';
 import { createCalibrateTool } from './calibrateTool';
+import { createMeasureTool } from './measureTool';
 import { createOpeningTool } from './openingTool';
 import { createRectTool } from './rectTool';
 import { createSelectTool } from './selectTool';
@@ -26,6 +27,8 @@ export function createTool(tool: Tool): ToolHandler {
       return createOpeningTool('shutter');
     case 'calibrate':
       return createCalibrateTool();
+    case 'measure':
+      return createMeasureTool();
   }
 }
 

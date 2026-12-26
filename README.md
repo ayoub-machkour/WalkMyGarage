@@ -79,6 +79,19 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
 - **Base / podium:** the **Base / podium** item (Structure) is a raised floor you size
   freely (width, depth, height). Anything standing on it, such as a sofa or a table, rises
   to its top and follows when you change its height. Wall items (TVs, AC, cameras) stay put.
+- **Select many, duplicate:** Shift-click adds to the selection, Shift-drag on empty space
+  picks everything in a rectangle, Ctrl+A selects every object. **Duplicate all** or Ctrl+D
+  copies the whole selection; arrows nudge it, Delete removes it.
+- **Wall relations (like SolidWorks):** Shift-click a second wall and a pop-up offers
+  **Parallel**, **Perpendicular**, **Equal length** and **Collinear**, with the angle between
+  the two. The second wall is changed to fit the first, and the first never moves.
+- **Fixed walls:** tick **Fixed** on a wall (a padlock shows on the plan) and it can never be
+  moved, resized or deleted. Relations change the other wall instead.
+- **Which side grows:** before typing a width, depth or height, choose Left / Both / Right,
+  Back / Both / Front, or Down / Both / Up, so a block grows only on the side you want.
+- **Measure tool (M):** click two things (objects, walls, doors, corners): the plan draws
+  the shortest line between them and shows the closest distance, the centre-to-centre
+  distance and the across / down parts.
 - **Cutaway view:** the **Cutaway** button cuts walls at 1.2 m to look into the rooms.
 - **Measurements:** in any number field, Arrow Up / Down change the value by 1 cm
   (10 cm with Shift) and apply it at once.

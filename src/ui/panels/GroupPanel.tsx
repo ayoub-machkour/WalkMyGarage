@@ -4,7 +4,9 @@ import type { Surface } from '../../model/materials';
 import { setItemSurface, setWallSurface } from '../../model/surfaces';
 import type { Id, Plan } from '../../model/types';
 import { deleteWall, updateWall } from '../../model/walls';
+import { setWallsLocked } from '../../model/locks';
 import { usePlanStore } from '../../store/planStore';
+import { duplicateSelection } from '../../store/selectionActions';
 import { NumberField } from '../NumberField';
 import { SurfacePicker } from '../SurfacePicker';
 import { Section } from './Section';
@@ -26,6 +28,14 @@ export function WallGroupPanel({ ids }: { ids: readonly Id[] }) {
       <p className="muted hint">Shift-click a wall to add or remove it. Changes apply to every selected wall.</p>
       <NumberField label="Thickness" value={first.thickness} min={0.05} max={2} onCommit={(v) => apply(each(ids, (p, id) => updateWall(p, id, { thickness: v })))} />
       <NumberField label="Height" value={first.height} min={0.3} max={20} onCommit={(v) => apply(each(ids, (p, id) => updateWall(p, id, { height: v })))} />
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={ids.every((id) => plan.walls[id]?.locked)}
+          onChange={(e) => apply((p) => setWallsLocked(p, ids, e.target.checked))}
+        />
+        Fixed (never move or change)
+      </label>
       <div className="field-group-title">Finish</div>
       <SurfacePicker
         value={first.surface}
@@ -50,10 +60,11 @@ export function ItemGroupPanel({ ids }: { ids: readonly Id[] }) {
       title={`${items.length} objects selected`}
       actions={<button className="link danger" onClick={() => apply(each(ids, deleteItem))}>Delete all</button>}
     >
-      <p className="muted hint">Drag any of them to move them all. Shift-click to add or remove one.</p>
+      <p className="muted hint">Drag any of them to move them all. Shift-click to add or remove one, Shift-drag a rectangle to pick many, Ctrl+A for all, Ctrl+D to duplicate.</p>
       <div className="row buttons">
         <button className="btn" onClick={() => apply(each(ids, (p, id) => rotateItem(p, id, -Math.PI / 2)))}>⟲ 90° each</button>
         <button className="btn" onClick={() => apply(each(ids, (p, id) => rotateItem(p, id, Math.PI / 2)))}>⟳ 90° each</button>
+        <button className="btn" onClick={duplicateSelection}>Duplicate all</button>
       </div>
       <label className="check">
         <input type="checkbox" checked={allLocked} onChange={(e) => apply(each(ids, (p, id) => updateItem(p, id, { locked: e.target.checked })))} />

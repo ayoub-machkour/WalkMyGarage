@@ -4,7 +4,7 @@ import type { Id, Plan } from '../model/types';
 import { emptyHistory, record, redo, undo, type History } from './history';
 import { loadSavedPlan } from './persistence';
 
-export type Tool = 'select' | 'wall' | 'rect' | 'block' | 'tables' | 'door' | 'window' | 'shutter' | 'calibrate';
+export type Tool = 'select' | 'wall' | 'rect' | 'block' | 'tables' | 'door' | 'window' | 'shutter' | 'calibrate' | 'measure';
 
 export type Selection =
   | { kind: 'wall'; id: Id }
@@ -40,6 +40,8 @@ export interface PlanState {
   select: (selection: Selection) => void;
   /** Shift-click: add a wall or object to the selection, or take it out again. */
   toggleSelect: (kind: GroupKind, id: Id) => void;
+  /** Select several walls or objects at once (drag rectangle, select all, fresh copies). */
+  selectMany: (kind: GroupKind, ids: readonly Id[]) => void;
   setTool: (tool: Tool) => void;
 }
 
@@ -130,6 +132,10 @@ export function createPlanStore(initial: Plan) {
         return set({ selection: next ? { kind, id: next } : null, group: rest });
       }
       set({ group: group.includes(id) ? group.filter((g) => g !== id) : [...group, id] });
+    },
+    selectMany: (kind, ids) => {
+      const [first, ...rest] = ids;
+      set(first ? { selection: { kind, id: first }, group: rest } : { selection: null, group: [] });
     },
     setTool: (tool) => set({ tool }),
   }));

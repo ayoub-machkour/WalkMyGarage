@@ -26,6 +26,9 @@ const MODELS = {
   washbasin: 'a278d63585494921906ab3500c421ff7',
   urinal: { uid: '13548e42613847deba1b395dd4976cb2', keep: 'Object_6' },
   fridge: { uid: '2071bda681b642218b6829b82e4fd93b', maxMetalness: 0.35 },
+  'kitchen-sink-counter': '02e3dc8586684dc5805ab8d9cbea3fff',
+  'sink-compact': '2a3837fa6b124e769b8440af339ae393',
+  'modern-sofa': 'ac92f6e97eaa43c4ad6cb8f7c65ac43f',
 };
 
 const sourceOf = (entry) => (typeof entry === 'string' ? { uid: entry } : entry);

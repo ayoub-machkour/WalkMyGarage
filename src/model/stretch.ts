@@ -1,4 +1,5 @@
 import { add, dot, normalize, scale, sub } from '../geometry/vec';
+import { keepLocks } from './locks';
 import { openingCenter, offsetOf, reclampOpenings } from './openings';
 import { connectedNodes, getWall, wallEnds, wallLength } from './queries';
 import type { Id, Item, Opening, Plan, PlanNode, Vec2 } from './types';
@@ -53,7 +54,7 @@ export function stretch(plan: Plan, pivotNodeId: Id, axis: Vec2, delta: number):
     const o = openings[id]!;
     openings[id] = { ...o, offset: offsetOf(next, o.wallId, target) };
   }
-  return reclampOpenings({ ...next, openings });
+  return keepLocks(plan, reclampOpenings({ ...next, openings }));
 }
 
 /**
