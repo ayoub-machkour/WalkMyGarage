@@ -442,6 +442,9 @@ export function itemModel(item: Item, hl: boolean): ReactNode {
         </>
       );
     case 'person-seated':
+    case 'guest-blue':
+    case 'guest-talking':
+    case 'guest-man':
       return <PersonModel item={item} kind="seated" hl={hl} />;
     case 'person-waiter':
       return <PersonModel item={item} kind="waiter" hl={hl} />;

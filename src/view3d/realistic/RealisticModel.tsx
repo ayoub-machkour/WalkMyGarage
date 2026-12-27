@@ -1,7 +1,8 @@
 import { useGLTF } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import { Component, Suspense, useEffect, useMemo, type ReactNode } from 'react';
-import { Box3, type Mesh, type Object3D } from 'three';
+import { AnimationMixer, Box3, type AnimationClip, type Mesh, type Object3D, type SkinnedMesh } from 'three';
+import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { Item } from '../../model/types';
 import { lookMaterial } from '../materials/SurfaceMaterial';
 import { SelectionOutline } from '../SelectionOutline';
@@ -31,11 +32,33 @@ function boundsOf(scene: Object3D): Bounds {
   return bounds;
 }
 
+/**
+ * Characters come in a neutral T-pose with their real pose stored as an animation clip. Freeze
+ * the first frame of the clip so a seated guest sits, and refresh the skinned bounds to match.
+ */
+function applyPose(instance: Object3D, clips: readonly AnimationClip[]) {
+  const clip = clips[0];
+  if (!clip) return;
+  const mixer = new AnimationMixer(instance);
+  mixer.clipAction(clip).play();
+  mixer.setTime(0);
+  instance.updateMatrixWorld(true);
+  instance.traverse((o) => {
+    const skinned = o as SkinnedMesh;
+    if (!skinned.isSkinnedMesh) return;
+    skinned.skeleton.update();
+    skinned.computeBoundingBox();
+    skinned.frustumCulled = false;
+  });
+}
+
 function Loaded({ url, quarterTurns, item }: { url: string; quarterTurns: QuarterTurns; item: Item }) {
   // No Draco or Meshopt decoders: the files are plain glTF, and decoders would be extra downloads.
-  const { scene } = useGLTF(url, false, false);
+  const { scene, animations } = useGLTF(url, false, false);
   const instance = useMemo(() => {
-    const copy = scene.clone(true);
+    // Skinned characters must be cloned with their own skeleton.
+    const copy = cloneSkinned(scene);
+    applyPose(copy, animations);
     copy.traverse((o) => {
       if ((o as Mesh).isMesh) {
         o.castShadow = true;
@@ -43,11 +66,11 @@ function Loaded({ url, quarterTurns, item }: { url: string; quarterTurns: Quarte
       }
     });
     return copy;
-  }, [scene]);
+  }, [scene, animations]);
   useSurfaceOn(instance, item);
   // A quarter-turned model lies across the box: fit its x to the depth and its z to the width.
   const across = quarterTurns % 2 === 1;
-  const fit = fitToBox(boundsOf(scene), across ? { width: item.depth, depth: item.width, height: item.height } : item);
+  const fit = fitToBox(boundsOf(instance), across ? { width: item.depth, depth: item.width, height: item.height } : item);
   // The fitted box is centred on the origin, so turning keeps it in place.
   return (
     <group rotation={[0, (quarterTurns * Math.PI) / 2, 0]}>

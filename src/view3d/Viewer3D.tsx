@@ -164,6 +164,8 @@ export function Viewer3D({ readOnly = false }: { readOnly?: boolean }) {
         <button className={realistic ? 'on' : ''} onClick={toggleRealistic} title="Use realistic 3D models for furniture">
           Realistic
         </button>
+      </div>
+      <div className="gpu-panel">
         <label className="gpu-pick" title={renderer ? `Drawing with: ${renderer}` : 'The browser does not say which GPU it uses'}>
           <span className="sr-only">Graphics processor</span>
           <select
@@ -181,7 +183,7 @@ export function Viewer3D({ readOnly = false }: { readOnly?: boolean }) {
           </select>
         </label>
         {renderer && (
-          <span className="gpu-name" role="status" aria-label="Active GPU">
+          <span className="gpu-name" data-testid="active-gpu">
             {renderer}
           </span>
         )}

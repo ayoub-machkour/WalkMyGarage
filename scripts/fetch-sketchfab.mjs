@@ -11,7 +11,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { prune } from '@gltf-transform/functions';
+import { metalRough, prune } from '@gltf-transform/functions';
 
 /**
  * Catalog type -> Sketchfab model uid, or { uid, keep, maxMetalness }: keep only the mesh
@@ -32,6 +32,9 @@ const MODELS = {
   'person-waiter': { uid: '43c6dbb1b88841209bfaca29250987ae', lean: true },
   'person-barista': { uid: '12d7dff445a9407089c10dce246e3307', lean: true },
   'person-dishwasher': { uid: 'eacf6509531b43dbbd9ac14d12da22f7', lean: true },
+  'guest-blue': { uid: '1a288ddc598d4607852712f37e4f6749', lean: true },
+  'guest-talking': { uid: 'a6dc6dd5dfb049f1a130022973d0346c', lean: true },
+  'guest-man': { uid: 'd8ca320050c6494581c34292356a280b', lean: true },
 };
 
 const sourceOf = (entry) => (typeof entry === 'string' ? { uid: entry } : entry);
@@ -51,10 +54,14 @@ async function adjust(path, { keep, maxMetalness, lean }) {
     const wanted = new Set(['POSITION', 'NORMAL', 'TEXCOORD_0']);
     for (const mesh of doc.getRoot().listMeshes()) {
       for (const prim of mesh.listPrimitives()) {
-        for (const semantic of prim.listSemantics()) if (!wanted.has(semantic)) prim.setAttribute(semantic, null);
+        // Skinned characters need their joints and weights; tangents and extra UV sets go.
+        for (const semantic of prim.listSemantics()) {
+          if (!wanted.has(semantic) && !/^(JOINTS|WEIGHTS)_/.test(semantic)) prim.setAttribute(semantic, null);
+        }
       }
     }
-    await doc.transform(prune());
+    // Older exports use the specular-glossiness material, which three.js no longer reads.
+    await doc.transform(metalRough(), prune());
   }
   if (maxMetalness !== undefined) {
     for (const m of doc.getRoot().listMaterials()) m.setMetallicFactor(Math.min(m.getMetallicFactor(), maxMetalness));

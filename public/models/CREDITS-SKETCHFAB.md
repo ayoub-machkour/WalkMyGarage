@@ -19,3 +19,6 @@ They were optimised (smaller textures, simplified meshes) for this app.
 | person-waiter.glb | [Server in yellow polo holding a tray](https://sketchfab.com/3d-models/43c6dbb1b88841209bfaca29250987ae) | restore50 | CC Attribution |
 | person-barista.glb | [Red Polo Waiter in Black Apron](https://sketchfab.com/3d-models/12d7dff445a9407089c10dce246e3307) | restore50 | CC Attribution |
 | person-dishwasher.glb | [Dapper Waiter in Uniform](https://sketchfab.com/3d-models/eacf6509531b43dbbd9ac14d12da22f7) | restore50 | CC Attribution |
+| guest-blue.glb | [Blue Shirt Guy - Sitting](https://sketchfab.com/3d-models/1a288ddc598d4607852712f37e4f6749) | nonny | CC Attribution |
+| guest-talking.glb | [A Guy Sitting Talking](https://sketchfab.com/3d-models/a6dc6dd5dfb049f1a130022973d0346c) | farahnadiah | CC Attribution |
+| guest-man.glb | [Man Sitting](https://sketchfab.com/3d-models/d8ca320050c6494581c34292356a280b) | apexpro | CC Attribution |

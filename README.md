@@ -90,7 +90,7 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
   `roughness.jpg`, then add it to `PHOTOS` in `src/view3d/materials/photo.ts`.
 - **People and lighting:** the library has a People group (seated guest, waiter with a
   tray, barista, kitchen hand; the three staff are real 3D characters from Sketchfab, the
-  seated guests are simple built-in figures) and a Lighting group (recessed spot, wall light, coffered
+  three seated guests are real Mixamo-style characters whose pose is frozen from their animation; a simple built-in seated figure is also there) and a Lighting group (recessed spot, wall light, coffered
   illuminated ceiling). Pendants, spots and wall lights really light the room from the
   nearest lamps. The ceiling shows in the walk, the tour and when the Roof is on. To add
   them to a copy of your plan without touching the structure:

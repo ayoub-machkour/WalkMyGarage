@@ -5,7 +5,7 @@
  *
  *   npx tsx scripts/staff-plan.ts [in.json] [out.json]      (defaults: plan.json, plan-staffed.json)
  *
- *  - guests seated on some of the chairs, armchairs and the sofa
+ *  - guests (three real 3D men) seated on some of the chairs, armchairs and the sofa
  *  - a kitchen hand at the kitchen sink, a barista behind the counter, a waiter beside a table
  *  - lighting: pendants over the counter and lounge, spots over the table groups, the kitchen
  *    and the toilets, wall lights along the side walls, and a coffered illuminated ceiling
@@ -51,6 +51,27 @@ function free(plan: Plan, x: number, y: number, clear = 0.45): boolean {
   });
 }
 
+/**
+ * The three seated guests (Sketchfab characters). Each model's bounding box is centred on its
+ * item, but the person's hips are where the model's origin was: this is how far (metres, in the
+ * item's own axes) the item centre must sit from the seat so the guest lands on it.
+ */
+const GUESTS = [
+  { type: 'guest-blue', shift: { x: 0.248, z: 0.114 } },
+  { type: 'guest-talking', shift: { x: -0.021, z: 0.294 } },
+  { type: 'guest-man', shift: { x: 0.01, z: 0.263 } },
+] as const;
+
+/** Seat a guest on the seat at (x, y) facing `rotation`; `n` picks which of the three. */
+function seatGuest(plan: Plan, n: number, x: number, y: number, rotation: number, along = 0): Plan {
+  const g = GUESTS[n % GUESTS.length]!;
+  const cos = Math.cos(rotation);
+  const sin = Math.sin(rotation);
+  const lx = g.shift.x + along;
+  const lz = g.shift.z;
+  return put(plan, g.type, x + lx * cos - lz * sin, y + lx * sin + lz * cos, rotation);
+}
+
 export function staffDesign(source: Plan): Plan {
   let plan = source;
   const all = () => Object.values(plan.items);
@@ -60,19 +81,21 @@ export function staffDesign(source: Plan): Plan {
   const chairs = all()
     .filter((i) => i.type === 'chair' || i.type === 'bistro-chair')
     .sort((a, b) => a.y - b.y || a.x - b.x);
+  let guest = 0;
   chairs.forEach((c, i) => {
-    if (i % 3 === 0) plan = put(plan, 'person-seated', c.x, c.y, c.rotation);
+    if (i % 3 === 0) plan = seatGuest(plan, guest++, c.x, c.y, c.rotation);
   });
 
   // Lounge: two on the armchairs facing the round tables, two on the sofa.
   const armchairs = all().filter((i) => i.type === 'armchair').sort((a, b) => a.y - b.y || a.x - b.x);
-  for (const a of [armchairs[0], armchairs[3]]) if (a) plan = put(plan, 'person-seated', a.x, a.y + Math.cos(a.rotation) * 0.03, a.rotation);
+  for (const a of [armchairs[0], armchairs[3]]) if (a) plan = seatGuest(plan, guest++, a.x, a.y, a.rotation);
   const sofa = all().find((i) => i.type === 'modern-sofa');
   if (sofa) {
     for (const side of [-0.5, 0.55]) {
-      const lx = Math.cos(sofa.rotation) * side;
-      const ly = Math.sin(sofa.rotation) * side;
-      plan = put(plan, 'person-seated', sofa.x + lx - Math.sin(sofa.rotation) * 0.04, sofa.y + ly + Math.cos(sofa.rotation) * 0.04, sofa.rotation);
+      // Along the sofa, then onto the seat.
+      const sx = sofa.x + Math.cos(sofa.rotation) * side;
+      const sy = sofa.y + Math.sin(sofa.rotation) * side;
+      plan = seatGuest(plan, guest++, sx, sy, sofa.rotation);
     }
   }
 

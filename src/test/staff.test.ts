@@ -34,10 +34,10 @@ describe('staffing and lighting a plan', () => {
   });
 
   it('seats guests on chairs, with the same facing as the chair', () => {
-    const guests = items.filter((i) => i.type === 'person-seated');
+    const guests = items.filter((i) => i.type.startsWith('guest-'));
     expect(guests.length).toBeGreaterThan(0);
     for (const g of guests) {
-      const chair = items.find((c) => c.type === 'chair' && Math.hypot(c.x - g.x, c.y - g.y) < 0.05);
+      const chair = items.find((c) => c.type === 'chair' && Math.hypot(c.x - g.x, c.y - g.y) < 0.4);
       expect(chair, g.id).toBeDefined();
       expect(g.rotation).toBeCloseTo(chair!.rotation);
     }
@@ -65,6 +65,7 @@ describe('staffing and lighting a plan', () => {
 
   it('refuses nothing but keeps the source plan untouched', () => {
     expect(Object.keys(source.items)).toHaveLength(items.length - (items.length - Object.keys(source.items).length));
-    expect(Object.values(source.items).some((i) => i.type.startsWith('person'))).toBe(false);
+    expect(Object.values(source.items).some((i) => i.type.startsWith('person') || i.type.startsWith('guest'))).toBe(false);
+    expect(new Set(items.filter((i) => i.type.startsWith('guest-')).map((i) => i.type)).size).toBeGreaterThanOrEqual(2);
   });
 });

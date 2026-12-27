@@ -94,11 +94,14 @@ test('café and bathroom models from Sketchfab load in their boxes', async ({ pa
   await place(page, 'Kitchen corner counter with sink', cx - 1.0, cy - 0.4);
   await place(page, 'Waiter with tray', cx + 0.2, cy + 0.9);
   await place(page, 'Barista', cx + 1.2, cy + 0.2);
+  await place(page, 'Guest, blue shirt', cx - 1.6, cy + 1.0);
+  await place(page, 'Guest, talking', cx + 1.5, cy - 0.8);
+  await place(page, 'Guest, man', cx - 0.8, cy - 1.1);
   await place(page, 'Kitchen hand washing dishes', cx - 0.2, cy - 1.1);
   await page.getByRole('button', { name: 'Cutaway' }).click();
   await page.getByRole('button', { name: 'Overview', exact: true }).click();
   await expect
-    .poll(() => ['toilet.glb', 'pastry-vitrine.glb', 'espresso-machine.glb', 'tv.glb', 'washbasin.glb', 'urinal.glb', 'fridge.glb', 'modern-sofa.glb', 'sink-compact.glb', 'kitchen-sink-counter.glb', 'person-waiter.glb', 'person-barista.glb', 'person-dishwasher.glb'].every((f) => models.includes(f)), { timeout: 120_000 })
+    .poll(() => ['toilet.glb', 'pastry-vitrine.glb', 'espresso-machine.glb', 'tv.glb', 'washbasin.glb', 'urinal.glb', 'fridge.glb', 'modern-sofa.glb', 'sink-compact.glb', 'kitchen-sink-counter.glb', 'person-waiter.glb', 'person-barista.glb', 'person-dishwasher.glb', 'guest-blue.glb', 'guest-talking.glb', 'guest-man.glb'].every((f) => models.includes(f)), { timeout: 120_000 })
     .toBe(true);
   await page.waitForTimeout(3000);
   await page.locator('.viewer3d').screenshot({ path: 'test-results/models-sketchfab.png' });
