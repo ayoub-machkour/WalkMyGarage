@@ -6,12 +6,9 @@ import { deleteWall } from '../model/walls';
 import { selectedIds, usePlanStore, type GroupKind, type Tool } from '../store/planStore';
 import { duplicateSelection, selectAllItems } from '../store/selectionActions';
 import { useViewStore } from '../view3d/viewStore';
+import { isTyping } from './isTyping';
 
 const TOOL_KEYS: Record<string, Tool> = { v: 'select', r: 'rect', b: 'block', t: 'tables', w: 'wall', d: 'door', n: 'window', g: 'shutter', m: 'measure' };
-
-function isTyping(target: EventTarget | null): boolean {
-  return target instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
-}
 
 const ROTATE_STEP = Math.PI / 12;
 const NUDGE: Record<string, [number, number]> = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] };

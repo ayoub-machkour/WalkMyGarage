@@ -159,7 +159,7 @@ does not work in browsers.
 | Space + drag, middle drag | Pan; wheel zooms |
 | F | Fit plan |
 | Q / E | Rotate the selected object by 15° |
-| Arrows (Shift for 1 cm) | Nudge the selected object |
+| Arrows (Shift for 1 cm) | Nudge the selected object left, right, up or down (works after clicking a panel checkbox too) |
 | Ctrl+D | Duplicate the selected object |
 | Shift while dragging | Move freely without guides or grid |
 | Delete | Delete the selected object, wall or opening |

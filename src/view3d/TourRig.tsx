@@ -9,13 +9,10 @@ import { usePlanStore } from '../store/planStore';
 import { EYE_HEIGHT } from './cameraViews';
 import { useViewStore } from './viewStore';
 import { WALK_FOV } from './WalkRig';
+import { isTyping } from '../ui/isTyping';
 
 /** How often the on-screen clock, caption and 2D marker are refreshed, in seconds. */
 const REPORT_EVERY = 0.12;
-
-function isTyping(target: EventTarget | null): boolean {
-  return target instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
-}
 
 /** Plays the automatic tour: the camera follows the planned route, turning in each room. */
 export function TourRig() {

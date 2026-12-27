@@ -7,6 +7,7 @@ import { usePlanStore } from '../store/planStore';
 import { EYE_HEIGHT } from './cameraViews';
 import { useViewStore } from './viewStore';
 import { held, KEY_ACTIONS } from './walkInput';
+import { isTyping } from '../ui/isTyping';
 
 const WALK_SPEED = 1.4;
 const RUN_SPEED = 3;
@@ -16,10 +17,6 @@ const MAX_PITCH = 1.2;
 /** A slow frame must not become one huge step. */
 const MAX_DELTA = 0.1;
 export const WALK_FOV = 70;
-
-function isTyping(target: EventTarget | null): boolean {
-  return target instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
-}
 
 /**
  * First-person walk: W/A/S/D or the arrows move and turn, dragging looks around, Shift runs.

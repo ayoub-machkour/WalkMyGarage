@@ -37,10 +37,7 @@ import type { Vec2 } from '../model/types';
 import { hitTest } from '../geometry/hitTest';
 import { CropLayer } from './layers/CropLayer';
 import { boundsOf, fitBounds, toPlan, toScreen, type Viewport } from './viewport';
-
-function isTyping(target: EventTarget | null): boolean {
-  return target instanceof HTMLElement && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT');
-}
+import { isTyping } from '../ui/isTyping';
 
 function MarqueeRect({ vp, a, b }: { vp: Viewport; a: Vec2; b: Vec2 }) {
   const p = toScreen(vp, a);
