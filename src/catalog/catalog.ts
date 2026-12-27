@@ -71,7 +71,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   { type: 'tv', name: 'Wall TV', category: 'tech', width: 1.25, depth: 0.08, height: 0.72, elevation: 2.0, solid: false, keywords: 'television football screen' },
   { type: 'tv-stand', name: 'TV on stand', category: 'tech', width: 1.25, depth: 0.6, height: 1.95, solid: false, keywords: 'television football screen outdoor patio terrace pole' },
   { type: 'ac-unit', name: 'AC unit', category: 'tech', width: 0.9, depth: 0.25, height: 0.3, elevation: 2.5, solid: false, keywords: 'air conditioning clim climatiseur' },
-  { type: 'pendant-lamp', name: 'Pendant lamp', category: 'decor', width: 0.43, depth: 0.43, height: 0.95, elevation: 2.0, round: true, solid: false, keywords: 'light lustre suspension luminaire' },
+  { type: 'pendant-lamp', name: 'Chandelier', category: 'decor', width: 0.4, depth: 0.35, height: 1.3, elevation: 2.45, round: true, solid: false, keywords: 'light lustre suspension luminaire pendant lamp chandelier' },
   { type: 'menu-board', name: 'Menu board', category: 'decor', width: 1.2, depth: 0.04, height: 0.8, elevation: 1.9, solid: false, keywords: 'carte tableau sign' },
   { type: 'cctv', name: 'CCTV camera', category: 'tech', width: 0.17, depth: 0.55, height: 0.29, elevation: 2.6, solid: false, keywords: 'camera security surveillance' },
   { type: 'bed', name: 'Bed', category: 'living', width: 1.6, depth: 2.05, height: 0.9, keywords: 'lit' },

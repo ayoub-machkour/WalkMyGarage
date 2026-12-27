@@ -22,7 +22,7 @@ test('people, lights and a coffered ceiling draw in 3D and while walking without
   await place(page, 'Kitchen hand washing dishes', 2, 3);
   await place(page, 'Recessed spot', 3, 3);
   await place(page, 'Wall light', 4, 3);
-  await place(page, 'Pendant lamp', 5, 3);
+  await place(page, 'Chandelier', 5, 3);
   await place(page, 'Coffered illuminated ceiling', 3.5, 3);
   await expect(page.locator('[data-item]')).toHaveCount(8);
   await page.getByRole('button', { name: 'Walk', exact: true }).click();

@@ -19,18 +19,16 @@ test('arrow keys move the selected object left and right, even after using a pan
   const at = async () => Number(await left.inputValue());
   const start = await at();
 
-  await page.keyboard.press('ArrowRight');
-  await expect.poll(at).toBeCloseTo(start + 0.1, 1);
-  await page.keyboard.press('ArrowLeft');
-  await page.keyboard.press('ArrowLeft');
-  await expect.poll(at).toBeCloseTo(start - 0.1, 1);
+  // One press is 1 cm, Shift makes it 10 cm.
   await page.keyboard.press('Shift+ArrowRight');
-  await expect.poll(at).toBeCloseTo(start - 0.09, 1);
+  await expect.poll(at).toBeCloseTo(start + 0.1, 2);
+  for (let i = 0; i < 10; i += 1) await page.keyboard.press('ArrowLeft');
+  await expect.poll(at).toBeCloseTo(start, 2);
 
   // A checkbox keeps the focus after a click: the arrows must still move the object.
   const lock = page.getByRole('checkbox', { name: 'Locked (cannot be dragged)' });
   await lock.check();
   await lock.uncheck();
-  await page.keyboard.press('ArrowRight');
-  await expect.poll(at).toBeCloseTo(start + 0.01, 1);
+  await page.keyboard.press('Shift+ArrowRight');
+  await expect.poll(at).toBeCloseTo(start + 0.1, 2);
 });

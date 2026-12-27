@@ -24,7 +24,7 @@ test('furnished café corner renders with materials and no errors', async ({ pag
   await place(page, 'Square table', 3.8, 5.8);
   await place(page, 'Glass display case', 0.4, 2.6, 90);
   await place(page, 'Plant', 0.5, 6.4);
-  await place(page, 'Pendant lamp', 1.5, 4.2);
+  await place(page, 'Chandelier', 1.5, 4.2);
 
   await page.getByRole('button', { name: 'Fit' }).click();
   await page.locator('.plan-editor svg').click({ position: { x: 5, y: 5 } });

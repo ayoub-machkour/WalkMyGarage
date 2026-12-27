@@ -122,10 +122,10 @@ export function staffDesign(source: Plan): Plan {
   }
   if (waiterAt) plan = put(plan, 'person-waiter', waiterAt.x, waiterAt.y, waiterAt.r);
 
-  // Lighting. Pendants hang from the 3.75 m ceiling underside: lowest point at 2.0 m.
-  for (const lamp of all().filter((i) => i.type === 'pendant-lamp')) plan = updateItem(plan, lamp.id, { elevation: 2.0 });
+  // Lighting. Chandeliers (1.3 m tall) hang from the 3.75 m ceiling underside, so they start at 2.45 m.
+  for (const lamp of all().filter((i) => i.type === 'pendant-lamp')) plan = updateItem(plan, lamp.id, { elevation: 2.45 });
   const lounge = tables.filter((t) => t.x < 5.2 && t.y > 4.5 && t.y < 5.6);
-  for (const t of lounge) plan = put(plan, 'pendant-lamp', t.x, t.y, 0, { elevation: 2.0 });
+  for (const t of lounge) plan = put(plan, 'pendant-lamp', t.x, t.y, 0, { elevation: 2.45 });
 
   // Spots over the table groups: one per 2.4 m cell, at the centre of its tables.
   const cells = new Map<string, Item[]>();

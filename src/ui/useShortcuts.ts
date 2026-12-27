@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useEditorStore } from '../editor2d/editorStore';
 import { deleteItem, moveItem, moveItemsBy, rotateItem } from '../model/items';
+import { NUDGE_COARSE, NUDGE_FINE, nudgeOpening, nudgeWalls } from '../model/nudge';
 import { deleteOpening } from '../model/openings';
 import { deleteWall } from '../model/walls';
 import { selectedIds, usePlanStore, type GroupKind, type Tool } from '../store/planStore';
@@ -13,7 +14,15 @@ const TOOL_KEYS: Record<string, Tool> = { v: 'select', r: 'rect', b: 'block', t:
 const ROTATE_STEP = Math.PI / 12;
 const NUDGE: Record<string, [number, number]> = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] };
 
-/** Q/E rotate 15°, arrows nudge 10 cm (1 cm with Shift), Ctrl+D duplicates. */
+/** Arrow key move: 1 cm, or 10 cm with Shift. */
+function nudgeDelta(e: KeyboardEvent): { x: number; y: number } | null {
+  const dir = NUDGE[e.key.toLowerCase()];
+  if (!dir) return null;
+  const step = e.shiftKey ? NUDGE_COARSE : NUDGE_FINE;
+  return { x: dir[0] * step, y: dir[1] * step };
+}
+
+/** Q/E rotate 15°, arrows nudge 1 cm (10 cm with Shift), Ctrl+D duplicates. */
 function handleItemKey(e: KeyboardEvent, id: string): boolean {
   const store = usePlanStore.getState();
   const key = e.key.toLowerCase();
@@ -26,17 +35,16 @@ function handleItemKey(e: KeyboardEvent, id: string): boolean {
     store.apply((p) => rotateItem(p, id, key === 'q' ? -ROTATE_STEP : ROTATE_STEP));
     return true;
   }
-  const nudge = NUDGE[key];
+  const delta = nudgeDelta(e);
   const item = store.plan.items[id]!;
-  if (nudge && !item.locked) {
-    const step = e.shiftKey ? 0.01 : 0.1;
-    store.apply((p) => moveItem(p, id, { x: item.x + nudge[0] * step, y: item.y + nudge[1] * step }));
+  if (delta && !item.locked) {
+    store.apply((p) => moveItem(p, id, { x: item.x + delta.x, y: item.y + delta.y }));
     return true;
   }
   return false;
 }
 
-/** Several walls or objects selected: Delete removes them all, arrows nudge all objects. */
+/** Several walls or objects selected: Delete removes them all, arrows nudge them all. */
 function handleGroupKey(e: KeyboardEvent, kind: GroupKind): boolean {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd' && kind === 'item') {
     duplicateSelection();
@@ -50,13 +58,10 @@ function handleGroupKey(e: KeyboardEvent, kind: GroupKind): boolean {
     store.apply((p) => ids.reduce((acc, id) => (kind === 'item' ? deleteItem(acc, id) : deleteWall(acc, id)), p));
     return true;
   }
-  const nudge = NUDGE[key];
-  if (nudge && kind === 'item') {
-    const step = e.shiftKey ? 0.01 : 0.1;
-    store.apply((p) => moveItemsBy(p, p, ids, { x: nudge[0] * step, y: nudge[1] * step }));
-    return true;
-  }
-  return false;
+  const delta = nudgeDelta(e);
+  if (!delta) return false;
+  store.apply((p) => (kind === 'item' ? moveItemsBy(p, p, ids, delta) : nudgeWalls(p, ids, delta)));
+  return true;
 }
 
 /** Global keyboard shortcuts. Tool-specific keys (typed lengths) are handled by the tools first. */
@@ -86,6 +91,18 @@ export function useShortcuts() {
         if (handleGroupKey(e, sel.kind)) return e.preventDefault();
       } else if (sel?.kind === 'item' && store.plan.items[sel.id]) {
         if (handleItemKey(e, sel.id)) return e.preventDefault();
+      } else if (sel?.kind === 'wall' && store.plan.walls[sel.id] && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const delta = nudgeDelta(e);
+        if (delta) {
+          store.apply((p) => nudgeWalls(p, [sel.id], delta));
+          return e.preventDefault();
+        }
+      } else if (sel?.kind === 'opening' && store.plan.openings[sel.id] && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const delta = nudgeDelta(e);
+        if (delta) {
+          store.apply((p) => nudgeOpening(p, sel.id, delta));
+          return e.preventDefault();
+        }
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (key === 'escape') {

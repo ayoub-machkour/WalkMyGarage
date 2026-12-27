@@ -11,10 +11,10 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { metalRough, prune } from '@gltf-transform/functions';
+import { getBounds, metalRough, prune } from '@gltf-transform/functions';
 
 /**
- * Catalog type -> Sketchfab model uid, or { uid, keep, maxMetalness }: keep only the mesh
+ * Catalog type -> Sketchfab model uid, or { uid, keep, maxMetalness, cull }: drop parts farther than `cull` units from the origin; keep only the mesh
  * node of that name (for a file holding several objects); strip unused attributes (lean); cap the metalness of a finish
  * that renders near black without a studio environment. Keep in sync with src/view3d/realistic/registry.ts.
  */
@@ -35,6 +35,7 @@ const MODELS = {
   'guest-blue': { uid: '1a288ddc598d4607852712f37e4f6749', lean: true },
   'guest-talking': { uid: 'a6dc6dd5dfb049f1a130022973d0346c', lean: true },
   'guest-man': { uid: 'd8ca320050c6494581c34292356a280b', lean: true },
+  'pendant-lamp': { uid: '0792ffb987fa4d739de75ce73193284e', lean: true, cull: 1000 },
 };
 
 const sourceOf = (entry) => (typeof entry === 'string' ? { uid: entry } : entry);
@@ -66,6 +67,18 @@ async function adjust(path, { keep, maxMetalness, lean }) {
   if (maxMetalness !== undefined) {
     for (const m of doc.getRoot().listMaterials()) m.setMetallicFactor(Math.min(m.getMetallicFactor(), maxMetalness));
   }
+  await io.write(path, doc);
+}
+
+/** Drop mesh nodes whose centre is farther than `cull` from the origin (stray parts stretch the fitted size). */
+async function cullFar(path, cull) {
+  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+  const doc = await io.read(path);
+  for (const node of doc.getRoot().listNodes().filter((n) => n.getMesh())) {
+    const { min, max } = getBounds(node);
+    if (Math.hypot(...min.map((v, i) => (v + max[i]) / 2)) > cull) node.dispose();
+  }
+  await doc.transform(prune());
   await io.write(path, doc);
 }
 
@@ -113,6 +126,7 @@ async function fetchModel(type, { uid, ...options }, work, headers) {
     [CLI, 'optimize', raw, out, '--compress', 'false', '--texture-compress', 'webp', '--texture-size', '1024', '--simplify', 'true', '--simplify-ratio', '0.5', '--simplify-error', '0.0005'],
     { stdio: ['ignore', 'ignore', 'inherit'] },
   );
+  if (options.cull) await cullFar(out, options.cull);
   return { type, uid, name: info.name, author: info.user?.displayName || info.user?.username, licence, size: statSync(out).size };
 }
 

@@ -22,3 +22,4 @@ They were optimised (smaller textures, simplified meshes) for this app.
 | guest-blue.glb | [Blue Shirt Guy - Sitting](https://sketchfab.com/3d-models/1a288ddc598d4607852712f37e4f6749) | nonny | CC Attribution |
 | guest-talking.glb | [A Guy Sitting Talking](https://sketchfab.com/3d-models/a6dc6dd5dfb049f1a130022973d0346c) | farahnadiah | CC Attribution |
 | guest-man.glb | [Man Sitting](https://sketchfab.com/3d-models/d8ca320050c6494581c34292356a280b) | apexpro | CC Attribution |
+| pendant-lamp.glb | [700164 Classic Osgona chandelier](https://sketchfab.com/3d-models/0792ffb987fa4d739de75ce73193284e) | LIGHTSTAR GROUP | CC Attribution |

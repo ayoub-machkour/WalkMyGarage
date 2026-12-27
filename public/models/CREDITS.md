@@ -13,7 +13,6 @@ All models are from [Poly Haven](https://polyhaven.com) under the CC0 licence
 | table-round.glb | [Round Wooden Table 01](https://polyhaven.com/a/round_wooden_table_01) | Ulan Cabanilla |
 | table-square.glb | [Wooden Table 02](https://polyhaven.com/a/wooden_table_02) | Serhii Khromov |
 | plant.glb | [Potted Plant 02](https://polyhaven.com/a/potted_plant_02) | Rico Cilliers |
-| pendant-lamp.glb | [Modern Ceiling Lamp 01](https://polyhaven.com/a/modern_ceiling_lamp_01) | James Ray Cock |
 | cctv.glb | [Security Camera 01](https://polyhaven.com/a/security_camera_01) | Alexander Otterbeck, Yann Kervran |
 | glass-cabinet.glb | [Vintage Cabinet 01](https://polyhaven.com/a/vintage_cabinet_01) | Rico Cilliers |
 | sideboard.glb | [Modern Wooden Cabinet](https://polyhaven.com/a/modern_wooden_cabinet) | Patrik Pangerl |

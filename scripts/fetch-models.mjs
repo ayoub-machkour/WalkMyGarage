@@ -19,7 +19,6 @@ const MODELS = {
   'table-round': 'round_wooden_table_01',
   'table-square': 'wooden_table_02',
   plant: 'potted_plant_02',
-  'pendant-lamp': 'modern_ceiling_lamp_01',
   cctv: 'security_camera_01',
   'glass-cabinet': 'vintage_cabinet_01',
   sideboard: 'modern_wooden_cabinet',

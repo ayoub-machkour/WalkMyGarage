@@ -19,7 +19,7 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
   pastry vitrine, glass display case, drinks fridge, espresso machine...), lighting and
   structure. Click any object in 2D or 3D to move, rotate, resize, duplicate or delete it.
 - **Realistic 3D models:** chairs, bistro chairs, bar stools, armchair, sofa, tables,
-  plants, pendant lamps, CCTV cameras, a glass-front cabinet (vitrine) and a fluted
+  plants, chandeliers, CCTV cameras, a glass-front cabinet (vitrine) and a fluted
   sideboard use photo-scanned CC0 models from
   [Poly Haven](https://polyhaven.com) (credits in `public/models/CREDITS.md`). The toilet,
   washbasin, urinal, kitchen fridge, wall TV, commercial espresso machine and pastry vitrine
@@ -114,7 +114,7 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
   to its top and follows when you change its height. Wall items (TVs, AC, cameras) stay put.
 - **Select many, duplicate:** Shift-click adds to the selection, Shift-drag on empty space
   picks everything in a rectangle, Ctrl+A selects every object. **Duplicate all** or Ctrl+D
-  copies the whole selection; arrows nudge it, Delete removes it.
+  copies the whole selection; arrows nudge it 1 cm (Shift: 10 cm), Delete removes it.
 - **Wall relations (like SolidWorks):** Shift-click a second wall and a pop-up offers
   **Parallel**, **Perpendicular**, **Equal length** and **Collinear**, with the angle between
   the two. The second wall is changed to fit the first, and the first never moves.
@@ -159,7 +159,7 @@ does not work in browsers.
 | Space + drag, middle drag | Pan; wheel zooms |
 | F | Fit plan |
 | Q / E | Rotate the selected object by 15° |
-| Arrows (Shift for 1 cm) | Nudge the selected object left, right, up or down (works after clicking a panel checkbox too) |
+| Arrows (Shift for 10 cm) | Nudge the selected object, wall or door 1 cm (a door slides along its wall; works after clicking a panel checkbox too) |
 | Ctrl+D | Duplicate the selected object |
 | Shift while dragging | Move freely without guides or grid |
 | Delete | Delete the selected object, wall or opening |
