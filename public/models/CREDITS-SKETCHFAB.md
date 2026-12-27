@@ -16,3 +16,6 @@ They were optimised (smaller textures, simplified meshes) for this app.
 | kitchen-sink-counter.glb | [Blue Kitchen Marble Counter & Sink 🚰](https://sketchfab.com/3d-models/02e3dc8586684dc5805ab8d9cbea3fff) | Glowbox 3D | CC Attribution |
 | sink-compact.glb | [Sink - 400KB](https://sketchfab.com/3d-models/2a3837fa6b124e769b8440af339ae393) | Mehdi Shahsavan | CC Attribution |
 | modern-sofa.glb | [Modern  Sofa](https://sketchfab.com/3d-models/ac92f6e97eaa43c4ad6cb8f7c65ac43f) | 3dimentionalben | CC Attribution |
+| person-waiter.glb | [Server in yellow polo holding a tray](https://sketchfab.com/3d-models/43c6dbb1b88841209bfaca29250987ae) | restore50 | CC Attribution |
+| person-barista.glb | [Red Polo Waiter in Black Apron](https://sketchfab.com/3d-models/12d7dff445a9407089c10dce246e3307) | restore50 | CC Attribution |
+| person-dishwasher.glb | [Dapper Waiter in Uniform](https://sketchfab.com/3d-models/eacf6509531b43dbbd9ac14d12da22f7) | restore50 | CC Attribution |

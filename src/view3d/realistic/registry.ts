@@ -40,6 +40,9 @@ const FILES: Record<string, ModelFile> = {
   washbasin: { file: 'washbasin', quarterTurns: 3 },
   urinal: { file: 'urinal' },
   fridge: { file: 'fridge' },
+  'person-waiter': { file: 'person-waiter' },
+  'person-barista': { file: 'person-barista' },
+  'person-dishwasher': { file: 'person-dishwasher' },
 };
 
 export interface RealisticModelRef {

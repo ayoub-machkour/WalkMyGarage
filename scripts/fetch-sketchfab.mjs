@@ -15,7 +15,7 @@ import { prune } from '@gltf-transform/functions';
 
 /**
  * Catalog type -> Sketchfab model uid, or { uid, keep, maxMetalness }: keep only the mesh
- * node of that name (for a file holding several objects); cap the metalness of a finish
+ * node of that name (for a file holding several objects); strip unused attributes (lean); cap the metalness of a finish
  * that renders near black without a studio environment. Keep in sync with src/view3d/realistic/registry.ts.
  */
 const MODELS = {
@@ -29,18 +29,31 @@ const MODELS = {
   'kitchen-sink-counter': '02e3dc8586684dc5805ab8d9cbea3fff',
   'sink-compact': '2a3837fa6b124e769b8440af339ae393',
   'modern-sofa': 'ac92f6e97eaa43c4ad6cb8f7c65ac43f',
+  'person-waiter': { uid: '43c6dbb1b88841209bfaca29250987ae', lean: true },
+  'person-barista': { uid: '12d7dff445a9407089c10dce246e3307', lean: true },
+  'person-dishwasher': { uid: 'eacf6509531b43dbbd9ac14d12da22f7', lean: true },
 };
 
 const sourceOf = (entry) => (typeof entry === 'string' ? { uid: entry } : entry);
 
 /** Keep only the named mesh node (and what it uses), and cap metalness, as asked. */
-async function adjust(path, { keep, maxMetalness }) {
+async function adjust(path, { keep, maxMetalness, lean }) {
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
   const doc = await io.read(path);
   if (keep) {
     const meshNodes = doc.getRoot().listNodes().filter((n) => n.getMesh());
     if (!meshNodes.some((n) => n.getName() === keep)) throw new Error(`${path}: no mesh node named ${keep}`);
     for (const node of meshNodes) if (node.getName() !== keep) node.dispose();
+    await doc.transform(prune());
+  }
+  if (lean) {
+    // Characters often carry tangents and several unused UV sets that only add megabytes.
+    const wanted = new Set(['POSITION', 'NORMAL', 'TEXCOORD_0']);
+    for (const mesh of doc.getRoot().listMeshes()) {
+      for (const prim of mesh.listPrimitives()) {
+        for (const semantic of prim.listSemantics()) if (!wanted.has(semantic)) prim.setAttribute(semantic, null);
+      }
+    }
     await doc.transform(prune());
   }
   if (maxMetalness !== undefined) {

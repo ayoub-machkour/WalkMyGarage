@@ -84,7 +84,8 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
   (git-ignored). To add a set, resize it to 1024 px as `color.jpg`, `normal.jpg` and
   `roughness.jpg`, then add it to `PHOTOS` in `src/view3d/materials/photo.ts`.
 - **People and lighting:** the library has a People group (seated guest, waiter with a
-  tray, barista, kitchen hand) and a Lighting group (recessed spot, wall light, coffered
+  tray, barista, kitchen hand; the three staff are real 3D characters from Sketchfab, the
+  seated guests are simple built-in figures) and a Lighting group (recessed spot, wall light, coffered
   illuminated ceiling). Pendants, spots and wall lights really light the room from the
   nearest lamps. The ceiling shows in the walk, the tour and when the Roof is on. To add
   them to a copy of your plan without touching the structure:
