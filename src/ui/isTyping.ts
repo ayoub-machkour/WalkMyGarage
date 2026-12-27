@@ -8,5 +8,5 @@ const PLAIN_INPUTS = new Set(['checkbox', 'radio', 'button', 'submit', 'reset', 
 export function isTyping(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   if (target instanceof HTMLInputElement) return !PLAIN_INPUTS.has(target.type);
-  return target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable;
+  return target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable === true;
 }
