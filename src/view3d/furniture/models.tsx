@@ -174,6 +174,25 @@ export function itemModel(item: Item, hl: boolean): ReactNode {
         </>
       );
     }
+    case 'base-cabinet': {
+      // Open carcass with a kick plinth, a top rail and two shelves, to stand under a countertop.
+      const t = 0.025;
+      const kick = 0.1;
+      const shelfYs = [kick + (h - kick - t) / 3, kick + (2 * (h - kick - t)) / 3];
+      return (
+        <>
+          <Box p={[0, kick / 2, -0.02]} s={[w - 0.04, kick, d - 0.06]} m={MAT.black} {...p} />
+          <Box p={[-w / 2 + t / 2, (h + kick) / 2, 0]} s={[t, h - kick, d]} m={MAT.walnut} {...p} />
+          <Box p={[w / 2 - t / 2, (h + kick) / 2, 0]} s={[t, h - kick, d]} m={MAT.walnut} {...p} />
+          <Box p={[0, (h + kick) / 2, -d / 2 + 0.01]} s={[w - 2 * t, h - kick, 0.02]} m={MAT.oak} {...p} />
+          <Box p={[0, kick + t / 2, 0]} s={[w - 2 * t, t, d - 0.02]} m={MAT.oak} {...p} />
+          <Box p={[0, h - t / 2, 0]} s={[w, t, d]} m={MAT.walnut} {...p} />
+          {shelfYs.map((y) => (
+            <Box key={y} p={[0, y, -0.01]} s={[w - 2 * t, 0.02, d - 0.04]} m={MAT.oak} {...p} />
+          ))}
+        </>
+      );
+    }
     case 'counter':
     case 'sideboard':
       return (

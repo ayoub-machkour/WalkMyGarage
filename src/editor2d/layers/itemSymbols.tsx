@@ -148,6 +148,15 @@ export function itemSymbol(type: string, w: number, d: number, scale: number, st
         </g>
       );
     }
+    case 'base-cabinet':
+      return (
+        <g>
+          {body(C.walnut, C.line, 2)}
+          {rect(-hw + 4, -hd + 4, w - 8, d - 8, C.wood, C.soft, { strokeWidth: 0.7 })}
+          <line x1={-hw + 4} x2={hw - 4} y1={0} y2={0} stroke={C.line} strokeWidth={0.8} />
+          <line x1={-hw + 4} x2={hw - 4} y1={hd * 0.5} y2={hd * 0.5} stroke={C.line} strokeWidth={0.8} />
+        </g>
+      );
     case 'counter':
     case 'sideboard':
       return (
