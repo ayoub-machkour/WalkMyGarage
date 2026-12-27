@@ -1,11 +1,12 @@
 import { OrbitControls } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Plane } from 'three';
 import { derivePlanGeometry } from '../geometry/derive';
 import { updateSettings } from '../model/settings';
 import { selectedIds, usePlanStore } from '../store/planStore';
 import { registerSnapshotSource } from '../ui/snapshot';
+import { GPU_OPTIONS, isGpuPreference, isIntegratedGpu, loadGpuPreference, rendererName, saveGpuPreference, type GpuPreference } from './gpu';
 import { CAMERA_VIEWS } from './cameraViews';
 import { CameraRig } from './CameraRig';
 import { TourOverlay } from './TourOverlay';
@@ -48,6 +49,8 @@ export function Viewer3D({ readOnly = false }: { readOnly?: boolean }) {
   const toggleCutaway = useViewStore((s) => s.toggleCutaway);
   const requestView = useViewStore((s) => s.requestView);
   const items = useMemo(() => Object.values(plan.items), [plan.items]);
+  const [gpu, setGpu] = useState<GpuPreference>(loadGpuPreference);
+  const [renderer, setRenderer] = useState<string | null>(null);
   const walking = useViewStore((s) => s.walking);
   const touring = useViewStore((s) => s.touring);
   const startTour = useViewStore((s) => s.startTour);
@@ -69,14 +72,19 @@ export function Viewer3D({ readOnly = false }: { readOnly?: boolean }) {
   return (
     <div className="viewer3d" onPointerDown={(e) => (downAt.current = { x: e.clientX, y: e.clientY })}>
       <Canvas
+        // A new context is the only way to change the GPU hint, so the canvas restarts with it.
+        key={gpu}
         ref={canvasRef}
         shadows
         frameloop="demand"
         dpr={[1, 2]}
-        gl={{ preserveDrawingBuffer: true, antialias: true, toneMappingExposure: 0.95 }}
+        gl={{ preserveDrawingBuffer: true, antialias: true, toneMappingExposure: 0.95, powerPreference: gpu }}
         camera={{ position: frame.camera, fov: 40, near: 0.1, far: 500 }}
         onPointerMissed={(e) => isClick(downAt.current, e) && select(null)}
-        onCreated={({ gl }) => (gl.localClippingEnabled = true)}
+        onCreated={({ gl }) => {
+          gl.localClippingEnabled = true;
+          setRenderer(rendererName(gl.getContext()));
+        }}
       >
         <Stage frame={frame} />
         <Base3D plan={plan} />
@@ -156,6 +164,32 @@ export function Viewer3D({ readOnly = false }: { readOnly?: boolean }) {
         <button className={realistic ? 'on' : ''} onClick={toggleRealistic} title="Use realistic 3D models for furniture">
           Realistic
         </button>
+        <label className="gpu-pick" title={renderer ? `Drawing with: ${renderer}` : 'The browser does not say which GPU it uses'}>
+          <span className="sr-only">Graphics processor</span>
+          <select
+            aria-label="Graphics processor"
+            value={gpu}
+            onChange={(e) => {
+              if (!isGpuPreference(e.target.value)) return;
+              saveGpuPreference(e.target.value);
+              setGpu(e.target.value);
+            }}
+          >
+            {GPU_OPTIONS.map((o) => (
+              <option key={o.id} value={o.id}>{o.label}</option>
+            ))}
+          </select>
+        </label>
+        {renderer && (
+          <span className="gpu-name" role="status" aria-label="Active GPU">
+            {renderer}
+          </span>
+        )}
+        {gpu === 'high-performance' && isIntegratedGpu(renderer) && (
+          <span className="gpu-hint" role="note">
+            Chrome still uses the integrated GPU. In Windows: Settings, System, Display, Graphics, add Chrome and choose High performance, then restart Chrome.
+          </span>
+        )}
       </div>
     </div>
   );

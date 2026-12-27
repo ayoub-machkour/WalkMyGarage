@@ -78,6 +78,11 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
   checkbox in the sink's panel, so you can design a counter around its sink.
 - **Above floor:** set a wall's height (say 2 m), then lift it with Above floor. The whole
   wall moves up and keeps its height, so you can leave a walkway under it without a door.
+- **Graphics processor:** the dropdown next to Roof and Cutaway chooses which GPU draws the
+  3D view (Fastest uses the dedicated one, the default). A web page can only hint to the
+  browser, so the name of the chip really in use is shown under it. If it still says Intel on
+  a laptop with an NVIDIA card, open Windows Settings, System, Display, Graphics, add Chrome,
+  choose High performance and restart Chrome. `chrome://gpu` also lists what Chrome uses.
 - **Photo textures:** black slate tiles, two terrazzos and poplar bark have real photo maps
   (colour, normal, roughness) in `public/textures/<name>/`. Pick them as a material or, for
   slate and terrazzo, as a room floor. The full-size downloads are kept in `assets-src/`
