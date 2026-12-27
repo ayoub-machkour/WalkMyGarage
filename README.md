@@ -83,6 +83,12 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
   slate and terrazzo, as a room floor. The full-size downloads are kept in `assets-src/`
   (git-ignored). To add a set, resize it to 1024 px as `color.jpg`, `normal.jpg` and
   `roughness.jpg`, then add it to `PHOTOS` in `src/view3d/materials/photo.ts`.
+- **People and lighting:** the library has a People group (seated guest, waiter with a
+  tray, barista, kitchen hand) and a Lighting group (recessed spot, wall light, coffered
+  illuminated ceiling). Pendants, spots and wall lights really light the room from the
+  nearest lamps. The ceiling shows in the walk, the tour and when the Roof is on. To add
+  them to a copy of your plan without touching the structure:
+  `npx tsx scripts/staff-plan.ts plan.json plan-staffed.json`, then Open the copy.
 - **Building base:** in the plan settings, "Building base (ground slab)" puts the whole shop
   on a slab. Set its thickness and how far it extends past the walls on the left, right, top
   and bottom, and its colour. Its top is the floor level.

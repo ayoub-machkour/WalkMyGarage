@@ -2,13 +2,16 @@ import { itemContains } from './items';
 import type { Item } from './types';
 
 /** A raised base (podium, deck, dais): everything standing on it is lifted to its top. */
+import { isCeilingPanel } from './ceiling';
+
 export const PLATFORM = 'platform';
 
 export const isPlatform = (item: Item): boolean => item.type === PLATFORM;
 
 /** Platforms first, so they are drawn under, and picked after, what stands on them. */
 export function drawOrder(items: readonly Item[]): Item[] {
-  return [...items.filter(isPlatform), ...items.filter((i) => !isPlatform(i))];
+  const under = (i: Item) => isPlatform(i) || isCeilingPanel(i);
+  return [...items.filter(isCeilingPanel), ...items.filter(isPlatform), ...items.filter((i) => !under(i))];
 }
 
 /**

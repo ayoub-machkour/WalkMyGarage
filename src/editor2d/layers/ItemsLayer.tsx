@@ -1,4 +1,5 @@
 import { hasCrop, keptBox } from '../../model/crop';
+import { isCeilingPanel } from '../../model/ceiling';
 import { holesIn } from '../../model/cuts';
 import { drawOrder } from '../../model/platform';
 import { stepCount } from '../../model/stairs';
@@ -119,7 +120,9 @@ export function ItemsLayer({ vp, items, selected, hovered }: Props) {
         const d = item.depth * vp.scale;
         const active = item.id === hovered || selected.has(item.id);
         const fits = w > 70 && d > 26;
-        if (item.type === 'column' || !(fits || active)) return null;
+        // Ceiling panels and small lights stay unnamed until picked, so they do not clutter the plan.
+        const quiet = isCeilingPanel(item) || item.type === 'downlight' || item.type === 'wall-sconce';
+        if (item.type === 'column' || !(fits || active) || (quiet && !active)) return null;
         // Small objects get their name under the symbol so it never hides the drawing.
         const below = Math.hypot(w, d) / 2 + 10;
         return (

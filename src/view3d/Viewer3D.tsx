@@ -16,6 +16,7 @@ import { CUT_PLANES, CutPlanes } from './cutaway';
 import { Cornice3D } from './Cornice3D';
 import { Floors3D } from './Floors3D';
 import { Base3D } from './Base3D';
+import { InteriorLights } from './InteriorLights';
 import { Items3D } from './Items3D';
 import { Openings3D } from './Openings3D';
 import { Roof3D } from './Roof3D';
@@ -46,6 +47,7 @@ export function Viewer3D({ readOnly = false }: { readOnly?: boolean }) {
   const cutaway = useViewStore((s) => s.cutaway);
   const toggleCutaway = useViewStore((s) => s.toggleCutaway);
   const requestView = useViewStore((s) => s.requestView);
+  const items = useMemo(() => Object.values(plan.items), [plan.items]);
   const walking = useViewStore((s) => s.walking);
   const touring = useViewStore((s) => s.touring);
   const startTour = useViewStore((s) => s.startTour);
@@ -94,10 +96,12 @@ export function Viewer3D({ readOnly = false }: { readOnly?: boolean }) {
           <Openings3D plan={plan} selected={selection?.kind === 'opening' ? selection.id : null} onSelect={(id) => select({ kind: 'opening', id })} />
         </CutPlanes.Provider>
         <Items3D
-          items={Object.values(plan.items)}
+          items={items}
           selected={selectedItems}
+          showCeilings={walking || touring || (!cutaway && plan.settings.showRoof)}
           onSelect={(id, additive) => (additive ? toggleSelect('item', id) : select({ kind: 'item', id }))}
         />
+        <InteriorLights items={items} />
         {(!cutaway || walking || touring) && <Cornice3D plan={plan} />}
         {(!cutaway || walking || touring) && <Roof3D plan={plan} />}
         <OrbitControls makeDefault enabled={!walking && !touring} enableDamping maxPolarAngle={Math.PI / 2 - 0.02} />

@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { repeatCount } from '../../model/limits';
 import { stepCount } from '../../model/stairs';
 import type { Item } from '../../model/types';
+import { CofferedCeiling, Downlight, WallSconce } from './lighting';
+import { PersonModel } from './people';
 import { Arc, BarX, Box, Cyl, Legs, Mat, MAT, RBox, Sphere, type MaterialProps } from './primitives';
 
 type P = { hl: boolean };
@@ -439,6 +441,20 @@ export function itemModel(item: Item, hl: boolean): ReactNode {
           ))}
         </>
       );
+    case 'person-seated':
+      return <PersonModel item={item} kind="seated" hl={hl} />;
+    case 'person-waiter':
+      return <PersonModel item={item} kind="waiter" hl={hl} />;
+    case 'person-barista':
+      return <PersonModel item={item} kind="barista" hl={hl} />;
+    case 'person-dishwasher':
+      return <PersonModel item={item} kind="dishwasher" hl={hl} />;
+    case 'downlight':
+      return <Downlight hl={hl} />;
+    case 'wall-sconce':
+      return <WallSconce hl={hl} />;
+    case 'coffered-ceiling':
+      return <CofferedCeiling item={item} hl={hl} />;
     case 'pendant-lamp': {
       const cord = 0.8;
       const r = w / 2;

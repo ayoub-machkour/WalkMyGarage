@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { cofferCells } from '../../model/ceiling';
 import { catalogEntry } from '../../catalog/catalog';
 import { repeatCount } from '../../model/limits';
 import { palette } from '../../ui/theme';
@@ -372,6 +373,52 @@ export function itemSymbol(type: string, w: number, d: number, scale: number, st
           <rect x={-hw - 3} y={-hd} width={w + 6} height={d} fill="none" stroke={C.soft} strokeWidth={0.8} strokeDasharray="1 2" />
         </g>
       );
+    case 'person-seated':
+    case 'person-waiter':
+    case 'person-barista':
+    case 'person-dishwasher': {
+      // Seen from above: shoulders, a head, and for a seated guest the thighs in front.
+      const staff = type !== 'person-seated';
+      const coat = staff ? '#e0a47a' : '#9db4c9';
+      const sw = Math.min(w, m(0.46));
+      return (
+        <g>
+          {!staff && rect(-sw * 0.38, hd * 0.05, sw * 0.76, hd * 0.8, '#7f93a6', C.line, { rx: 3 })}
+          <ellipse cx={0} cy={0} rx={sw / 2} ry={Math.min(d, m(0.22)) / 2 + 1} fill={coat} stroke={C.line} strokeWidth={SW} />
+          {circle(Math.min(w, d) * 0.19, '#e8c3a0', C.line, 0, hd * 0.05)}
+        </g>
+      );
+    }
+    case 'downlight':
+      return (
+        <g>
+          {circle(Math.min(hw, hd), '#fff3d6', C.line)}
+          {circle(Math.min(hw, hd) * 0.55, C.led, C.line, 0, 0, { fillOpacity: 0.9 })}
+        </g>
+      );
+    case 'wall-sconce':
+      return (
+        <g>
+          {rect(-hw, -hd, w, d, C.brass)}
+          {circle(Math.min(hw, hd) * 0.55, C.led, C.line, 0, hd * 0.6)}
+        </g>
+      );
+    case 'coffered-ceiling': {
+      // Ceiling plan: dashed outline with the coffer grid, kept faint so the floor below stays readable.
+      const nx = cofferCells(w / scale);
+      const nz = cofferCells(d / scale);
+      return (
+        <g pointerEvents="none">
+          {rect(-hw, -hd, w, d, 'none', C.led, { strokeDasharray: '10 5', strokeWidth: 1.4 })}
+          {Array.from({ length: nx - 1 }, (_, i) => (
+            <line key={`x${i}`} x1={-hw + ((i + 1) * w) / nx} y1={-hd} x2={-hw + ((i + 1) * w) / nx} y2={hd} stroke={C.led} strokeWidth={0.7} opacity={0.55} />
+          ))}
+          {Array.from({ length: nz - 1 }, (_, j) => (
+            <line key={`z${j}`} x1={-hw} y1={-hd + ((j + 1) * d) / nz} x2={hw} y2={-hd + ((j + 1) * d) / nz} stroke={C.led} strokeWidth={0.7} opacity={0.55} />
+          ))}
+        </g>
+      );
+    }
     case 'platform':
       return (
         <g>

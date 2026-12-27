@@ -1,3 +1,4 @@
+import { ceilingEdgeHit, isCeilingPanel } from '../model/ceiling';
 import { itemContains } from '../model/items';
 import { drawOrder } from '../model/platform';
 import { openingCenter } from '../model/openings';
@@ -45,7 +46,10 @@ export function hitTest(plan: Plan, p: Vec2, radius: number, rooms: readonly Roo
   // Most recently added items sit on top.
   const items = drawOrder(Object.values(plan.items));
   for (let i = items.length - 1; i >= 0; i--) {
-    if (itemContains(items[i]!, p, radius * 0.5)) return { kind: 'item', id: items[i]!.id };
+    const item = items[i]!;
+    if (!itemContains(item, p, radius * 0.5)) continue;
+    if (isCeilingPanel(item) && !ceilingEdgeHit(item, (shrunk) => itemContains(shrunk, p, radius * 0.5))) continue;
+    return { kind: 'item', id: item.id };
   }
 
   // Door swings and garage-door boxes drawn beside the wall are clickable too.

@@ -1,0 +1,31 @@
+import { expect, test } from '@playwright/test';
+import { place } from './helpers';
+
+test('people, lights and a coffered ceiling draw in 3D and while walking without errors', async ({ page }) => {
+  test.setTimeout(180_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('dialog', (d) => d.accept());
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.getByRole('button', { name: 'New' }).click();
+  const box = (await page.getByRole('application', { name: '2D plan editor' }).boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2 - 100, box.y + box.height / 2 - 80);
+  await page.mouse.move(box.x + box.width / 2 + 50, box.y + box.height / 2 + 50);
+  await page.keyboard.type('6x5');
+  await page.keyboard.press('Enter');
+  await place(page, 'Guest, seated', 2, 2);
+  await place(page, 'Waiter with tray', 3, 2);
+  await place(page, 'Barista', 4, 2);
+  await place(page, 'Kitchen hand washing dishes', 2, 3);
+  await place(page, 'Recessed spot', 3, 3);
+  await place(page, 'Wall light', 4, 3);
+  await place(page, 'Pendant lamp', 5, 3);
+  await place(page, 'Coffered illuminated ceiling', 3.5, 3);
+  await expect(page.locator('[data-item]')).toHaveCount(8);
+  await page.getByRole('button', { name: 'Walk', exact: true }).click();
+  await page.waitForTimeout(2500);
+  expect(errors).toEqual([]);
+});

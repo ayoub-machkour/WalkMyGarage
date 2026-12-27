@@ -4,10 +4,15 @@ import { CATALOG } from '../../catalog/catalog';
 import { createItem } from '../../model/items';
 import { LIMITS } from '../../model/limits';
 import { itemModel } from './models';
+import { CofferedCeiling } from './lighting';
+import { PersonModel } from './people';
 import { Arc, BarX, Box, Cyl, RBox, Sphere } from './primitives';
 
 /** Each primitive component draws exactly one mesh. */
 const PRIMITIVES = new Set<unknown>([Arc, BarX, Box, Cyl, RBox, Sphere]);
+
+/** Components that use hooks cannot be expanded here; their mesh counts are fixed by design (a person is about 30, a ceiling at most ~100 beams plus 2 instanced batches). */
+const OPAQUE = new Map<unknown, number>([[PersonModel, 40], [CofferedCeiling, 120]]);
 
 /** Count meshes in a model tree by expanding plain function components, without WebGL. */
 function countMeshes(node: ReactNode): number {
@@ -15,6 +20,7 @@ function countMeshes(node: ReactNode): number {
   if (!isValidElement(node)) return 0;
   const props = node.props as { children?: ReactNode };
   if (PRIMITIVES.has(node.type) || node.type === 'mesh') return 1;
+  if (OPAQUE.has(node.type)) return OPAQUE.get(node.type)!;
   if (typeof node.type === 'function') return countMeshes((node.type as (p: unknown) => ReactNode)(props));
   return countMeshes(props.children);
 }

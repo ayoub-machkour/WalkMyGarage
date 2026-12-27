@@ -1,5 +1,5 @@
 /** Furniture and structure that can be placed on a plan. Sizes in metres. */
-export type Category = 'structure' | 'seating' | 'tables' | 'service' | 'kitchen' | 'bathroom' | 'tech' | 'living' | 'decor';
+export type Category = 'structure' | 'seating' | 'tables' | 'service' | 'kitchen' | 'bathroom' | 'tech' | 'living' | 'decor' | 'people' | 'lighting';
 
 export interface CatalogEntry {
   readonly type: string;
@@ -29,6 +29,8 @@ export const CATEGORIES: { id: Category; label: string }[] = [
   { id: 'tech', label: 'Tech' },
   { id: 'living', label: 'Living' },
   { id: 'decor', label: 'Decor' },
+  { id: 'people', label: 'People' },
+  { id: 'lighting', label: 'Lighting' },
 ];
 
 export const CATALOG: readonly CatalogEntry[] = [
@@ -69,7 +71,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   { type: 'tv', name: 'Wall TV', category: 'tech', width: 1.25, depth: 0.08, height: 0.72, elevation: 2.0, solid: false, keywords: 'television football screen' },
   { type: 'tv-stand', name: 'TV on stand', category: 'tech', width: 1.25, depth: 0.6, height: 1.95, solid: false, keywords: 'television football screen outdoor patio terrace pole' },
   { type: 'ac-unit', name: 'AC unit', category: 'tech', width: 0.9, depth: 0.25, height: 0.3, elevation: 2.5, solid: false, keywords: 'air conditioning clim climatiseur' },
-  { type: 'pendant-lamp', name: 'Pendant lamp', category: 'decor', width: 0.43, depth: 0.43, height: 0.95, elevation: 1.9, round: true, solid: false, keywords: 'light lustre suspension luminaire' },
+  { type: 'pendant-lamp', name: 'Pendant lamp', category: 'decor', width: 0.43, depth: 0.43, height: 0.95, elevation: 2.0, round: true, solid: false, keywords: 'light lustre suspension luminaire' },
   { type: 'menu-board', name: 'Menu board', category: 'decor', width: 1.2, depth: 0.04, height: 0.8, elevation: 1.9, solid: false, keywords: 'carte tableau sign' },
   { type: 'cctv', name: 'CCTV camera', category: 'tech', width: 0.17, depth: 0.55, height: 0.29, elevation: 2.6, solid: false, keywords: 'camera security surveillance' },
   { type: 'bed', name: 'Bed', category: 'living', width: 1.6, depth: 2.05, height: 0.9, keywords: 'lit' },
@@ -79,6 +81,13 @@ export const CATALOG: readonly CatalogEntry[] = [
   { type: 'sink-compact', name: 'Sink (compact)', category: 'kitchen', width: 0.8, depth: 0.43, height: 0.55, elevation: 0.9, keywords: 'sink basin vasque evier lavabo' },
   { type: 'modern-sofa', name: 'Modern sofa', category: 'living', width: 2.0, depth: 0.78, height: 0.6, keywords: 'sofa canape salon couch' },
   { type: 'platform', name: 'Base / podium', category: 'structure', width: 3.0, depth: 2.0, height: 0.15, solid: false, keywords: 'base podium dais deck estrade plateforme socle raised floor' },
+  { type: 'person-seated', name: 'Guest, seated', category: 'people', width: 0.5, depth: 0.62, height: 1.25, solid: false, keywords: 'client customer human person sitting assis personne' },
+  { type: 'person-waiter', name: 'Waiter with tray', category: 'people', width: 0.55, depth: 0.5, height: 1.8, solid: false, keywords: 'serveur server staff human person personne' },
+  { type: 'person-barista', name: 'Barista', category: 'people', width: 0.55, depth: 0.45, height: 1.78, solid: false, keywords: 'counter comptoir staff human person personne coffee' },
+  { type: 'person-dishwasher', name: 'Kitchen hand washing dishes', category: 'people', width: 0.55, depth: 0.55, height: 1.75, solid: false, keywords: 'plonge cuisine vaisselle staff human person personne' },
+  { type: 'downlight', name: 'Recessed spot', category: 'lighting', width: 0.15, depth: 0.15, height: 0.03, elevation: 3.72, round: true, solid: false, keywords: 'spot led light eclairage encastre ceiling plafond' },
+  { type: 'wall-sconce', name: 'Wall light', category: 'lighting', width: 0.16, depth: 0.1, height: 0.3, elevation: 2.0, solid: false, keywords: 'applique light eclairage mur wall' },
+  { type: 'coffered-ceiling', name: 'Coffered illuminated ceiling', category: 'lighting', width: 4.0, depth: 4.0, height: 0.25, elevation: 3.75, solid: false, keywords: 'plafond caisson led ceiling roof coffer light' },
   { type: 'rug', name: 'Rug', category: 'decor', width: 2.0, depth: 1.4, height: 0.01, solid: false, keywords: 'tapis carpet' },
 ];
 
