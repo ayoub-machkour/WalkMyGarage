@@ -33,6 +33,7 @@ function placement(plan: Plan, o: Opening) {
  */
 function Door({ plan, o, selected }: { plan: Plan; o: Opening; selected: boolean }) {
   const { x, z, yaw, thickness } = placement(plan, o);
+  const stub = plan.walls[o.wallId]?.stub === true;
   const along = o.hingeAtEnd ? -1 : 1;
   const side = o.flip ? -1 : 1;
   const leafWidth = o.width - 2 * FRAME;
@@ -49,17 +50,20 @@ function Door({ plan, o, selected }: { plan: Plan; o: Opening; selected: boolean
           <SurfaceMaterial surface={o.surface ?? OPENING_SURFACES.door} highlight={selected} />
         </mesh>
         {[-1, 1].map((face) => (
-          <mesh key={face} position={[leafWidth - 0.08, 1.0, face * (LEAF / 2 + 0.03)]} rotation={[0, 0, Math.PI / 2]}>
+          <mesh key={face} position={[leafWidth - 0.08, o.height / 2, face * (LEAF / 2 + 0.03)]} rotation={[0, 0, Math.PI / 2]}>
             <cylinderGeometry args={[0.011, 0.011, 0.13, 10]} />
             <Std color="#c3c7ca" metalness={0.8} roughness={0.3} />
           </mesh>
         ))}
       </group>
-      <mesh position={[0, o.height - FRAME / 2, 0]}>
-        <boxGeometry args={[o.width, FRAME, thickness + 0.01]} />
-        <Std color={palette.plaster} />
-      </mesh>
-      {[-1, 1].map((s) => (
+      {/* A door set on its own (no wall above) has no head and no far post to walk into: one post on the hinge side. */}
+      {!stub && (
+        <mesh position={[0, o.height - FRAME / 2, 0]}>
+          <boxGeometry args={[o.width, FRAME, thickness + 0.01]} />
+          <Std color={palette.plaster} />
+        </mesh>
+      )}
+      {(stub ? [-along] : [-1, 1]).map((s) => (
         <mesh key={s} position={[(s * (o.width - FRAME)) / 2, o.height / 2, 0]}>
           <boxGeometry args={[FRAME, o.height, thickness + 0.01]} />
           <Std color={palette.plaster} />
