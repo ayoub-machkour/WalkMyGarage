@@ -109,7 +109,7 @@ export function UpperFloors3D({ plan }: { plan: Plan }) {
   const facade = useMemo(
     () =>
       upper && layout
-        ? buildFacade({ width: layout.width, depth: layout.depth, floors: upper.floors, floorHeight: upper.floorHeight, protrusion: upper.protrusion, topSpace: upper.topSpace, windows: upper.windows })
+        ? buildFacade({ width: layout.width, depth: layout.depth, floors: upper.floors, floorHeight: upper.floorHeight, step: upper.protrusion, overhang: upper.overhang, topSpace: upper.topSpace, windows: upper.windows })
         : null,
     [upper, layout?.width, layout?.depth],
   );
@@ -119,7 +119,7 @@ export function UpperFloors3D({ plan }: { plan: Plan }) {
   const by = (kind: Exclude<PartKind, 'stucco'>) => facade.parts.filter((p) => p.kind === kind && !(photo && p.detail));
   return (
     <>
-    <FootBand plan={plan} />
+    {upper.foot && <FootBand plan={plan} />}
     <group position={[layout.origin.x, layout.baseY, layout.origin.y]} rotation={[0, layout.rotY, 0]}>
       {facade.parts.filter((p) => p.kind === 'stucco').map((p, i) => (
         <StuccoBox key={i} part={p} color={upper.color} map={stucco} />

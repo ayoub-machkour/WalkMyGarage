@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { insideFaceSign, type PlanGeometry, type WallGeometry } from '../geometry/derive';
 import { prismTriangles } from '../geometry/mesh';
+import { wallsAtNode } from '../model/queries';
 import type { Id, Plan } from '../model/types';
 import { isGlass, type Surface } from '../model/materials';
 import { wallInner, wallSurface } from '../model/surfaces';
@@ -42,13 +43,25 @@ function WallMesh({ plan, wall, selected, onSelect }: WallMeshProps) {
   );
 }
 
-function Hubs({ geometry, surface }: { geometry: PlanGeometry; surface: Surface }) {
+/** The filler where three or more walls meet takes the finish most of those walls have, not the plan default. */
+export function hubSurface(plan: Plan, nodeId: Id): Surface {
+  const finishes = wallsAtNode(plan, nodeId).map((w) => wallSurface(plan, w));
+  const counts = new Map<string, { surface: Surface; n: number }>();
+  for (const s of finishes) {
+    const key = `${s.material}|${s.color ?? ''}`;
+    counts.set(key, { surface: s, n: (counts.get(key)?.n ?? 0) + 1 });
+  }
+  return [...counts.values()].sort((p, q) => q.n - p.n)[0]?.surface ?? plan.settings.wallSurface;
+}
+
+function Hub({ plan, hub }: { plan: Plan; hub: PlanGeometry['hubs'][number] }) {
   const triangles = useMemo(() => {
     const out: number[] = [];
-    for (const hub of geometry.hubs) prismTriangles({ polygon: hub.polygon, z0: hub.base, z1: hub.height }, out);
+    prismTriangles({ polygon: hub.polygon, z0: hub.base, z1: hub.height }, out);
     return out;
-  }, [geometry.hubs]);
+  }, [hub]);
   const mesh = useTriangles(triangles);
+  const surface = hubSurface(plan, hub.nodeId);
   return (
     <mesh geometry={mesh} castShadow={!isGlass(surface.material)} receiveShadow>
       <SurfaceMaterial surface={surface} />
@@ -69,7 +82,9 @@ export function Walls3D({ plan, geometry, selectedWalls, onSelect }: Props) {
       {geometry.walls.map((w) => (
         <WallMesh key={w.id} plan={plan} wall={w} selected={selectedWalls.has(w.id)} onSelect={onSelect} />
       ))}
-      <Hubs geometry={geometry} surface={plan.settings.wallSurface} />
+      {geometry.hubs.map((hub) => (
+        <Hub key={hub.nodeId} plan={plan} hub={hub} />
+      ))}
     </group>
   );
 }

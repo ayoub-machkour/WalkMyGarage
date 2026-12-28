@@ -149,8 +149,12 @@ export interface UpperFloors {
   readonly on: boolean;
   readonly floors: number;
   readonly floorHeight: number;
-  /** How far the middle bay of the front stands out (m). */
+  /** How much further out each bay stands than the one to its right: the three front bays step like stairs (m). */
   readonly protrusion: number;
+  /** How far the right (least forward) bay overhangs the ground-floor front (m). */
+  readonly overhang: number;
+  /** Dark plinth and weathered band at the foot of the ground-floor west walls. */
+  readonly foot: boolean;
   /** Stucco colour. */
   readonly color: string;
   /** Extra wall between the highest windows and the roof (m). */

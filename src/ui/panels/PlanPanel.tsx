@@ -97,7 +97,12 @@ export function PlanPanel() {
           <>
             <NumberField label="Floors" unit="" digits={0} value={upper.floors} min={1} max={8} onCommit={(v) => apply((p) => updateUpper(p, { floors: v }))} />
             <NumberField label="Floor height" value={upper.floorHeight} min={2.4} max={5} onCommit={(v) => apply((p) => updateUpper(p, { floorHeight: v }))} />
-            <NumberField label="Front: middle bay forward" value={upper.protrusion} min={0} max={3} onCommit={(v) => apply((p) => updateUpper(p, { protrusion: v }))} />
+            <NumberField label="Front: overhang past the garage" value={upper.overhang} min={0} max={2} onCommit={(v) => apply((p) => updateUpper(p, { overhang: v }))} />
+            <NumberField label="Front: step between bays" value={upper.protrusion} min={0} max={1.5} onCommit={(v) => apply((p) => updateUpper(p, { protrusion: v }))} />
+            <label className="check">
+              <input type="checkbox" checked={upper.foot} onChange={(e) => apply((p) => updateUpper(p, { foot: e.target.checked }))} />
+              Dark plinth and weathered band at the foot of the left walls
+            </label>
             <NumberField label="Space above the top windows" value={upper.topSpace} min={0} max={4} onCommit={(v) => apply((p) => updateUpper(p, { topSpace: v }))} />
             <div className="segmented" role="group" aria-label="Window sizes">
               <span className="field-label">Window sizes</span>
@@ -114,8 +119,8 @@ export function PlanPanel() {
             </label>
             {cutaway && <p className="muted hint">Hidden while the Cutaway view is on: switch Cutaway off in the 3D view to see them.</p>}
             <p className="muted hint">
-              Three bays on the street side (the wall with the garage doors), windows with sliding frames and iron bars, a shuttered window in the middle bay, a slotted parapet,
-              small shuttered windows on the left side and none on the right. Shown with the roof, in the outside views and while walking.
+              Three bays on the street side (the wall with the garage doors) stepping forward like stairs, the left one furthest, windows with sliding frames and iron bars, a shuttered window in the middle bay, a slotted parapet joined across the steps,
+              16 shuttered windows on the left side and none on the right.
             </p>
           </>
         )}

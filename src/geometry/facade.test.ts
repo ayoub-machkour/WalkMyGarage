@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_WINDOWS } from '../model/upper';
 import { buildFacade, sideZones, SIDE_INSET } from './facade';
 
-const input = { width: 9, depth: 16, floors: 3, floorHeight: 3, protrusion: 0.15, topSpace: 1, windows: DEFAULT_WINDOWS };
+const input = { width: 9, depth: 16, floors: 3, floorHeight: 3, overhang: 0.1, step: 0.15, topSpace: 1, windows: DEFAULT_WINDOWS };
 
 describe('upper floors facade', () => {
   const facade = buildFacade(input);
@@ -25,18 +25,30 @@ describe('upper floors facade', () => {
     expect(stairs[0]!.y).toBeGreaterThan(stairs[3]!.y);
   });
 
-  it('keeps the middle bay forward and every window inside its bay', () => {
-    const middle = front.filter((p) => p.kind === 'shutter');
-    const sides = front.filter((p) => p.kind === 'big');
-    for (const m of middle) expect(m.z).toBeGreaterThan(Math.max(...sides.map((s) => s.z)));
-    for (const p of [...middle, ...sides]) expect(Math.abs(p.x) + p.w / 2).toBeLessThanOrEqual(4.5);
+  it('steps the three front bays like stairs: left furthest, then the middle, the right closest to the garage', () => {
+    const z = (kind: string, left: boolean) => front.filter((p) => p.kind === kind && (left ? p.x < 0 : p.x > 0))[0]!.z;
+    const leftBay = z('big', true);
+    const middle = front.find((p) => p.kind === 'shutter')!.z;
+    const rightBay = z('big', false);
+    expect(leftBay - middle).toBeCloseTo(0.15, 6);
+    expect(middle - rightBay).toBeCloseTo(0.15, 6);
+    for (const p of front) expect(Math.abs(p.x) + p.w / 2).toBeLessThanOrEqual(4.5);
   });
 
-  it('moves the middle bay as far forward as asked', () => {
-    const far = buildFacade({ ...input, protrusion: 1.5 });
-    const mid = far.panels.find((p) => p.kind === 'shutter')!;
-    const near = facade.panels.find((p) => p.kind === 'shutter')!;
-    expect(mid.z - near.z).toBeCloseTo(1.35, 6);
+  it('keeps the right bay where it was when the step changes, and moves only the others', () => {
+    const big = buildFacade({ ...input, step: 0.5 });
+    const rightOf = (f: typeof facade) => f.panels.filter((p) => p.kind === 'big' && p.x > 0)[0]!.z;
+    const leftOf = (f: typeof facade) => f.panels.filter((p) => p.kind === 'big' && p.x < 0 && p.rotY === 0)[0]!.z;
+    expect(rightOf(big)).toBeCloseTo(rightOf(facade), 6);
+    expect(leftOf(big) - leftOf(facade)).toBeCloseTo(0.7, 6);
+  });
+
+  it('closes the top with small walls across each step of the parapet', () => {
+    // Along x at the boundaries between the bays, a stucco run reaches from one front to the other.
+    for (const boundary of [-1.5, 1.5]) {
+      const joins = facade.parts.filter((p) => p.kind === 'stucco' && Math.abs(p.x - boundary) < 1e-6 && p.y > 9.9 && p.d > 0.3);
+      expect(joins.length).toBeGreaterThan(0);
+    }
   });
 
   it('has no window on the right wall and stays within the footprint', () => {
@@ -45,7 +57,7 @@ describe('upper floors facade', () => {
       expect(part.x - part.w / 2).toBeGreaterThanOrEqual(-4.5 - 1e-6);
       expect(part.x + part.w / 2).toBeLessThanOrEqual(4.5 + 1e-6);
       expect(part.z - part.d / 2).toBeGreaterThanOrEqual(-16 - 1e-6);
-      expect(part.z + part.d / 2).toBeLessThanOrEqual(0.15 + 1e-6);
+      expect(part.z + part.d / 2).toBeLessThanOrEqual(0.1 + 2 * 0.15 + 1e-6);
     }
   });
 

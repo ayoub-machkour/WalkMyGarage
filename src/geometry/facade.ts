@@ -3,7 +3,7 @@
  * frame: x runs along the front from left to right as seen from the street, y is up from the
  * top of the ground floor, and z points out of the front (the building goes back to -depth).
  *
- * Front: three bays. Left and right are flush, the middle one stands out by `protrusion`. Each
+ * Front: three bays stepping forward like stairs (left furthest, right closest to the garage front). Each
  * floor has a wide window with sliding frames behind iron bars in the side bays and a small
  * shuttered window under a grille in the middle. A parapet with five ventilation slots per bay
  * finishes the top, `topSpace` above the highest windows.
@@ -53,8 +53,10 @@ export interface FacadeInput {
   readonly depth: number;
   readonly floors: number;
   readonly floorHeight: number;
-  /** How far the middle bay stands out. */
-  readonly protrusion: number;
+  /** How far the right bay stands out of the ground-floor front: the upper floors overhang it a little. */
+  readonly overhang: number;
+  /** Each bay to the left of the right one stands this much further out: the bays step like stairs. */
+  readonly step: number;
   /** Extra wall between the highest windows and the roof. */
   readonly topSpace: number;
   readonly windows: WindowSizes;
@@ -99,7 +101,8 @@ export function sideZones(depth: number, front: number): Zone[] {
 }
 
 export function buildFacade(input: FacadeInput): Facade {
-  const { width, depth, floors, floorHeight: fh, protrusion, topSpace, windows } = input;
+  const { width, depth, floors, floorHeight: fh, overhang, step, topSpace, windows } = input;
+  const zfs = [overhang + 2 * step, overhang + step, overhang] as const;
   const parts: Part[] = [];
   const panels: Panel[] = [];
   const box = (kind: PartKind, x: number, y: number, z: number, w: number, h: number, d: number, detail = false) =>
@@ -109,7 +112,7 @@ export function buildFacade(input: FacadeInput): Facade {
 
   for (let bay = 0; bay < 3; bay++) {
     const cx = -width / 2 + bayW * (bay + 0.5);
-    const zf = bay === 1 ? protrusion : 0;
+    const zf = zfs[bay]!;
     const big = bay !== 1;
     const spec = windows[big ? 'big' : 'shutter'];
     const ww = Math.min(spec.width, bayW - 0.3);
@@ -163,16 +166,28 @@ export function buildFacade(input: FacadeInput): Facade {
 
   // Plain parapet along the right side, the back and the stepped left side, one run joining them.
   const low = PARAPET[2]!;
-  for (const zone of sideZones(depth, protrusion)) {
+  for (const zone of sideZones(depth, zfs[0])) {
     const zc = (zone.z0 + zone.z1) / 2;
     box('stucco', -width / 2 + zone.inset + PARAPET_THICKNESS / 2, top + low / 2, zc, PARAPET_THICKNESS, low, zone.z0 - zone.z1);
   }
-  box('stucco', width / 2 - PARAPET_THICKNESS / 2, top + low / 2, (protrusion - depth) / 2, PARAPET_THICKNESS, low, depth + protrusion);
+  box('stucco', width / 2 - PARAPET_THICKNESS / 2, top + low / 2, (zfs[2] - depth) / 2, PARAPET_THICKNESS, low, depth + zfs[2]);
   box('stucco', SIDE_INSET[2]! / 2, top + low / 2, -depth + PARAPET_THICKNESS / 2, width - SIDE_INSET[2]!, low, PARAPET_THICKNESS);
   box('coping', SIDE_INSET[2]! / 2, top + low - 0.02, -depth + PARAPET_THICKNESS / 2, width - SIDE_INSET[2]! + 0.02, 0.04, PARAPET_THICKNESS + 0.08);
 
+  // Small walls join the front parapets across each step, so the top is one closed run.
+  for (let i = 0; i < 2; i++) {
+    const near = zfs[i + 1]!;
+    const far = zfs[i]!;
+    const h = Math.min(PARAPET[i]!, PARAPET[i + 1]!);
+    const x = -width / 2 + bayW * (i + 1);
+    const len = far - near + PARAPET_THICKNESS;
+    const zc = (far + near - PARAPET_THICKNESS) / 2;
+    box('stucco', x, top + h / 2, zc, PARAPET_THICKNESS, h, len);
+    box('coping', x, top + h - 0.02, zc, PARAPET_THICKNESS + 0.08, 0.04, len + 0.08);
+  }
+
   // The stairwell tower rises above the roof, over the set-back middle of the left wall.
-  const zones = sideZones(depth, protrusion);
+  const zones = sideZones(depth, zfs[0]);
   const stair = zones[1]!;
   const towerLen = stair.z0 - stair.z1;
   const towerX = -width / 2 + stair.inset + TOWER_WIDTH / 2;

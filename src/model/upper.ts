@@ -8,9 +8,9 @@ export const DEFAULT_WINDOWS: UpperWindows = {
   stair: { width: 1.2, height: 1.05, sill: 0 },
 };
 
-export const DEFAULT_UPPER: UpperFloors = { on: true, floors: 3, floorHeight: 3, protrusion: 0.15, color: '#d16755', topSpace: 1, windows: DEFAULT_WINDOWS };
+export const DEFAULT_UPPER: UpperFloors = { on: true, floors: 3, floorHeight: 3, protrusion: 0.15, overhang: 0.1, foot: false, color: '#d16755', topSpace: 1, windows: DEFAULT_WINDOWS };
 
-export const LIMITS_UPPER = { floors: 8, floorHeight: [2.4, 5], protrusion: [0, 3], topSpace: [0, 4], width: [0.3, 4], height: [0.3, 3], sill: [0, 2.5] } as const;
+export const LIMITS_UPPER = { floors: 8, floorHeight: [2.4, 5], protrusion: [0, 1.5], overhang: [0, 2], topSpace: [0, 4], width: [0.3, 4], height: [0.3, 3], sill: [0, 2.5] } as const;
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -34,6 +34,8 @@ export function updateUpper(plan: Plan, patch: Partial<Omit<UpperFloors, 'window
       floors: Math.round(clamp(next.floors, 1, LIMITS_UPPER.floors)),
       floorHeight: clamp(next.floorHeight, ...LIMITS_UPPER.floorHeight),
       protrusion: clamp(next.protrusion, ...LIMITS_UPPER.protrusion),
+      overhang: clamp(next.overhang, ...LIMITS_UPPER.overhang),
+      foot: next.foot === true,
       topSpace: clamp(next.topSpace, ...LIMITS_UPPER.topSpace),
       color: /^#[0-9a-fA-F]{6}$/.test(next.color) ? next.color : current.color,
       windows: { big: clampWindow(windows.big), shutter: clampWindow(windows.shutter), side: clampWindow(windows.side), stair: clampWindow(windows.stair) },
