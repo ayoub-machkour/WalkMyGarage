@@ -137,6 +137,10 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
   (10 cm with Shift) and apply it at once.
 - **Undo/redo, auto-save** in the browser, JSON save/open, PNG export of both views.
 
+## Colour scheme
+
+`npx tsx scripts/design-plan.ts plan.json plan-designed.json` writes a designed copy of a plan (the source is never touched): sand plaster on the inside of the walls, cream marble tables, emerald chairs, terracotta bistro chairs, saffron armchairs, the sofa as one U, and a coffee grinder, blender and Moroccan teapot on the counter. Nothing that already stands in the plan moves. The palette lives in `src/design/designPlan.ts`.
+
 ## Sharing a view-only copy (phones included)
 
 ```bash

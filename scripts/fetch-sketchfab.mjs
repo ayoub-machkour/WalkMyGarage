@@ -40,6 +40,7 @@ const MODELS = {
   // Free Standard licence (commercial use in derivative works), accepted by the owner for this one model.
   'drinks-fridge': { uid: '9d4dad961ed94923b452028ed85e2c9a', lean: true, allowLicence: 'Free Standard' },
   'neon-sign': { uid: 'a25b1a4b6cc04c51b276e2f919e0dcca', lean: true },
+  blender: { uid: '017fdf401abd42758064c32ab2fea708', lean: true },
 };
 
 const sourceOf = (entry) => (typeof entry === 'string' ? { uid: entry } : entry);

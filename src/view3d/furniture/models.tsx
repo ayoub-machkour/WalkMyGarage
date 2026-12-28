@@ -343,6 +343,92 @@ export function itemModel(item: Item, hl: boolean): ReactNode {
         </>
       );
     }
+    case 'coffee-grinder':
+      return (
+        <>
+          <RBox p={[0, 0.03, 0]} s={[w * 0.92, 0.06, d * 0.9]} m={MAT.darkSteel} radius={0.012} {...p} />
+          <RBox p={[0, h * 0.3, -0.02]} s={[w * 0.78, h * 0.5, d * 0.6]} m={MAT.black} radius={0.03} {...p} />
+          <Cyl p={[0, h * 0.42, d * 0.2]} r={0.045} h={0.07} m={MAT.steel} {...p} rot={[Math.PI / 2, 0, 0]} />
+          <Cyl p={[0, h * 0.14, d * 0.34]} r={0.035} r2={0.03} h={0.05} m={MAT.steel} {...p} />
+          <Cyl p={[0, h * 0.7, -0.02]} r={w * 0.24} r2={w * 0.44} h={h * 0.38} m={MAT.black} {...p} seg={28} />
+          <Cyl p={[0, h * 0.9, -0.02]} r={w * 0.4} r2={w * 0.4} h={0.02} m={MAT.steel} {...p} seg={28} />
+          <Cyl p={[0, h * 0.97, -0.02]} r={w * 0.38} r2={w * 0.38} h={0.03} m={MAT.black} {...p} seg={28} />
+          <Box p={[0, h * 0.2, d * 0.28]} s={[w * 0.5, 0.03, 0.1]} m={MAT.steel} {...p} />
+        </>
+      );
+    case 'blender': {
+      const jar = Math.min(w, d) * 0.9;
+      return (
+        <>
+          <RBox p={[0, h * 0.14, 0]} s={[w * 0.82, h * 0.28, d * 0.95]} m={MAT.black} radius={0.03} {...p} />
+          <Cyl p={[0, h * 0.3, d * 0.3]} r={0.012} h={0.014} m={MAT.steel} {...p} rot={[Math.PI / 2, 0, 0]} />
+          <Cyl p={[0, h * 0.6, 0]} r={jar * 0.46} r2={jar * 0.5} h={h * 0.58} m={MAT.glass} {...p} seg={28} />
+          <Cyl p={[0, h * 0.94, 0]} r={jar * 0.5} h={0.035} m={MAT.black} {...p} seg={28} />
+          <Box p={[w * 0.46, h * 0.62, 0]} s={[0.025, h * 0.34, 0.03]} m={MAT.black} {...p} />
+        </>
+      );
+    }
+    case 'teapot': {
+      const r = d / 2;
+      return (
+        <>
+          <Cyl p={[0, 0.008, 0]} r={r * 0.62} r2={r * 0.7} h={0.016} m={MAT.chrome} {...p} seg={28} />
+          <Sphere p={[0, h * 0.3, 0]} r={r} scale={[1, 0.82, 1]} m={MAT.chrome} {...p} />
+          <Cyl p={[0, h * 0.58, 0]} r={r * 0.52} r2={r * 0.7} h={h * 0.22} m={MAT.chrome} {...p} seg={28} />
+          <Cyl p={[0, h * 0.7, 0]} r={r * 0.56} h={0.012} m={MAT.brass} {...p} seg={28} />
+          <Sphere p={[0, h * 0.76, 0]} r={r * 0.52} scale={[1, 0.7, 1]} m={MAT.chrome} {...p} />
+          <Sphere p={[0, h * 0.9, 0]} r={0.018} m={MAT.brass} {...p} />
+          {/* Long curved spout on the +x side, rising from the belly to above the lid. */}
+          <Cyl p={[r * 1.15, h * 0.4, 0]} r={0.011} r2={0.02} h={h * 0.36} m={MAT.chrome} {...p} rot={[0, 0, -0.5]} seg={14} />
+          <Cyl p={[r * 1.55, h * 0.64, 0]} r={0.009} r2={0.011} h={h * 0.3} m={MAT.chrome} {...p} rot={[0, 0, -0.1]} seg={14} />
+          <Cyl p={[r * 1.62, h * 0.8, 0]} r={0.013} r2={0.009} h={0.02} m={MAT.brass} {...p} rot={[0, 0, 0.45]} seg={14} />
+          {/* Handle on the -x side. */}
+          <mesh position={[-r * 1.05, h * 0.46, 0]} rotation={[0, 0, Math.PI / 2 + 0.15]} castShadow>
+            <torusGeometry args={[h * 0.2, 0.008, 8, 24, Math.PI]} />
+            <Mat m={MAT.chrome} />
+          </mesh>
+        </>
+      );
+    }
+    case 'sofa-u': {
+      // One continuous U: a back along the far side, an arm at each end that reaches towards the front.
+      const seat = 0.44;
+      const arm = Math.min(0.85, w * 0.27);
+      const back = 0.28;
+      const inner = w - 2 * arm;
+      const armLen = d;
+      // The middle seat is shallower than the arms: the open space between them is the pit of the U.
+      const centre = Math.min(d, back + 0.66);
+      const upholstery = MAT.fabric;
+      const cush = few(inner / 0.8, 5);
+      const cw = inner / cush;
+      const armCush = few((armLen - back) / 0.8, 3);
+      const acl = (armLen - back) / armCush;
+      return (
+        <>
+          <Box p={[0, 0.05, -d / 2 + centre / 2]} s={[w - 0.06, 0.1, centre - 0.04]} m={MAT.walnut} {...p} />
+          {[-1, 1].map((s) => (
+            <Box key={`f${s}`} p={[s * (w / 2 - arm / 2), 0.05, 0]} s={[arm - 0.06, 0.1, d - 0.06]} m={MAT.walnut} {...p} />
+          ))}
+          <RBox p={[0, 0.22, -d / 2 + centre / 2]} s={[w, 0.24, centre]} m={upholstery} radius={0.05} {...p} />
+          {[-1, 1].map((s) => (
+            <RBox key={`a${s}`} p={[s * (w / 2 - arm / 2), 0.22, 0]} s={[arm, 0.24, d]} m={upholstery} radius={0.05} {...p} />
+          ))}
+          {Array.from({ length: cush }, (_, i) => (
+            <RBox key={i} p={[-inner / 2 + (i + 0.5) * cw, seat - 0.03, -d / 2 + back + (centre - back) / 2]} s={[cw - 0.015, 0.14, centre - back - 0.02]} m={upholstery} radius={0.05} {...p} />
+          ))}
+          {[-1, 1].map((s) =>
+            Array.from({ length: armCush }, (_, i) => (
+              <RBox key={`${s}${i}`} p={[s * (w / 2 - arm / 2), seat - 0.03, -d / 2 + back + (i + 0.5) * acl]} s={[arm - 0.04, 0.14, acl - 0.015]} m={upholstery} radius={0.05} {...p} />
+            )),
+          )}
+          <RBox p={[0, (0.22 + h) / 2 + 0.02, -d / 2 + back / 2]} s={[w, h - 0.2, back]} m={upholstery} radius={0.08} {...p} />
+          {[-1, 1].map((s) => (
+            <RBox key={s} p={[s * (w / 2 - 0.09), 0.3, 0.02]} s={[0.18, 0.5, d - 0.04]} m={upholstery} radius={0.07} {...p} />
+          ))}
+        </>
+      );
+    }
     case 'tea-station':
       return (
         <>

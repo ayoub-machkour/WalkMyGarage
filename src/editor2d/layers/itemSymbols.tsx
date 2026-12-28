@@ -213,6 +213,40 @@ export function itemSymbol(type: string, w: number, d: number, scale: number, st
         </g>
       );
     }
+    case 'coffee-grinder':
+      return (
+        <g>
+          {body(C.dark, C.line, 3)}
+          <circle cx={0} cy={-d * 0.1} r={Math.min(w, d) * 0.32} fill={C.steel} stroke={C.steelLine} strokeWidth={0.8} />
+        </g>
+      );
+    case 'blender':
+      return (
+        <g>
+          {body(C.dark, C.line, 3)}
+          <circle cx={0} cy={0} r={Math.min(w, d) * 0.36} fill={C.glass} stroke={C.glassLine} strokeWidth={0.8} />
+        </g>
+      );
+    case 'teapot':
+      return (
+        <g>
+          <circle cx={0} cy={0} r={Math.min(w, d) * 0.46} fill={C.steel} stroke={C.steelLine} strokeWidth={0.8} />
+          {rect(hw - w * 0.2, -d * 0.06, w * 0.2, d * 0.12, C.steel, C.steelLine)}
+          {rect(-hw, -d * 0.1, w * 0.14, d * 0.2, C.steel, C.steelLine)}
+        </g>
+      );
+    case 'sofa-u': {
+      const arm = Math.min(m(0.85), w * 0.27);
+      const back = Math.min(m(0.28), d * 0.2);
+      return (
+        <g>
+          {rect(-hw, -hd, w, Math.min(d, back + m(0.66)), C.fabric, C.line, { rx: 6 })}
+          {rect(-hw, -hd, arm, d, C.fabric, C.line, { rx: 6 })}
+          {rect(hw - arm, -hd, arm, d, C.fabric, C.line, { rx: 6 })}
+          {rect(-hw, -hd, w, back, C.fabricDark, C.line, { rx: 6 })}
+        </g>
+      );
+    }
     case 'tea-station':
       return (
         <g>
