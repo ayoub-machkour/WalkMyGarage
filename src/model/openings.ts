@@ -2,6 +2,7 @@ import { add, dot, scale, sub } from '../geometry/vec';
 import { OPENING_DEFAULTS } from './defaults';
 import { LIMITS } from './limits';
 import { newId } from './ids';
+import { deleteWall } from './walls';
 import { getWall, wallDirection, wallEnds, wallLength } from './queries';
 import type { Id, Opening, OpeningKind, Plan, Vec2 } from './types';
 
@@ -81,7 +82,12 @@ export function updateOpening(plan: Plan, id: Id, patch: OpeningPatch): Plan {
 export function deleteOpening(plan: Plan, id: Id): Plan {
   if (!plan.openings[id]) return plan;
   const { [id]: _removed, ...rest } = plan.openings;
-  return { ...plan, openings: rest };
+  const gone = { ...plan, openings: rest };
+  // A wall made only to hold this opening goes away with it, unless something else uses it.
+  const wallId = plan.openings[id]!.wallId;
+  const wall = plan.walls[wallId];
+  if (wall?.stub && !Object.values(rest).some((o) => o.wallId === wallId)) return deleteWall(gone, wallId);
+  return gone;
 }
 
 /** Re-clamp every opening after walls change length. */

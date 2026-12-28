@@ -32,6 +32,8 @@ export interface Wall {
   readonly inner?: Surface;
   /** Fixed: cannot be moved, resized, rewired or deleted until unlocked. */
   readonly locked?: boolean;
+  /** Made only to hold a door, window or garage door dropped on empty ground; goes away with its last opening. */
+  readonly stub?: boolean;
 }
 
 export type ShutterInfill = 'none' | 'glass' | 'door';
