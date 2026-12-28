@@ -31,6 +31,8 @@ import { Walls3D } from './Walls3D';
 
 const NO_PLANES: Plane[] = [];
 const ignore = () => undefined;
+/** The camera views a shared, view-only copy offers. */
+const SHARED_VIEWS: readonly string[] = ['overview', 'top', 'front'];
 
 /** Live 3D model of the plan; rebuilt from the same derived geometry as the 2D view. */
 export function Viewer3D({ readOnly = false }: { readOnly?: boolean }) {
@@ -121,7 +123,7 @@ export function Viewer3D({ readOnly = false }: { readOnly?: boolean }) {
         <TourRig />
       </Canvas>
       <div className="viewer-views" role="toolbar" aria-label="Camera views">
-        {CAMERA_VIEWS.map((v) => (
+        {(readOnly ? CAMERA_VIEWS.filter((v) => SHARED_VIEWS.includes(v.id)) : CAMERA_VIEWS).map((v) => (
           <button
             key={v.id}
             className={!walking && !touring && currentView === v.id ? 'on' : ''}
@@ -132,23 +134,27 @@ export function Viewer3D({ readOnly = false }: { readOnly?: boolean }) {
             {v.label}
           </button>
         ))}
-        <button
-          className={walking ? 'on' : ''}
-          aria-pressed={walking}
-          title="Walk through the plan in first person"
-          onClick={() => (walking ? stopWalk() : startWalk(plan))}
-        >
-          Walk
-        </button>
-        <button
-          className={touring ? 'on' : ''}
-          aria-pressed={touring}
-          disabled={geometry.rooms.length === 0}
-          title="Automatic tour: the camera walks through every room by itself"
-          onClick={() => (touring ? requestView('overview') : startTour())}
-        >
-          Tour
-        </button>
+        {!readOnly && (
+          <>
+            <button
+              className={walking ? 'on' : ''}
+              aria-pressed={walking}
+              title="Walk through the plan in first person"
+              onClick={() => (walking ? stopWalk() : startWalk(plan))}
+            >
+              Walk
+            </button>
+            <button
+              className={touring ? 'on' : ''}
+              aria-pressed={touring}
+              disabled={geometry.rooms.length === 0}
+              title="Automatic tour: the camera walks through every room by itself"
+              onClick={() => (touring ? requestView('overview') : startTour())}
+            >
+              Tour
+            </button>
+          </>
+        )}
       </div>
       {walking && <WalkOverlay />}
       {touring && <TourOverlay />}
@@ -161,54 +167,58 @@ export function Viewer3D({ readOnly = false }: { readOnly?: boolean }) {
             Roof
           </button>
         )}
-        <button className={cutaway ? 'on' : ''} onClick={toggleCutaway} title="Cut the walls at 1.2 m to see floors and furniture">
-          Cutaway
-        </button>
         {!readOnly && (
-          <button
-            className={plan.settings.upper?.on ? 'on' : ''}
-            title="Show or hide the residential floors above the garage"
-            onClick={() => {
-              apply((p) => updateUpper(p, { on: !p.settings.upper?.on }));
-              // The cutaway saws the building off at 1.2 m, so it would hide the floors again.
-              if (!plan.settings.upper?.on && cutaway) toggleCutaway();
-            }}
-          >
-            Upper floors
+          <button className={cutaway ? 'on' : ''} onClick={toggleCutaway} title="Cut the walls at 1.2 m to see floors and furniture">
+            Cutaway
           </button>
         )}
-        <button className={realistic ? 'on' : ''} onClick={toggleRealistic} title="Use realistic 3D models for furniture">
-          Realistic
+        <button
+          className={plan.settings.upper?.on ? 'on' : ''}
+          title="Show or hide the residential floors above the garage"
+          onClick={() => {
+            apply((p) => updateUpper(p, { on: !p.settings.upper?.on }));
+            // The cutaway saws the building off at 1.2 m, so it would hide the floors again.
+            if (!plan.settings.upper?.on && cutaway) toggleCutaway();
+          }}
+        >
+          Upper floors
         </button>
-      </div>
-      <div className="gpu-panel">
-        <label className="gpu-pick" title={renderer ? `Drawing with: ${renderer}` : 'The browser does not say which GPU it uses'}>
-          <span className="sr-only">Graphics processor</span>
-          <select
-            aria-label="Graphics processor"
-            value={gpu}
-            onChange={(e) => {
-              if (!isGpuPreference(e.target.value)) return;
-              saveGpuPreference(e.target.value);
-              setGpu(e.target.value);
-            }}
-          >
-            {GPU_OPTIONS.map((o) => (
-              <option key={o.id} value={o.id}>{o.label}</option>
-            ))}
-          </select>
-        </label>
-        {renderer && (
-          <span className="gpu-name" data-testid="active-gpu">
-            {renderer}
-          </span>
-        )}
-        {gpu === 'high-performance' && isIntegratedGpu(renderer) && (
-          <span className="gpu-hint" role="note">
-            Chrome still uses the integrated GPU. In Windows: Settings, System, Display, Graphics, add Chrome and choose High performance, then restart Chrome.
-          </span>
+        {!readOnly && (
+          <button className={realistic ? 'on' : ''} onClick={toggleRealistic} title="Use realistic 3D models for furniture">
+            Realistic
+          </button>
         )}
       </div>
+      {!readOnly && (
+        <div className="gpu-panel">
+          <label className="gpu-pick" title={renderer ? `Drawing with: ${renderer}` : 'The browser does not say which GPU it uses'}>
+            <span className="sr-only">Graphics processor</span>
+            <select
+              aria-label="Graphics processor"
+              value={gpu}
+              onChange={(e) => {
+                if (!isGpuPreference(e.target.value)) return;
+                saveGpuPreference(e.target.value);
+                setGpu(e.target.value);
+              }}
+            >
+              {GPU_OPTIONS.map((o) => (
+                <option key={o.id} value={o.id}>{o.label}</option>
+              ))}
+            </select>
+          </label>
+          {renderer && (
+            <span className="gpu-name" data-testid="active-gpu">
+              {renderer}
+            </span>
+          )}
+          {gpu === 'high-performance' && isIntegratedGpu(renderer) && (
+            <span className="gpu-hint" role="note">
+              Chrome still uses the integrated GPU. In Windows: Settings, System, Display, Graphics, add Chrome and choose High performance, then restart Chrome.
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 }

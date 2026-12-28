@@ -11,11 +11,13 @@ export const SHARED_PLAN = `${import.meta.env.BASE_URL}garage.json`;
 /** True in a shared build (`vite build --mode share`): view only, no editor. */
 export const isViewerBuild = (): boolean => import.meta.env.MODE === 'share';
 
-/** Full-screen 3D view of one shared plan, made for a phone: look around, walk, take the tour. */
+/** Full-screen 3D view of one shared plan, made for a phone: look around, switch views, show the upper floors. */
 export function ViewerApp() {
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const name = usePlanStore((s) => s.plan.name);
   const playing = useViewStore((s) => s.walking || s.touring);
+  // A visitor always starts with the realistic look and no cutaway, whatever this browser remembered.
+  useEffect(() => useViewStore.setState({ realistic: true, cutaway: false }), []);
   useEffect(() => {
     let cancelled = false;
     fetch(SHARED_PLAN)
@@ -39,7 +41,7 @@ export function ViewerApp() {
         <Viewer3D readOnly />
       </Suspense>
       <div className="viewer-title">{name}</div>
-      <div className="viewer-help">Drag to look around, pinch to zoom. Walk or Tour at the top.</div>
+      <div className="viewer-help">Drag to look around, pinch to zoom. Pick a view at the top.</div>
     </div>
   );
 }

@@ -145,8 +145,8 @@ npm run share:serve          # same Wi-Fi: open the printed Network address on a
 ```
 
 The `share` folder is a plain static site: upload it to any web host (GitHub Pages, Netlify,
-Vercel, your own server) and send the link. Visitors can look around, zoom, switch views, Walk
-(with an on-screen pad) and take the Tour, but cannot change anything. Only the plan file you
+Vercel, your own server) and send the link. Visitors can look around, zoom, switch between the Overview, Top and Front views and show or hide
+the Upper floors. There is no Walk, Tour, Inside, Focus, Roof, Cutaway, GPU choice or editor. Only the plan file you
 name is included, cleaned (validated, unknown fields and any underlay photo removed). It must be served over http(s): opening `index.html` straight from a folder
 does not work in browsers.
 
