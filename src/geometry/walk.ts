@@ -111,7 +111,7 @@ const TERRACE_CLEARANCES = [0.8, 0.6, 0.45, WALK_RADIUS];
  * The street entrance: on the wall with the most garage-door width (or, without garage doors,
  * door width), the opening nearest the middle of that wall.
  */
-function frontEntrance(plan: Plan): Opening | null {
+export function frontEntrance(plan: Plan): Opening | null {
   const all = Object.values(plan.openings).filter((o) => o.kind === 'shutter' || o.kind === 'door');
   const kind = all.some((o) => o.kind === 'shutter') ? 'shutter' : 'door';
   const byWall = new Map<string, Opening[]>();

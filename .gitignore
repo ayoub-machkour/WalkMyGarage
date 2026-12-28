@@ -12,3 +12,6 @@ playwright-report
 share
 assets-src
 plan-*.json
+
+# Photos of the real building and the textures cut from them: kept out of git
+public/textures/facade

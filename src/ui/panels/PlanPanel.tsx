@@ -2,6 +2,7 @@ import type { CorniceProfile } from '../../model/types';
 import { FLOOR_FINISHES, type FloorFinish } from '../../model/finishes';
 import { updateBase } from '../../model/base';
 import { updateCornice, updateSettings } from '../../model/settings';
+import { updateUpper } from '../../model/upper';
 import { usePlanStore } from '../../store/planStore';
 import { NumberField } from '../NumberField';
 import { SurfacePicker } from '../SurfacePicker';
@@ -20,6 +21,7 @@ export function PlanPanel() {
   const apply = usePlanStore((s) => s.apply);
   const c = settings.cornice;
   const base = settings.base;
+  const upper = settings.upper;
   return (
     <>
       <Section title="Templates">
@@ -72,6 +74,27 @@ export function PlanPanel() {
               <input type="color" value={base.color} onChange={(e) => apply((p) => updateBase(p, { color: e.target.value }))} />
             </label>
             <p className="muted hint">The slab starts at the outer faces of the walls and extends by the amounts above. Its top is the floor level.</p>
+          </>
+        )}
+      </Section>
+      <Section title="Upper floors (the real building)">
+        <label className="check">
+          <input type="checkbox" checked={!!upper?.on} onChange={(e) => apply((p) => updateUpper(p, { on: e.target.checked }))} />
+          Build the residential floors above the garage
+        </label>
+        {upper?.on && (
+          <>
+            <NumberField label="Floors" unit="" digits={0} value={upper.floors} min={1} max={8} onCommit={(v) => apply((p) => updateUpper(p, { floors: v }))} />
+            <NumberField label="Floor height" value={upper.floorHeight} min={2.4} max={5} onCommit={(v) => apply((p) => updateUpper(p, { floorHeight: v }))} />
+            <NumberField label="Middle bay forward" value={upper.protrusion} min={0} max={0.6} onCommit={(v) => apply((p) => updateUpper(p, { protrusion: v }))} />
+            <label className="field">
+              <span className="field-label">Stucco colour</span>
+              <input type="color" value={upper.color} onChange={(e) => apply((p) => updateUpper(p, { color: e.target.value }))} />
+            </label>
+            <p className="muted hint">
+              Three bays on the street side (the wall with the garage doors), windows with sliding frames and iron bars, a shuttered window in the middle bay, a slotted parapet,
+              small shuttered windows on the left side and none on the right. Shown with the roof, in the outside views and while walking.
+            </p>
           </>
         )}
       </Section>

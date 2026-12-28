@@ -32,7 +32,8 @@ export function frameScene(plan: Plan, aspect = 1, fovDeg = 40): SceneFrame {
   const b = planBounds(plan);
   const cx = (b.minX + b.maxX) / 2;
   const cz = (b.minY + b.maxY) / 2;
-  const height = Math.max(3, ...Object.values(plan.walls).map((w) => w.height));
+  const upper = plan.settings.upper?.on ? plan.settings.upper.floors * plan.settings.upper.floorHeight + 1 : 0;
+  const height = Math.max(3, ...Object.values(plan.walls).map((w) => w.height)) + upper;
   const radius = Math.max(3, Math.hypot(b.maxX - b.minX, b.maxY - b.minY, height) / 2);
   const vfov = (fovDeg * Math.PI) / 180;
   const hfov = 2 * Math.atan(Math.tan(vfov / 2) * aspect);

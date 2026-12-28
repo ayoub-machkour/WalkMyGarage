@@ -48,7 +48,8 @@ function extent(plan: Plan, buildingOnly = false): Extent {
     halfW: Math.max(1, (b.maxX - b.minX) / 2),
     halfD: Math.max(1, (b.maxY - b.minY) / 2),
     maxZ: b.maxY,
-    height: Math.max(3, ...Object.values(plan.walls).map((w) => (w.elevation ?? 0) + w.height)),
+    // The residential floors count too, so the front view shows the whole facade.
+    height: Math.max(3, ...Object.values(plan.walls).map((w) => (w.elevation ?? 0) + w.height)) + (plan.settings.upper?.on ? plan.settings.upper.floors * plan.settings.upper.floorHeight + 0.8 : 0),
   };
 }
 

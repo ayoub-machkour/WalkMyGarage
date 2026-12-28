@@ -19,6 +19,7 @@ import { Floors3D } from './Floors3D';
 import { Base3D } from './Base3D';
 import { InteriorLights } from './InteriorLights';
 import { Items3D } from './Items3D';
+import { UpperFloors3D } from './UpperFloors3D';
 import { Openings3D } from './Openings3D';
 import { Roof3D } from './Roof3D';
 import { isClick } from './selectOnClick';
@@ -112,6 +113,7 @@ export function Viewer3D({ readOnly = false }: { readOnly?: boolean }) {
         <InteriorLights items={items} />
         {(!cutaway || walking || touring) && <Cornice3D plan={plan} />}
         {(!cutaway || walking || touring) && <Roof3D plan={plan} />}
+        {(!cutaway || walking || touring) && <UpperFloors3D plan={plan} />}
         <OrbitControls makeDefault enabled={!walking && !touring} enableDamping maxPolarAngle={Math.PI / 2 - 0.02} />
         <CameraRig />
         <WalkRig />

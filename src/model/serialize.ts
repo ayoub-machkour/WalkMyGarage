@@ -1,9 +1,10 @@
 import { DEFAULT_BASE } from './base';
+import { DEFAULT_UPPER } from './upper';
 import { DEFAULT_SETTINGS } from './defaults';
 import { isFloorFinish, type FloorFinish } from './finishes';
 import { LIMITS } from './limits';
 import { parseSurface, type Surface } from './materials';
-import type { BaseSlab, CorniceProfile, CorniceSettings, Item, ItemCrop, Opening, Plan, PlanSettings, Underlay } from './types';
+import type { BaseSlab, CorniceProfile, CorniceSettings, Item, ItemCrop, Opening, Plan, PlanSettings, Underlay, UpperFloors } from './types';
 
 export const FILE_FORMAT = 'walkmygarage-plan';
 
@@ -75,6 +76,20 @@ function parseBase(raw: unknown): { base?: BaseSlab } {
   };
 }
 
+function parseUpper(raw: unknown): { upper?: UpperFloors } {
+  if (!isRecord(raw)) return {};
+  const d = DEFAULT_UPPER;
+  return {
+    upper: {
+      on: bool(raw.on, false),
+      floors: Math.round(num(raw.floors, d.floors, 1, 8)),
+      floorHeight: num(raw.floorHeight, d.floorHeight, 2.4, 5),
+      protrusion: num(raw.protrusion, d.protrusion, 0, 0.6),
+      color: typeof raw.color === 'string' && HEX_COLOR.test(raw.color) ? raw.color : d.color,
+    },
+  };
+}
+
 function parseSettings(raw: unknown): PlanSettings {
   const s = isRecord(raw) ? raw : {};
   const d = DEFAULT_SETTINGS;
@@ -92,6 +107,7 @@ function parseSettings(raw: unknown): PlanSettings {
       (typeof s.wallColor === 'string' && HEX_COLOR.test(s.wallColor) ? { material: 'paint', color: s.wallColor } : d.wallSurface),
     defaultFloor: isFloorFinish(s.defaultFloor) ? s.defaultFloor : d.defaultFloor,
     ...parseBase(s.base),
+    ...parseUpper(s.upper),
   };
 }
 

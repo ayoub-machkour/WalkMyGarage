@@ -138,6 +138,19 @@ export interface PlanSettings {
   readonly defaultFloor: FloorFinish;
   /** The slab the whole building stands on; absent means none. */
   readonly base?: BaseSlab;
+  /** Residential floors standing on the ground-floor building; absent means none. */
+  readonly upper?: UpperFloors;
+}
+
+/** The floors above the garage, drawn like the real building: stucco, shuttered windows, iron grilles, a slotted parapet. */
+export interface UpperFloors {
+  readonly on: boolean;
+  readonly floors: number;
+  readonly floorHeight: number;
+  /** How far the middle bay of the front stands out (m). */
+  readonly protrusion: number;
+  /** Stucco colour. */
+  readonly color: string;
 }
 
 /** The ground slab under the building: its top is the floor level, it extends past the walls by the margins. */

@@ -96,6 +96,7 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
   them to a copy of your plan without touching the structure:
   `npx tsx scripts/staff-plan.ts plan.json plan-staffed.json`, then Open the copy.
 - **Grid and loose openings:** the drawing grid is 1 cm (change it in the plan settings; plans saved with the old 10 cm grid move to 1 cm). With the Door, Window or Garage door tool, click where there is no wall and the opening brings its own short wall (15 cm each side, running west to east); move or rotate that wall afterwards like any other.
+- **Upper floors:** in the plan settings, "Upper floors (the real building)" stands three residential floors on the garage, like the real Moroccan facade: three bays on the street side (the wall with the garage doors, the middle bay a little forward), sliding-frame windows behind iron bars, a shuttered window with a grille in the middle, a parapet with five ventilation slots per bay, small shuttered windows on the left side and none on the right. Photos of the real stucco and windows are used when `public/textures/facade/{stucco,window-big,window-shutter}.jpg` exist; those files and the original photos are kept out of git, so without them the facade is drawn in plain colours.
 - **Building base:** in the plan settings, "Building base (ground slab)" puts the whole shop
   on a slab. Set its thickness and how far it extends past the walls on the left, right, top
   and bottom, and its colour. Its top is the floor level.
