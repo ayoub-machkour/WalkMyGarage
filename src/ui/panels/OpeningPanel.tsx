@@ -80,6 +80,12 @@ export function OpeningPanel({ id }: { id: Id }) {
       ) : (
         <NumberField label="From start" value={o.offset - o.width / 2} min={0} onCommit={(v) => set({ offset: v + o.width / 2 })} />
       )}
+      {stub && wall && (
+        <label className="check">
+          <input type="checkbox" checked={wall.stubShown !== true} onChange={(e) => apply((p) => ({ ...p, walls: { ...p.walls, [wall.id]: { ...wall, stubShown: e.target.checked ? undefined : true } } }))} />
+          Hide the wall around the door (only the door shows)
+        </label>
+      )}
       {wall && (
         <NumberField
           label="Depth"

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { emptyPlan } from './defaults';
 import { addOpeningWithWall, resizeStubDoor, stubLength, stubSizes } from './freeOpening';
+import { addWall } from './walls';
 import { deleteOpening } from './openings';
 import { wallEnds } from './queries';
 import { parsePlan, serializePlan } from './serialize';
@@ -57,5 +58,29 @@ describe('openings without a wall', () => {
     expect(stubSizes(wider, openingId!)!.left).toBeCloseTo(stubSizes(plan, openingId!)!.left, 6);
     const drawn = { ...plan, walls: Object.fromEntries(Object.entries(plan.walls).map(([id, w]) => [id, { ...w, stub: undefined }])) } as typeof plan;
     expect(resizeStubDoor(drawn, openingId!, { left: 2 })).toBe(drawn);
+  });
+
+  it('fills a gap between two walls exactly and leaves those walls whole', () => {
+    let plan = emptyPlan();
+    plan = addWall(plan, { x: 0, y: 0 }, { x: 3, y: 0 }).plan;
+    plan = addWall(plan, { x: 3.8, y: 0 }, { x: 7, y: 0 }).plan;
+    const before = Object.values(plan.walls).map((w) => w.id).sort();
+    const r = addOpeningWithWall(plan, 'door', { x: 3.4, y: 0 });
+    const walls = Object.values(r.plan.walls);
+    expect(walls).toHaveLength(3);
+    expect(before.every((id) => r.plan.walls[id] && !r.plan.walls[id]!.stub)).toBe(true);
+    const o = r.plan.openings[r.openingId!]!;
+    expect(o.width).toBeCloseTo(0.8, 6);
+    expect(stubSizes(r.plan, r.openingId!)).toMatchObject({ left: 0, right: 0 });
+    expect(r.plan.walls[r.wallId!]!.stub).toBe(true);
+  });
+
+  it('moves the door wall ends when the sides are changed in a gap', () => {
+    let plan = emptyPlan();
+    plan = addWall(plan, { x: 0, y: 0 }, { x: 3, y: 0 }).plan;
+    plan = addWall(plan, { x: 3.8, y: 0 }, { x: 7, y: 0 }).plan;
+    const r = addOpeningWithWall(plan, 'door', { x: 3.4, y: 0 });
+    const next = resizeStubDoor(r.plan, r.openingId!, { left: 1 });
+    expect(stubSizes(next, r.openingId!)!.left).toBeCloseTo(1, 6);
   });
 });

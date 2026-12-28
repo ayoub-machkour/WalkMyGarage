@@ -34,6 +34,8 @@ export interface Wall {
   readonly locked?: boolean;
   /** Made only to hold a door, window or garage door dropped on empty ground; goes away with its last opening. */
   readonly stub?: boolean;
+  /** A stub wall is hidden in 3D unless this is set. */
+  readonly stubShown?: boolean;
 }
 
 export type ShutterInfill = 'none' | 'glass' | 'door';

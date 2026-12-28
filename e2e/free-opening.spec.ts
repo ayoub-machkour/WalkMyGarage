@@ -36,6 +36,10 @@ test('a door on its own wall lets you set the wall on each side and the depth', 
     await field.press('Enter');
     await expect(field).toHaveValue(Number(value).toFixed(2));
   }
+  const hide = page.getByRole('checkbox', { name: /Hide the wall around the door/ });
+  await expect(hide).toBeChecked();
+  await hide.uncheck();
+  await expect(hide).not.toBeChecked();
   await expect(page.getByRole('textbox', { name: 'Wall at left m', exact: true })).toHaveValue('1.50');
   await expect(page.getByRole('textbox', { name: 'Wall at right m', exact: true })).toHaveValue('0.30');
 });
