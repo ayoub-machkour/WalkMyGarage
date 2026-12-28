@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { emptyPlan } from './defaults';
-import { addOpeningWithWall, stubLength } from './freeOpening';
+import { addOpeningWithWall, resizeStubDoor, stubLength, stubSizes } from './freeOpening';
 import { deleteOpening } from './openings';
 import { wallEnds } from './queries';
 import { parsePlan, serializePlan } from './serialize';
@@ -36,5 +36,26 @@ describe('openings without a wall', () => {
     const { plan } = addOpeningWithWall(emptyPlan(), 'door', { x: 4, y: 3 });
     const back = parsePlan(serializePlan(plan));
     expect(Object.values(back.walls)[0]!.stub).toBe(true);
+  });
+
+  it('resizes the wall on each side of the door and keeps the door where it is', () => {
+    const { plan, openingId } = addOpeningWithWall(emptyPlan(), 'door', { x: 4, y: 3 });
+    const wide = resizeStubDoor(plan, openingId!, { left: 1, right: 0.5 });
+    const sizes = stubSizes(wide, openingId!)!;
+    expect(sizes.left).toBeCloseTo(1, 6);
+    expect(sizes.right).toBeCloseTo(0.5, 6);
+    const o = wide.openings[openingId!]!;
+    const wall = wide.walls[o.wallId]!;
+    const { a } = wallEnds(wide, wall);
+    expect(a.x + o.offset).toBeCloseTo(4, 6);
+  });
+
+  it('widens the door and its wall together, and leaves a hand-drawn wall alone', () => {
+    const { plan, openingId } = addOpeningWithWall(emptyPlan(), 'door', { x: 4, y: 3 });
+    const wider = resizeStubDoor(plan, openingId!, { width: 1.4 });
+    expect(wider.openings[openingId!]!.width).toBe(1.4);
+    expect(stubSizes(wider, openingId!)!.left).toBeCloseTo(stubSizes(plan, openingId!)!.left, 6);
+    const drawn = { ...plan, walls: Object.fromEntries(Object.entries(plan.walls).map(([id, w]) => [id, { ...w, stub: undefined }])) } as typeof plan;
+    expect(resizeStubDoor(drawn, openingId!, { left: 2 })).toBe(drawn);
   });
 });

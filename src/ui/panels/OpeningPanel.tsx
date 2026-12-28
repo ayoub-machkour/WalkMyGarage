@@ -1,6 +1,8 @@
 import { OPENING_SURFACES } from '../../model/defaults';
 import { hingeAtEndFor, hingeOnRight, swingSide } from '../../geometry/doorSwing';
+import { MIN_SIDE, resizeStubDoor, stubSizes } from '../../model/freeOpening';
 import { deleteOpening, updateOpening } from '../../model/openings';
+import { updateWall } from '../../model/walls';
 import { setOpeningSurface } from '../../model/surfaces';
 import type { Id, ShutterInfill } from '../../model/types';
 import { usePlanStore } from '../../store/planStore';
@@ -54,16 +56,40 @@ export function OpeningPanel({ id }: { id: Id }) {
   const apply = usePlanStore((s) => s.apply);
   const o = plan.openings[id];
   if (!o) return null;
+  const wall = plan.walls[o.wallId];
+  const stub = stubSizes(plan, id);
   const set = (patch: Parameters<typeof updateOpening>[2]) => apply((p) => updateOpening(p, id, patch));
   return (
     <Section
       title={{ door: 'Door', window: 'Window', shutter: 'Garage door' }[o.kind]}
       actions={<button className="link danger" onClick={() => apply((p) => deleteOpening(p, id))}>Delete</button>}
     >
-      <NumberField label="Width" value={o.width} min={0.2} onCommit={(width) => set({ width })} />
+      <NumberField
+        label="Width"
+        value={o.width}
+        min={0.2}
+        onCommit={(width) => (stub ? apply((p) => resizeStubDoor(p, id, { width })) : set({ width }))}
+      />
       <NumberField label="Height" value={o.height} min={0.2} onCommit={(height) => set({ height })} />
       {o.kind === 'window' && <NumberField label="Sill" value={o.sill} min={0} onCommit={(sill) => set({ sill })} />}
-      <NumberField label="From start" value={o.offset - o.width / 2} min={0} onCommit={(v) => set({ offset: v + o.width / 2 })} />
+      {stub ? (
+        <>
+          <NumberField label="Wall at left" value={stub.left} min={MIN_SIDE} onCommit={(left) => apply((p) => resizeStubDoor(p, id, { left }))} />
+          <NumberField label="Wall at right" value={stub.right} min={MIN_SIDE} onCommit={(right) => apply((p) => resizeStubDoor(p, id, { right }))} />
+        </>
+      ) : (
+        <NumberField label="From start" value={o.offset - o.width / 2} min={0} onCommit={(v) => set({ offset: v + o.width / 2 })} />
+      )}
+      {wall && (
+        <NumberField
+          label="Depth"
+          value={wall.thickness}
+          min={0.02}
+          max={2}
+          disabled={wall.locked}
+          onCommit={(thickness) => apply((p) => updateWall(p, wall.id, { thickness }))}
+        />
+      )}
       {o.kind === 'door' && <DoorSwing id={id} />}
       {o.kind === 'shutter' && (
         <>
