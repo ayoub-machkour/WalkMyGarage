@@ -11,6 +11,7 @@ export type MaterialId =
   | 'terrazzo-dark'
   | 'slate'
   | 'bark'
+  | 'house-stucco'
   | 'metal-gold'
   | 'steel-brushed'
   | 'stone-bricks'
@@ -57,6 +58,7 @@ export const MATERIALS: readonly MaterialInfo[] = [
   { id: 'terrazzo-dark', label: 'Terrazzo, dark large chips', group: 'Stone & tiles', base: '#3a3a3c' },
   { id: 'slate', label: 'Black slate tiles', group: 'Stone & tiles', base: '#3b3d40' },
   { id: 'bark', label: 'Poplar bark', group: 'Wood', base: '#6f665a' },
+  { id: 'house-stucco', label: 'House stucco (terracotta, real building)', group: 'Paint & masonry', base: '#d16755' },
   { id: 'ash-floor', label: 'Ash wood planks (photo)', group: 'Wood', base: '#c9b08f' },
   { id: 'oak-veneer', label: 'Oak veneer (photo)', group: 'Wood', base: '#b98c5a' },
   { id: 'tiles-white', label: 'White ceramic tiles (photo)', group: 'Stone & tiles', base: '#e9e9e7' },

@@ -1,10 +1,10 @@
 import { DEFAULT_BASE } from './base';
-import { DEFAULT_UPPER } from './upper';
+import { DEFAULT_UPPER, DEFAULT_WINDOWS } from './upper';
 import { DEFAULT_SETTINGS } from './defaults';
 import { isFloorFinish, type FloorFinish } from './finishes';
 import { LIMITS } from './limits';
 import { parseSurface, type Surface } from './materials';
-import type { BaseSlab, CorniceProfile, CorniceSettings, Item, ItemCrop, Opening, Plan, PlanSettings, Underlay, UpperFloors } from './types';
+import type { BaseSlab, CorniceProfile, CorniceSettings, Item, ItemCrop, Opening, Plan, PlanSettings, Underlay, UpperFloors, UpperWindows, UpperWindowSize } from './types';
 
 export const FILE_FORMAT = 'walkmygarage-plan';
 
@@ -81,6 +81,17 @@ function parseBase(raw: unknown): { base?: BaseSlab } {
   };
 }
 
+function parseWindow(raw: unknown, d: UpperWindowSize): UpperWindowSize {
+  const r = isRecord(raw) ? raw : {};
+  return { width: num(r.width, d.width, 0.3, 4), height: num(r.height, d.height, 0.3, 3), sill: num(r.sill, d.sill, 0, 2.5) };
+}
+
+function parseWindows(raw: unknown): UpperWindows {
+  const r = isRecord(raw) ? raw : {};
+  const d = DEFAULT_WINDOWS;
+  return { big: parseWindow(r.big, d.big), shutter: parseWindow(r.shutter, d.shutter), side: parseWindow(r.side, d.side), stair: parseWindow(r.stair, d.stair) };
+}
+
 function parseUpper(raw: unknown): { upper?: UpperFloors } {
   if (!isRecord(raw)) return {};
   const d = DEFAULT_UPPER;
@@ -89,8 +100,10 @@ function parseUpper(raw: unknown): { upper?: UpperFloors } {
       on: bool(raw.on, false),
       floors: Math.round(num(raw.floors, d.floors, 1, 8)),
       floorHeight: num(raw.floorHeight, d.floorHeight, 2.4, 5),
-      protrusion: num(raw.protrusion, d.protrusion, 0, 0.6),
+      protrusion: num(raw.protrusion, d.protrusion, 0, 3),
+      topSpace: num(raw.topSpace, d.topSpace, 0, 4),
       color: typeof raw.color === 'string' && HEX_COLOR.test(raw.color) ? raw.color : d.color,
+      windows: parseWindows(raw.windows),
     },
   };
 }

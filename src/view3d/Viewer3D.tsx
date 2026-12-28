@@ -20,6 +20,7 @@ import { Base3D } from './Base3D';
 import { InteriorLights } from './InteriorLights';
 import { Items3D } from './Items3D';
 import { UpperFloors3D } from './UpperFloors3D';
+import { updateUpper } from '../model/upper';
 import { Openings3D } from './Openings3D';
 import { Roof3D } from './Roof3D';
 import { isClick } from './selectOnClick';
@@ -163,6 +164,19 @@ export function Viewer3D({ readOnly = false }: { readOnly?: boolean }) {
         <button className={cutaway ? 'on' : ''} onClick={toggleCutaway} title="Cut the walls at 1.2 m to see floors and furniture">
           Cutaway
         </button>
+        {!readOnly && (
+          <button
+            className={plan.settings.upper?.on ? 'on' : ''}
+            title="Show or hide the residential floors above the garage"
+            onClick={() => {
+              apply((p) => updateUpper(p, { on: !p.settings.upper?.on }));
+              // The cutaway saws the building off at 1.2 m, so it would hide the floors again.
+              if (!plan.settings.upper?.on && cutaway) toggleCutaway();
+            }}
+          >
+            Upper floors
+          </button>
+        )}
         <button className={realistic ? 'on' : ''} onClick={toggleRealistic} title="Use realistic 3D models for furniture">
           Realistic
         </button>

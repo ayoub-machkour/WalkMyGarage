@@ -1,3 +1,4 @@
+import { useFacadeTextures } from '../facadeTextures';
 import { createContext, useContext } from 'react';
 import { DoubleSide, FrontSide, MeshPhysicalMaterial, MeshStandardMaterial } from 'three';
 import type { Surface } from '../../model/materials';
@@ -12,12 +13,14 @@ const needsPhysical = (look: Look) => look.opacity < 1 || look.clearcoat > 0;
 
 /** Material for a mesh, from a user-chosen surface; glows in the accent colour when highlighted. */
 export function SurfaceMaterial({ surface, highlight = false }: { surface: Surface; highlight?: boolean }) {
+  // Re-render when the facade photographs arrive: the house stucco is one of them.
+  useFacadeTextures();
   const look = surfaceLook(surface);
   const seeThrough = look.opacity < 1;
   const cut = useCut();
   const props = {
     // A new material per kind: three.js only rebuilds its shader when a texture or transparency is first added.
-    key: `${surface.material}-${cut.length}`,
+    key: `${surface.material}-${cut.length}-${look.map ? 'map' : 'flat'}`,
     color: look.color,
     map: look.map,
     normalMap: look.normalMap ?? null,

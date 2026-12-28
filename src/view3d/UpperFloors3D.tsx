@@ -3,6 +3,8 @@ import { invalidate } from '@react-three/fiber';
 import { BoxGeometry, Object3D, type InstancedMesh, type Texture } from 'three';
 import { buildFacade, type Part, type PartKind } from '../geometry/facade';
 import { BAND_HEIGHT, footStrips, PLINTH_HEIGHT } from '../geometry/plinth';
+import { usePlanStore } from '../store/planStore';
+import { selectOnClick } from './selectOnClick';
 import { upperLayout } from '../model/upperLayout';
 import type { Plan } from '../model/types';
 import { useFacadeTextures } from './facadeTextures';
@@ -100,17 +102,19 @@ function FootBand({ plan }: { plan: Plan }) {
  */
 export function UpperFloors3D({ plan }: { plan: Plan }) {
   const textures = useFacadeTextures();
+  const selected = usePlanStore((s) => (s.selection?.kind === 'facade' ? s.selection.id : null));
+  const select = usePlanStore((s) => s.select);
   const upper = plan.settings.upper;
   const layout = upperLayout(plan);
   const facade = useMemo(
     () =>
       upper && layout
-        ? buildFacade({ width: layout.width, depth: layout.depth, floors: upper.floors, floorHeight: upper.floorHeight, protrusion: upper.protrusion })
+        ? buildFacade({ width: layout.width, depth: layout.depth, floors: upper.floors, floorHeight: upper.floorHeight, protrusion: upper.protrusion, topSpace: upper.topSpace, windows: upper.windows })
         : null,
     [upper, layout?.width, layout?.depth],
   );
   if (!upper || !layout || !facade) return null;
-  const photo = textures.has('window-big') && textures.has('window-shutter');
+  const photo = textures.has('window-big') && textures.has('window-shutter') && textures.has('window-side') && textures.has('window-stair');
   const stucco = textures.get('stucco') ?? null;
   const by = (kind: Exclude<PartKind, 'stucco'>) => facade.parts.filter((p) => p.kind === kind && !(photo && p.detail));
   return (
@@ -124,17 +128,20 @@ export function UpperFloors3D({ plan }: { plan: Plan }) {
         <Boxes key={kind} kind={kind} parts={by(kind)} />
       ))}
       {facade.panels.map((p, i) => {
-        const map = p.kind === 'big' ? textures.get('window-big') : textures.get('window-shutter');
+        const map = textures.get(`window-${p.kind}`);
+        const on = selected === p.kind;
         return (
-          <mesh key={i} position={[p.x, p.y, p.z]} rotation={[0, p.rotY, 0]}>
+          <mesh key={i} position={[p.x, p.y, p.z]} rotation={[0, p.rotY, 0]} onClick={selectOnClick(() => select({ kind: 'facade', id: p.kind }))}>
             <planeGeometry args={[p.w, p.h]} />
-            {map ? (
-              <meshStandardMaterial key="photo" map={map} roughness={0.35} metalness={0.1} />
-            ) : p.kind === 'big' ? (
-              <meshStandardMaterial key="glass" color="#86b4de" roughness={0.1} metalness={0.7} />
-            ) : (
-              <meshStandardMaterial key="slats" color="#dfd49b" roughness={0.8} />
-            )}
+            <meshStandardMaterial
+              key={map ? 'photo' : 'flat'}
+              map={map ?? null}
+              color={map ? '#ffffff' : p.kind === 'big' ? '#86b4de' : p.kind === 'stair' ? '#2f3a4c' : '#dfd49b'}
+              roughness={p.kind === 'big' ? 0.2 : 0.7}
+              metalness={p.kind === 'big' && !map ? 0.7 : 0.05}
+              emissive={on ? '#e86f3a' : '#000000'}
+              emissiveIntensity={on ? 0.45 : 0}
+            />
           </mesh>
         );
       })}

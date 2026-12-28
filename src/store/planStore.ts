@@ -12,6 +12,8 @@ export type Selection =
   | { kind: 'opening'; id: Id }
   | { kind: 'room'; id: string }
   | { kind: 'item'; id: Id }
+  /** One kind of window of the upper floors (id is `big`, `shutter`, `side` or `stair`). */
+  | { kind: 'facade'; id: string }
   | null;
 
 /** Kinds that can be multi-selected with Shift-click. */
@@ -73,6 +75,8 @@ function validSelection(plan: Plan, selection: Selection): Selection {
       return plan.items[selection.id] ? selection : null;
     case 'room':
       return selection;
+    case 'facade':
+      return plan.settings.upper?.on ? selection : null;
   }
 }
 

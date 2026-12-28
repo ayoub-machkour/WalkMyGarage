@@ -153,6 +153,25 @@ export interface UpperFloors {
   readonly protrusion: number;
   /** Stucco colour. */
   readonly color: string;
+  /** Extra wall between the highest windows and the roof (m). */
+  readonly topSpace: number;
+  /** Sizes of the four kinds of window. */
+  readonly windows: UpperWindows;
+}
+
+export interface UpperWindowSize {
+  readonly width: number;
+  readonly height: number;
+  /** Bottom of the window above its floor (the stair windows are placed by the program). */
+  readonly sill: number;
+}
+
+/** Big sliding windows (side bays), the small shuttered one (middle bay), the small ones on the left side, the stairwell ones. */
+export interface UpperWindows {
+  readonly big: UpperWindowSize;
+  readonly shutter: UpperWindowSize;
+  readonly side: UpperWindowSize;
+  readonly stair: UpperWindowSize;
 }
 
 /** The ground slab under the building: its top is the floor level, it extends past the walls by the margins. */

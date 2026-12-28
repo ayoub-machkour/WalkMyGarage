@@ -17,7 +17,7 @@ describe('upper floors', () => {
   it('are off until asked, then come with the real building defaults', () => {
     expect(upperLayout(hall())).toBeNull();
     const plan = updateUpper(hall(), { on: true });
-    expect(plan.settings.upper).toMatchObject({ on: true, floors: 3, floorHeight: 3, color: '#d16755' });
+    expect(plan.settings.upper).toMatchObject({ on: true, floors: 3, floorHeight: 3, color: '#d16755', topSpace: 1 });
   });
 
   it('clamp their numbers and survive a save and load', () => {

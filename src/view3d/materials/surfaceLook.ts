@@ -1,5 +1,6 @@
 import type { Texture } from 'three';
 import { isGlass, materialInfo, type MaterialId, type Surface } from '../../model/materials';
+import { houseStuccoTexture } from '../facadeTextures';
 import { photoMaps, type PhotoId } from './photo';
 import { finishTexture, surfaceTexture } from './textures';
 
@@ -39,6 +40,7 @@ const RECIPES: Record<MaterialId, Recipe> = {
   'terrazzo-dark': { roughness: 1, clearcoat: 0.15, photo: 'terrazzo-dark' },
   slate: { roughness: 1, photo: 'slate' },
   bark: { roughness: 1, photo: 'bark' },
+  'house-stucco': { roughness: 0.95, texture: () => houseStuccoTexture() },
   'ash-floor': { roughness: 1, photo: 'ash-floor' },
   'oak-veneer': { roughness: 1, photo: 'oak-veneer' },
   'tiles-white': { roughness: 1, clearcoat: 0.2, photo: 'tiles-white' },

@@ -20,6 +20,7 @@ const PROFILES: { value: CorniceProfile; label: string }[] = [
 export function PlanPanel() {
   const settings = usePlanStore((s) => s.plan.settings);
   const apply = usePlanStore((s) => s.apply);
+  const select = usePlanStore((s) => s.select);
   const c = settings.cornice;
   const base = settings.base;
   const upper = settings.upper;
@@ -96,7 +97,17 @@ export function PlanPanel() {
           <>
             <NumberField label="Floors" unit="" digits={0} value={upper.floors} min={1} max={8} onCommit={(v) => apply((p) => updateUpper(p, { floors: v }))} />
             <NumberField label="Floor height" value={upper.floorHeight} min={2.4} max={5} onCommit={(v) => apply((p) => updateUpper(p, { floorHeight: v }))} />
-            <NumberField label="Middle bay forward" value={upper.protrusion} min={0} max={0.6} onCommit={(v) => apply((p) => updateUpper(p, { protrusion: v }))} />
+            <NumberField label="Front: middle bay forward" value={upper.protrusion} min={0} max={3} onCommit={(v) => apply((p) => updateUpper(p, { protrusion: v }))} />
+            <NumberField label="Space above the top windows" value={upper.topSpace} min={0} max={4} onCommit={(v) => apply((p) => updateUpper(p, { topSpace: v }))} />
+            <div className="segmented" role="group" aria-label="Window sizes">
+              <span className="field-label">Window sizes</span>
+              {(['big', 'shutter', 'side', 'stair'] as const).map((k) => (
+                <button key={k} onClick={() => select({ kind: 'facade', id: k })}>
+                  {{ big: 'Big', shutter: 'Shutter', side: 'Side', stair: 'Stairs' }[k]}
+                </button>
+              ))}
+            </div>
+            <p className="muted hint">You can also click a window in the 3D view to change its size.</p>
             <label className="field">
               <span className="field-label">Stucco colour</span>
               <input type="color" value={upper.color} onChange={(e) => apply((p) => updateUpper(p, { color: e.target.value }))} />

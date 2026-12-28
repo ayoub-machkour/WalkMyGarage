@@ -8,6 +8,7 @@ import { OpeningPanel } from './panels/OpeningPanel';
 import { PlanPanel } from './panels/PlanPanel';
 import { RoomPanel } from './panels/RoomPanel';
 import { UnderlayPanel } from './panels/UnderlayPanel';
+import { UpperWindowPanel } from './panels/UpperWindowPanel';
 import { WallPanel } from './panels/WallPanel';
 
 function SelectionPanel({ hint }: { hint: boolean }) {
@@ -26,6 +27,8 @@ function SelectionPanel({ hint }: { hint: boolean }) {
       return <RoomPanel roomKey={selection.id} />;
     case 'item':
       return <ItemPanel id={selection.id} />;
+    case 'facade':
+      return <UpperWindowPanel kind={selection.id} />;
     default:
       return hint ? <p className="muted empty-selection">Select a wall, corner, opening, object or room to edit it.</p> : null;
   }
