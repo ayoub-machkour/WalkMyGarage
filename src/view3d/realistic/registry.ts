@@ -25,6 +25,7 @@ const FILES: Record<string, ModelFile> = {
   'table-square': { file: 'table-square' },
   'table-long': { file: 'table-square' },
   plant: { file: 'plant' },
+  'palm-planter': { file: 'palm-planter' },
   'pendant-lamp': { file: 'pendant-lamp' },
   cctv: { file: 'cctv' },
   'glass-cabinet': { file: 'glass-cabinet' },

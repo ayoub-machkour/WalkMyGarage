@@ -5,8 +5,9 @@ import { emptyPlan } from './defaults';
 import { addItem, createItem } from './items';
 import { isGlass, MATERIALS, parseSurface } from './materials';
 import { addOpening } from './openings';
+import { addWall } from './walls';
 import { parsePlan, serializePlan } from './serialize';
-import { setAllWallsInner, setAllWallsSurface, setItemSurface, setOpeningSurface, setWallSurface, wallInner, wallSurface } from './surfaces';
+import { setAllWallsInner, setAllWallsSurface, setItemSurface, setOpeningSurface, setWallInner, setWallSurface, wallInner, wallSurface } from './surfaces';
 
 const room = () => planFromLoop(rect(4, 3));
 const firstWall = (plan: ReturnType<typeof room>) => Object.values(plan.walls)[0]!;
@@ -46,6 +47,30 @@ describe('surfaces', () => {
     expect(Object.values(next.walls).every((w) => wallInner(next, w).material === plan.settings.wallSurface.material)).toBe(true);
     const inner = setAllWallsInner(next, marble);
     expect(Object.values(inner.walls).every((w) => wallInner(inner, w) === marble && wallSurface(inner, w).material === 'glass')).toBe(true);
+  });
+
+  it('paints both faces of a wall inside the building, and keeps them when the outside changes', () => {
+    const plan0 = addWall(room(), { x: 2, y: 0 }, { x: 2, y: 3 }).plan;
+    const partition = Object.values(plan0.walls).find((w) => plan0.nodes[w.a]!.x === 2 && plan0.nodes[w.b]!.x === 2)!;
+    const sand = { material: 'plaster', color: '#e6d6bc' } as const;
+    const glass = { material: 'glass', color: null } as const;
+    const painted = setAllWallsInner(plan0, sand);
+    expect(wallSurface(painted, painted.walls[partition.id]!)).toEqual(sand);
+    expect(wallInner(painted, painted.walls[partition.id]!)).toEqual(sand);
+    const outside = setAllWallsSurface(painted, glass);
+    expect(wallSurface(outside, outside.walls[partition.id]!)).toEqual(sand);
+    const others = Object.values(outside.walls).filter((w) => w.id !== partition.id);
+    expect(others.every((w) => wallSurface(outside, w).material === 'glass' && wallInner(outside, w) === sand)).toBe(true);
+  });
+
+  it('leaves a glass partition glass when painting the inside', () => {
+    const plan0 = addWall(room(), { x: 2, y: 0 }, { x: 2, y: 3 }).plan;
+    const partition = Object.values(plan0.walls).find((w) => plan0.nodes[w.a]!.x === 2 && plan0.nodes[w.b]!.x === 2)!;
+    const glass = { material: 'glass', color: null } as const;
+    const withGlass = setWallSurface(setWallInner(plan0, partition.id, glass), partition.id, glass);
+    const painted = setAllWallsInner(withGlass, { material: 'plaster', color: null });
+    expect(wallSurface(painted, painted.walls[partition.id]!).material).toBe('glass');
+    expect(wallInner(painted, painted.walls[partition.id]!).material).toBe('glass');
   });
 
   it('keeps opening and object finishes through a save and load', () => {

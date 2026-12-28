@@ -41,6 +41,7 @@ const MODELS = {
   'drinks-fridge': { uid: '9d4dad961ed94923b452028ed85e2c9a', lean: true, allowLicence: 'Free Standard' },
   'neon-sign': { uid: 'a25b1a4b6cc04c51b276e2f919e0dcca', lean: true },
   blender: { uid: '017fdf401abd42758064c32ab2fea708', lean: true },
+  'palm-planter': { uid: '03de314c913c433ab4edf16c8345b528', lean: true },
 };
 
 const sourceOf = (entry) => (typeof entry === 'string' ? { uid: entry } : entry);

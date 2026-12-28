@@ -67,7 +67,7 @@ export function ItemGroupPanel({ ids }: { ids: readonly Id[] }) {
       title={`${items.length} objects selected`}
       actions={<button className="link danger" onClick={() => apply(each(ids, deleteItem))}>Delete all</button>}
     >
-      <p className="muted hint">Drag any of them to move them all. Shift-click to add or remove one, Shift-drag a rectangle to pick many, Ctrl+A for all, Ctrl+D to duplicate.</p>
+      <p className="muted hint">Drag any of them to move them all. Shift-click to add or remove one, Shift-drag a rectangle to pick many, Ctrl+A for all, Ctrl+D to duplicate, Ctrl+C then Ctrl+V to copy and paste.</p>
       <div className="row buttons">
         <button className="btn" onClick={() => apply(each(ids, (p, id) => rotateItem(p, id, -Math.PI / 2)))}>⟲ 90° each</button>
         <button className="btn" onClick={() => apply(each(ids, (p, id) => rotateItem(p, id, Math.PI / 2)))}>⟳ 90° each</button>

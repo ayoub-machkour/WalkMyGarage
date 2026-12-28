@@ -648,6 +648,26 @@ export function itemModel(item: Item, hl: boolean): ReactNode {
         </>
       );
     }
+    case 'topiary':
+      return (
+        <>
+          <Cyl p={[0, h * 0.11, 0]} r={w * 0.3} r2={w * 0.24} h={h * 0.22} m={MAT.terracotta} {...p} />
+          <Cyl p={[0, h * 0.01 + h * 0.22, 0]} r={w * 0.32} h={0.03} m={MAT.terracotta} {...p} />
+          <Cyl p={[0, h * 0.32, 0]} r={0.02} h={h * 0.2} m={MAT.trunk} {...p} />
+          <Sphere p={[0, h * 0.64, 0]} r={w * 0.5} scale={[1, 1.1, 1]} m={MAT.leaf} {...p} />
+        </>
+      );
+    case 'palm-planter':
+      return (
+        <>
+          <Cyl p={[0, h * 0.09, 0]} r={w * 0.42} r2={w * 0.34} h={h * 0.18} m={MAT.stone} {...p} />
+          <Cyl p={[0, h * 0.4, 0]} r={0.06} r2={0.09} h={h * 0.44} m={MAT.trunk} {...p} />
+          {Array.from({ length: 7 }, (_, i) => {
+            const a = (i / 7) * Math.PI * 2;
+            return <Sphere key={i} p={[Math.cos(a) * w * 0.3, h * (0.76 + (i % 2) * 0.06), Math.sin(a) * w * 0.3]} r={w * 0.22} scale={[1, 0.55, 1]} m={i % 2 ? MAT.leafLight : MAT.leaf} {...p} />;
+          })}
+        </>
+      );
     case 'tree':
       return (
         <>

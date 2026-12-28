@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { place } from './helpers';
 
 const planItems = (page: import('@playwright/test').Page) =>
   page.evaluate(() => {
@@ -72,4 +73,18 @@ test('stairs get steps added and removed, and any object size can be typed on th
   await edit.press('Enter');
   await expect(page.getByRole('textbox', { name: 'Width m', exact: true })).toHaveValue('1.40');
   expect(errors).toEqual([]);
+});
+
+test('Ctrl+C then Ctrl+V pastes a copy of the selected object, again and again', async ({ page }) => {
+  await place(page, 'Round topiary tree (arborvitae)', 3, 3);
+  await expect.poll(async () => (await planItems(page)).length, { timeout: 15_000 }).toBe(1);
+
+  await page.keyboard.press('Control+c');
+  await page.keyboard.press('Control+v');
+  await expect.poll(async () => (await planItems(page)).length, { timeout: 15_000 }).toBe(2);
+  await page.keyboard.press('Control+v');
+  await expect.poll(async () => (await planItems(page)).length, { timeout: 15_000 }).toBe(3);
+  expect((await planItems(page)).every((i) => i.type === 'topiary')).toBe(true);
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: 'test-results/topiary-paste.png' });
 });

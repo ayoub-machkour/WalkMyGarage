@@ -83,6 +83,8 @@ export const CATALOG: readonly CatalogEntry[] = [
   { type: 'cctv', name: 'CCTV camera', category: 'tech', width: 0.17, depth: 0.55, height: 0.29, elevation: 2.6, solid: false, keywords: 'camera security surveillance' },
   { type: 'bed', name: 'Bed', category: 'living', width: 1.6, depth: 2.05, height: 0.9, keywords: 'lit' },
   { type: 'plant', name: 'Plant', category: 'decor', width: 0.5, depth: 0.5, height: 1.2, round: true, keywords: 'pot plante' },
+  { type: 'topiary', name: 'Round topiary tree (arborvitae)', category: 'decor', width: 0.7, depth: 0.7, height: 1.5, round: true, keywords: 'topiary arborvitae thuja boule arbre rond buis plante pot outdoor' },
+  { type: 'palm-planter', name: 'Palm tree in planter', category: 'decor', width: 1.2, depth: 1.2, height: 2.4, round: true, keywords: 'palm palmier planter pot bac arbre tropical outdoor' },
   { type: 'tree', name: 'Tree', category: 'decor', width: 1.6, depth: 1.6, height: 4.0, round: true, keywords: 'arbre outdoor' },
   { type: 'kitchen-sink-counter', name: 'Kitchen corner counter with sink', category: 'kitchen', width: 2.35, depth: 2.18, height: 1.25, keywords: 'blue marble counter sink evier comptoir cuisine angle' },
   { type: 'sink-compact', name: 'Sink (compact)', category: 'kitchen', width: 0.8, depth: 0.43, height: 0.55, elevation: 0.9, keywords: 'sink basin vasque evier lavabo' },

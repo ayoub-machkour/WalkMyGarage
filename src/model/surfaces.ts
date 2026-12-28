@@ -1,4 +1,5 @@
-import type { Surface } from './materials';
+import { derivePlanGeometry } from '../geometry/derive';
+import { isGlass, type Surface } from './materials';
 import type { Id, Plan, Wall } from './types';
 
 /** Copy of `o` with `surface` set, or without the field when `surface` is null. */
@@ -29,13 +30,21 @@ export function setWallSurface(plan: Plan, id: Id, surface: Surface | null): Pla
   return wall ? { ...plan, walls: { ...plan.walls, [id]: withSurface(wall, surface) } } : plan;
 }
 
+/** Ids of the walls with the outside of the building on one face. All other walls (partitions, toilets) are inside on both faces. */
+function exteriorWallIds(plan: Plan): Set<Id> {
+  return new Set(derivePlanGeometry(plan).walls.filter((w) => w.exterior).map((w) => w.id));
+}
+
 /**
- * Give every wall the same outside finish: it becomes the plan default and per-wall choices are cleared.
+ * Give every outside wall the same outside finish: it becomes the plan default and per-wall choices are cleared.
  * Inside faces that followed the outside keep their look, so only the outside changes.
+ * Walls inside the building (partitions) are not outside walls, so they keep both of their faces.
  */
 export function setAllWallsSurface(plan: Plan, surface: Surface): Plan {
+  const exterior = exteriorWallIds(plan);
   const walls = Object.fromEntries(
     Object.entries(plan.walls).map(([id, w]) => {
+      if (!exterior.has(id)) return [id, { ...w, surface: wallSurface(plan, w), inner: wallInner(plan, w) } as Wall];
       const pinned = w.inner ? w : ({ ...w, inner: wallSurface(plan, w) } as Wall);
       return [id, withSurface(pinned, null)];
     }),
@@ -43,9 +52,19 @@ export function setAllWallsSurface(plan: Plan, surface: Surface): Plan {
   return { ...plan, walls, settings: { ...plan.settings, wallSurface: surface } };
 }
 
-/** Give the inside face of every wall the same finish. */
+/**
+ * Give the inside of every wall the same finish. Outside walls change their inside face. Walls inside the
+ * building show the room on both faces, so both change. A wall that is glass on both faces stays glass.
+ */
 export function setAllWallsInner(plan: Plan, surface: Surface): Plan {
-  const walls = Object.fromEntries(Object.entries(plan.walls).map(([id, w]) => [id, { ...w, inner: surface } as Wall]));
+  const exterior = exteriorWallIds(plan);
+  const walls = Object.fromEntries(
+    Object.entries(plan.walls).map(([id, w]) => {
+      if (exterior.has(id)) return [id, { ...w, inner: surface } as Wall];
+      if (isGlass(wallSurface(plan, w).material) && isGlass(wallInner(plan, w).material)) return [id, w];
+      return [id, { ...w, surface, inner: surface } as Wall];
+    }),
+  );
   return { ...plan, walls };
 }
 

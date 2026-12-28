@@ -28,3 +28,4 @@ They were optimised (smaller textures, simplified meshes) for this app.
 | drinks-fridge.glb | [Commercial Drink Fridge](https://sketchfab.com/3d-models/9d4dad961ed94923b452028ed85e2c9a) | cjpcpc | Free Standard |
 | neon-sign.glb | [Neon Sign - Coffee](https://sketchfab.com/3d-models/a25b1a4b6cc04c51b276e2f919e0dcca) | JustFaith | CC Attribution |
 | blender.glb | [The wall machine](https://sketchfab.com/3d-models/017fdf401abd42758064c32ab2fea708) | 张鑫 | CC Attribution |
+| palm-planter.glb | [Plam tree Planter](https://sketchfab.com/3d-models/03de314c913c433ab4edf16c8345b528) | Warrior3D | CC Attribution |

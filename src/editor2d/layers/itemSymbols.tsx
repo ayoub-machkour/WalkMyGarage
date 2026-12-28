@@ -400,6 +400,8 @@ export function itemSymbol(type: string, w: number, d: number, scale: number, st
         </g>
       );
     case 'plant':
+    case 'topiary':
+    case 'palm-planter':
     case 'tree': {
       const r = Math.min(hw, hd);
       const lobes = 7;

@@ -5,7 +5,7 @@ import { NUDGE_COARSE, NUDGE_FINE, nudgeOpening, nudgeWalls } from '../model/nud
 import { deleteOpening } from '../model/openings';
 import { deleteWall } from '../model/walls';
 import { selectedIds, usePlanStore, type GroupKind, type Tool } from '../store/planStore';
-import { duplicateSelection, selectAllItems } from '../store/selectionActions';
+import { copySelection, duplicateSelection, pasteClipboard, selectAllItems } from '../store/selectionActions';
 import { useViewStore } from '../view3d/viewStore';
 import { isTyping } from './isTyping';
 
@@ -22,7 +22,7 @@ function nudgeDelta(e: KeyboardEvent): { x: number; y: number } | null {
   return { x: dir[0] * step, y: dir[1] * step };
 }
 
-/** Q/E rotate 15°, arrows nudge 1 cm (10 cm with Shift), Ctrl+D duplicates. */
+/** Q/E rotate 15°, arrows nudge 1 cm (10 cm with Shift), Ctrl+D duplicates, Ctrl+C / Ctrl+V copy and paste. */
 function handleItemKey(e: KeyboardEvent, id: string): boolean {
   const store = usePlanStore.getState();
   const key = e.key.toLowerCase();
@@ -81,6 +81,14 @@ export function useShortcuts() {
       if ((e.ctrlKey || e.metaKey) && key === 'y') {
         e.preventDefault();
         return store.redo();
+      }
+      if ((e.ctrlKey || e.metaKey) && key === 'c') {
+        if (copySelection()) e.preventDefault();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && key === 'v') {
+        e.preventDefault();
+        return pasteClipboard();
       }
       if ((e.ctrlKey || e.metaKey) && key === 'a') {
         e.preventDefault();
