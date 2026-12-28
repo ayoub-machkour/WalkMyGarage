@@ -11,11 +11,14 @@ import { fileURLToPath } from 'node:url';
 import { parsePlan, serializePlan } from '../src/model/serialize';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const planFile = resolve(process.argv[2] ?? 'plan.json');
+const planFile = resolve(process.argv[2]?.startsWith('--') ? 'plan.json' : (process.argv[2] ?? 'plan.json'));
 if (!existsSync(planFile)) throw new Error(`plan file not found: ${planFile}`);
 
 // parsePlan rejects a file that is not a valid plan before anything is published.
-const plan = { ...parsePlan(readFileSync(planFile, 'utf8')), underlay: null };
+// Optional `--name "Title"` replaces the plan's name (shown on the shared page); the file itself is not touched.
+const nameAt = process.argv.indexOf('--name');
+const name = nameAt > 0 ? process.argv[nameAt + 1]?.trim() : undefined;
+const plan = { ...parsePlan(readFileSync(planFile, 'utf8')), underlay: null, ...(name ? { name } : {}) };
 
 const out = join(ROOT, 'share');
 rmSync(out, { recursive: true, force: true });

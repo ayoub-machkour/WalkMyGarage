@@ -73,6 +73,20 @@ export function Viewer3D({ readOnly = false }: { readOnly?: boolean }) {
     return () => registerSnapshotSource('3d', null);
   }, []);
 
+  const upperButton = (
+    <button
+      className={plan.settings.upper?.on ? 'on' : ''}
+      title="Show or hide the residential floors above the garage"
+      onClick={() => {
+        apply((p) => updateUpper(p, { on: !p.settings.upper?.on }));
+        // The cutaway saws the building off at 1.2 m, so it would hide the floors again.
+        if (!plan.settings.upper?.on && cutaway) toggleCutaway();
+      }}
+    >
+      Upper floors
+    </button>
+  );
+
   return (
     <div className="viewer3d" onPointerDown={(e) => (downAt.current = { x: e.clientX, y: e.clientY })}>
       <Canvas
@@ -134,6 +148,7 @@ export function Viewer3D({ readOnly = false }: { readOnly?: boolean }) {
             {v.label}
           </button>
         ))}
+        {readOnly && upperButton}
         {!readOnly && (
           <>
             <button
@@ -172,17 +187,7 @@ export function Viewer3D({ readOnly = false }: { readOnly?: boolean }) {
             Cutaway
           </button>
         )}
-        <button
-          className={plan.settings.upper?.on ? 'on' : ''}
-          title="Show or hide the residential floors above the garage"
-          onClick={() => {
-            apply((p) => updateUpper(p, { on: !p.settings.upper?.on }));
-            // The cutaway saws the building off at 1.2 m, so it would hide the floors again.
-            if (!plan.settings.upper?.on && cutaway) toggleCutaway();
-          }}
-        >
-          Upper floors
-        </button>
+        {!readOnly && upperButton}
         {!readOnly && (
           <button className={realistic ? 'on' : ''} onClick={toggleRealistic} title="Use realistic 3D models for furniture">
             Realistic

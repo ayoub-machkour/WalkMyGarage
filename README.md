@@ -140,7 +140,7 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
 ## Sharing a view-only copy (phones included)
 
 ```bash
-npm run share -- plan.json   # builds ./share: the 3D view of that one plan, no editor
+npm run share -- plan.json --name "My plan"   # builds ./share: the 3D view of that one plan, no editor (--name sets the title shown)
 npm run share:serve          # same Wi-Fi: open the printed Network address on a phone
 ```
 
