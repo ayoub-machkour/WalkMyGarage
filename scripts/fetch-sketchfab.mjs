@@ -37,6 +37,9 @@ const MODELS = {
   'guest-man': { uid: 'd8ca320050c6494581c34292356a280b', lean: true },
   'pendant-lamp': { uid: '0792ffb987fa4d739de75ce73193284e', lean: true, cull: 1000 },
   'cash-register': '119e19154a6e40429c47449b7b1e2717',
+  // Free Standard licence (commercial use in derivative works), accepted by the owner for this one model.
+  'drinks-fridge': { uid: '9d4dad961ed94923b452028ed85e2c9a', lean: true, allowLicence: 'Free Standard' },
+  'neon-sign': { uid: 'a25b1a4b6cc04c51b276e2f919e0dcca', lean: true },
 };
 
 const sourceOf = (entry) => (typeof entry === 'string' ? { uid: entry } : entry);
@@ -106,10 +109,10 @@ async function getJson(url, headers) {
   return res.json();
 }
 
-async function fetchModel(type, { uid, ...options }, work, headers) {
+async function fetchModel(type, { uid, allowLicence, ...options }, work, headers) {
   const info = await getJson(`${API}/models/${uid}`, headers);
   const licence = info.license?.label ?? '';
-  if (!ALLOWED_LICENCES.has(licence)) throw new Error(`${uid}: licence "${licence}" not allowed`);
+  if (!ALLOWED_LICENCES.has(licence) && licence !== allowLicence) throw new Error(`${uid}: licence "${licence}" not allowed`);
   const { glb } = await getJson(`${API}/models/${uid}/download`, headers);
   if (!glb?.url) throw new Error(`${uid}: no glb download`);
   // The signed download link is not sent the token; check where it points first.
@@ -161,7 +164,8 @@ async function main() {
     '# Sketchfab model credits',
     '',
     'These models are from [Sketchfab](https://sketchfab.com) under the',
-    '[Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) licence.',
+    '[Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) licence,',
+    'except where the table says otherwise (Free Standard: commercial use in derivative works).',
     'They were optimised (smaller textures, simplified meshes) for this app.',
     '',
     '| File | Model | Author | Licence |',

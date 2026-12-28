@@ -324,6 +324,8 @@ export function itemSymbol(type: string, w: number, d: number, scale: number, st
           {rect(-hw, -m(0.03), w, Math.max(4, m(0.06)), C.dark, C.line, { rx: 1 })}
         </g>
       );
+    case 'neon-sign':
+      return rect(-hw, -hd, w, Math.max(4, d), '#e0447a', C.line, { rx: 1 });
     case 'menu-board':
       return rect(-hw, -hd, w, Math.max(4, d), '#1f2523', C.line, { rx: 1 });
     case 'ac-unit':

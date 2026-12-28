@@ -473,6 +473,13 @@ export function itemModel(item: Item, hl: boolean): ReactNode {
         </>
       );
     }
+    case 'neon-sign':
+      return (
+        <>
+          <Box p={[0, h / 2, 0]} s={[w, h, d]} m={MAT.black} {...p} />
+          <Box p={[0, h / 2, d / 2 + 0.003]} s={[w - 0.1, h * 0.35, 0.006]} m={{ color: '#ff5fa0', emissive: '#ff3d8a', emissiveIntensity: 1.2 }} {...p} />
+        </>
+      );
     case 'menu-board':
       return (
         <>

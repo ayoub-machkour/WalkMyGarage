@@ -1,7 +1,8 @@
 # Sketchfab model credits
 
 These models are from [Sketchfab](https://sketchfab.com) under the
-[Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) licence.
+[Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) licence,
+except where the table says otherwise (Free Standard: commercial use in derivative works).
 They were optimised (smaller textures, simplified meshes) for this app.
 
 | File | Model | Author | Licence |
@@ -24,3 +25,5 @@ They were optimised (smaller textures, simplified meshes) for this app.
 | guest-man.glb | [Man Sitting](https://sketchfab.com/3d-models/d8ca320050c6494581c34292356a280b) | apexpro | CC Attribution |
 | pendant-lamp.glb | [700164 Classic Osgona chandelier](https://sketchfab.com/3d-models/0792ffb987fa4d739de75ce73193284e) | LIGHTSTAR GROUP | CC Attribution |
 | cash-register.glb | [Cash Register](https://sketchfab.com/3d-models/119e19154a6e40429c47449b7b1e2717) | nathanielmoore | CC Attribution |
+| drinks-fridge.glb | [Commercial Drink Fridge](https://sketchfab.com/3d-models/9d4dad961ed94923b452028ed85e2c9a) | cjpcpc | Free Standard |
+| neon-sign.glb | [Neon Sign - Coffee](https://sketchfab.com/3d-models/a25b1a4b6cc04c51b276e2f919e0dcca) | JustFaith | CC Attribution |

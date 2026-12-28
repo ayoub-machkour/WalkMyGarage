@@ -40,6 +40,8 @@ const FILES: Record<string, ModelFile> = {
   washbasin: { file: 'washbasin', quarterTurns: 3 },
   urinal: { file: 'urinal' },
   fridge: { file: 'fridge' },
+  'drinks-fridge': { file: 'drinks-fridge', quarterTurns: 3 },
+  'neon-sign': { file: 'neon-sign' },
   'guest-blue': { file: 'guest-blue' },
   'guest-talking': { file: 'guest-talking' },
   'guest-man': { file: 'guest-man' },
