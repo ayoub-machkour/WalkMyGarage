@@ -81,7 +81,8 @@ function parseSettings(raw: unknown): PlanSettings {
   return {
     defaultWallHeight: num(s.defaultWallHeight, d.defaultWallHeight, 0.3, 20),
     defaultWallThickness: num(s.defaultWallThickness, d.defaultWallThickness, 0.05, 2),
-    gridSize: num(s.gridSize, d.gridSize, 0.01, 1),
+    // Plans saved before the 1 cm grid used the old 10 cm default: they get the finer one too.
+    gridSize: s.gridSize === 0.1 ? d.gridSize : num(s.gridSize, d.gridSize, 0.01, 1),
     showRoof: bool(s.showRoof, d.showRoof),
     roofThickness: num(s.roofThickness, d.roofThickness, 0.02, 2),
     cornice: parseCornice(s.cornice),

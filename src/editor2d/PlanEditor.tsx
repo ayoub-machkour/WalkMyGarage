@@ -204,6 +204,7 @@ export function PlanEditor() {
           snapKind={editor.snapKind}
           typed={editor.typed}
           ghost={editor.ghost}
+          looseGhost={editor.looseGhost}
           calibration={editor.calibration}
         />
       </svg>

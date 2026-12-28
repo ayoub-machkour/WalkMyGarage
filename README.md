@@ -95,6 +95,7 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
   nearest lamps. The ceiling shows in the walk, the tour and when the Roof is on. To add
   them to a copy of your plan without touching the structure:
   `npx tsx scripts/staff-plan.ts plan.json plan-staffed.json`, then Open the copy.
+- **Grid and loose openings:** the drawing grid is 1 cm (change it in the plan settings; plans saved with the old 10 cm grid move to 1 cm). With the Door, Window or Garage door tool, click where there is no wall and the opening brings its own short wall (15 cm each side, running west to east); move or rotate that wall afterwards like any other.
 - **Building base:** in the plan settings, "Building base (ground slab)" puts the whole shop
   on a slab. Set its thickness and how far it extends past the walls on the left, right, top
   and bottom, and its colour. Its top is the floor level.

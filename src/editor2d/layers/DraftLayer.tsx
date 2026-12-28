@@ -1,6 +1,7 @@
 import type { SnapKind } from '../../geometry/snap';
 import { add, distance, normalize, perp, scale, sub } from '../../geometry/vec';
 import { OPENING_DEFAULTS } from '../../model/defaults';
+import { STUB_MARGIN, stubLength } from '../../model/freeOpening';
 import { wallDirection } from '../../model/queries';
 import type { Plan, Vec2 } from '../../model/types';
 import type { Tool } from '../../store/planStore';
@@ -17,6 +18,7 @@ interface Props {
   snapKind: SnapKind;
   typed: string;
   ghost: { wallId: string; offset: number } | null;
+  looseGhost: Vec2 | null;
   calibration: Vec2[];
 }
 
@@ -86,7 +88,22 @@ function OpeningGhost({ vp, plan, tool, ghost }: { vp: Viewport; plan: Plan; too
   return <polygon points={points(vp, poly)} fill={palette.accent} fillOpacity={0.35} stroke={palette.accent} strokeWidth={1.5} />;
 }
 
-export function DraftLayer({ vp, plan, tool, chainStart, cursor, snapKind, typed, ghost, calibration }: Props) {
+/** The short wall and opening a door, window or garage door would bring where there is no wall. */
+function LooseGhost({ vp, plan, tool, at }: { vp: Viewport; plan: Plan; tool: 'door' | 'window' | 'shutter'; at: Vec2 }) {
+  const half = stubLength(tool) / 2;
+  const t = plan.settings.defaultWallThickness / 2;
+  const open = OPENING_DEFAULTS[tool].width / 2;
+  const box = (x0: number, x1: number) => [{ x: at.x + x0, y: at.y - t }, { x: at.x + x1, y: at.y - t }, { x: at.x + x1, y: at.y + t }, { x: at.x + x0, y: at.y + t }];
+  return (
+    <g>
+      <polygon points={points(vp, box(-half, half))} fill={palette.accent} fillOpacity={0.12} stroke={palette.accent} strokeWidth={1} strokeDasharray="4 3" />
+      <polygon points={points(vp, box(-open, open).map((p) => ({ x: p.x, y: p.y + Math.sign(at.y - p.y) * 0.03 })))} fill={palette.accent} fillOpacity={0.35} stroke={palette.accent} strokeWidth={1.5} />
+      <title>{`${STUB_MARGIN} m of wall on each side`}</title>
+    </g>
+  );
+}
+
+export function DraftLayer({ vp, plan, tool, chainStart, cursor, snapKind, typed, ghost, looseGhost, calibration }: Props) {
   const cursorScreen = cursor ? toScreen(vp, cursor) : null;
   return (
     <g pointerEvents="none">
@@ -94,6 +111,7 @@ export function DraftLayer({ vp, plan, tool, chainStart, cursor, snapKind, typed
       {(tool === 'rect' || tool === 'block' || tool === 'tables') && chainStart && cursor && <RectDraft vp={vp} start={chainStart} end={cursor} typed={typed} />}
       {(tool === 'wall' || tool === 'rect' || tool === 'block' || tool === 'tables') && cursorScreen && <SnapMarker at={cursorScreen} kind={snapKind} />}
       {(tool === 'door' || tool === 'window' || tool === 'shutter') && ghost && <OpeningGhost vp={vp} plan={plan} tool={tool} ghost={ghost} />}
+      {(tool === 'door' || tool === 'window' || tool === 'shutter') && !ghost && looseGhost && <LooseGhost vp={vp} plan={plan} tool={tool} at={looseGhost} />}
       {tool === 'calibrate' &&
         calibration.map((p, i) => {
           const s = toScreen(vp, p);

@@ -22,6 +22,8 @@ export interface EditorState {
   hover: Hit;
   /** Door/window tool: where the opening would be placed. */
   ghost: { wallId: Id; offset: number } | null;
+  /** Where a door or window would go with no wall under the cursor: it brings its own short wall. */
+  looseGhost: Vec2 | null;
   /** Calibration: picked points, and the segment awaiting a real distance. */
   calibration: Vec2[];
   /** Wall whose dimension label is being edited inline. */
@@ -65,6 +67,7 @@ export const useEditorStore = create<EditorState>()((set) => ({
   typed: '',
   hover: { kind: 'none' },
   ghost: null,
+  looseGhost: null,
   calibration: [],
   editingWall: null,
   editingClearance: null,
@@ -83,5 +86,5 @@ export const useEditorStore = create<EditorState>()((set) => ({
   extrudeItem: null,
   patch: (patch) => set(patch),
   resetTransient: () =>
-    set({ chainStart: null, typed: '', ghost: null, calibration: [], editingWall: null, editingClearance: null, editingSize: null, marquee: null, measure: { first: null, second: null }, cropItem: null, guides: [] }),
+    set({ chainStart: null, typed: '', ghost: null, looseGhost: null, calibration: [], editingWall: null, editingClearance: null, editingSize: null, marquee: null, measure: { first: null, second: null }, cropItem: null, guides: [] }),
 }));

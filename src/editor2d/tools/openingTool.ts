@@ -1,4 +1,6 @@
 import { exteriorSide } from '../../geometry/derive';
+import { snapToGrid } from '../../geometry/snap';
+import { addOpeningWithWall } from '../../model/freeOpening';
 import { addOpening, updateOpening } from '../../model/openings';
 import { findWallNear } from '../../model/queries';
 import type { OpeningKind } from '../../model/types';
@@ -10,14 +12,30 @@ import type { ToolHandler } from './types';
 export function createOpeningTool(kind: OpeningKind): ToolHandler {
   return {
     onMove({ point, radius }) {
-      const hit = findWallNear(usePlanStore.getState().plan, point, radius * 2);
-      useEditorStore.getState().patch({ cursor: point, ghost: hit ? { wallId: hit.wall.id, offset: hit.offset } : null });
+      const { plan } = usePlanStore.getState();
+      const hit = findWallNear(plan, point, radius * 2);
+      useEditorStore.getState().patch({
+        cursor: point,
+        ghost: hit ? { wallId: hit.wall.id, offset: hit.offset } : null,
+        looseGhost: hit ? null : snapToGrid(point, plan.settings.gridSize),
+      });
     },
     onDown({ button }) {
       if (button !== 0) return;
-      const ghost = useEditorStore.getState().ghost;
-      if (!ghost) return;
+      const { ghost, looseGhost } = useEditorStore.getState();
       const store = usePlanStore.getState();
+      if (!ghost) {
+        if (!looseGhost) return;
+        // No wall here: the opening brings a short wall of its own.
+        let created: string | null = null;
+        store.apply((p) => {
+          const result = addOpeningWithWall(p, kind, looseGhost);
+          created = result.openingId;
+          return result.plan;
+        });
+        if (created) store.select({ kind: 'opening', id: created });
+        return;
+      }
       let createdId: string | null = null;
       store.apply((p) => {
         const before = new Set(Object.keys(p.openings));
@@ -32,7 +50,7 @@ export function createOpeningTool(kind: OpeningKind): ToolHandler {
       if (createdId) store.select({ kind: 'opening', id: createdId });
     },
     onCancel() {
-      useEditorStore.getState().patch({ ghost: null });
+      useEditorStore.getState().patch({ ghost: null, looseGhost: null });
     },
   };
 }

@@ -4,7 +4,7 @@ import type { OpeningKind, Plan, PlanSettings } from './types';
 export const DEFAULT_SETTINGS: PlanSettings = {
   defaultWallHeight: 3.0,
   defaultWallThickness: 0.2,
-  gridSize: 0.1,
+  gridSize: 0.01,
   showRoof: false,
   roofThickness: 0.25,
   cornice: {

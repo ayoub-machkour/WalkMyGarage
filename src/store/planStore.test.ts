@@ -84,11 +84,16 @@ describe('parsePlan hardening', () => {
     const plan = parsePlan(
       JSON.stringify({ ...minimal, settings: { gridSize: -1, showRoof: 'yes', cornice: { profile: 'baroque', color: 'red', height: 1e9 } } }),
     );
-    expect(plan.settings.gridSize).toBe(0.1);
+    expect(plan.settings.gridSize).toBe(0.01);
     expect(plan.settings.showRoof).toBe(false);
     expect(plan.settings.cornice.profile).toBe('ogee');
     expect(plan.settings.cornice.color).toBe('#efe6d6');
     expect(plan.settings.cornice.height).toBe(0.35);
+  });
+
+  it('moves plans saved with the old 10 cm grid to the 1 cm grid, and keeps other choices', () => {
+    expect(parsePlan(JSON.stringify({ ...minimal, settings: { gridSize: 0.1 } })).settings.gridSize).toBe(0.01);
+    expect(parsePlan(JSON.stringify({ ...minimal, settings: { gridSize: 0.25 } })).settings.gridSize).toBe(0.25);
   });
 
   it('rejects openings with unknown kinds or non-numeric sizes', () => {
