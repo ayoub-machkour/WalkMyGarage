@@ -36,7 +36,7 @@ interface Gap {
  * (doors as notches, windows as holes), plus top, jamb reveals and free ends.
  * Avoiding stacked blocks removes T-junction cracks between pieces.
  */
-export function wallTriangles(plan: Plan, wall: Wall, out: Triangles = []): Triangles {
+export function wallTriangles(plan: Plan, wall: Wall, out: Triangles = [], innerFace?: { sign: 1 | -1; out: Triangles }): Triangles {
   const { a, b } = wallEnds(plan, wall);
   const fp = wallFootprint(plan, wall);
   const u = normalize(sub(b, a));
@@ -71,7 +71,8 @@ export function wallTriangles(plan: Plan, wall: Wall, out: Triangles = []): Tria
     const points = [...contour, ...holes.flat()];
     const facing: V3 = [n.x * sign, 0, n.y * sign];
     const at = (i: number): V3 => w3(add(base, scale(u, points[i]!.x)), points[i]!.y);
-    for (const [i = 0, j = 0, k = 0] of ShapeUtils.triangulateShape(contour, holes)) tri(out, at(i), at(j), at(k), facing);
+    const target = innerFace && innerFace.sign === sign ? innerFace.out : out;
+    for (const [i = 0, j = 0, k = 0] of ShapeUtils.triangulateShape(contour, holes)) tri(target, at(i), at(j), at(k), facing);
   };
 
   face(1, along(fp.aLeft), along(fp.bLeft));

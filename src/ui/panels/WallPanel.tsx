@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { wallLength } from '../../model/queries';
 import { setWallLength } from '../../model/stretch';
 import type { Id } from '../../model/types';
-import { setAllWallsSurface, setWallSurface, wallSurface } from '../../model/surfaces';
+import { setAllWallsSurface, setWallInner, setWallSurface, wallSurface } from '../../model/surfaces';
 import { deleteWall, updateWall } from '../../model/walls';
 import { setWallsLocked } from '../../model/locks';
 import { usePlanStore } from '../../store/planStore';
@@ -47,13 +47,21 @@ export function WallPanel({ id }: { id: Id }) {
         onCommit={(v) => apply((p) => updateWall(p, id, { elevation: v }))}
       />
       <p className="muted hint">Height is the size of the wall itself. Above floor lifts the whole wall without changing that height, leaving an open passage under it, no door needed.</p>
-      <div className="field-group-title">Finish</div>
+      <div className="field-group-title">Finish, outside</div>
       <SurfacePicker
         value={wall.surface}
         fallback={plan.settings.wallSurface}
         defaultLabel="Same as all walls"
         onChange={(s) => apply((p) => setWallSurface(p, id, s))}
       />
+      <div className="field-group-title">Finish, inside</div>
+      <SurfacePicker
+        value={wall.inner}
+        fallback={wallSurface(plan, wall)}
+        defaultLabel="Same as the outside"
+        onChange={(s) => apply((p) => setWallInner(p, id, s))}
+      />
+      <p className="muted hint">For a wall with a room on both sides, the inside is the face on the right of the wall as drawn (from start to end).</p>
       <button className="btn" onClick={() => apply((p) => setAllWallsSurface(p, wallSurface(p, p.walls[id]!)))}>
         Use this finish on all walls
       </button>

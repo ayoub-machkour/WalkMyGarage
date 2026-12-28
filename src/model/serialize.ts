@@ -42,6 +42,11 @@ function withCrop(raw: unknown): { crop?: ItemCrop } {
   return Object.values(crop).some((v) => v > 0) ? { crop } : {};
 }
 
+function withInner(raw: unknown): { inner?: Surface } {
+  const inner = parseSurface(raw);
+  return inner ? { inner } : {};
+}
+
 function withSurface(raw: unknown): { surface?: Surface } {
   const surface = parseSurface(raw);
   return surface ? { surface } : {};
@@ -200,7 +205,7 @@ export function parsePlan(text: string): Plan {
     check(isRecord(w) && w.id === id, `bad wall ${id}`);
     check(typeof w.a === 'string' && w.a in nodes && typeof w.b === 'string' && w.b in nodes && w.a !== w.b, `wall ${id} references a missing corner`);
     check(isNum(w.thickness) && w.thickness > 0 && isNum(w.height) && w.height > 0, `wall ${id} has bad dimensions`);
-    (walls as Record<string, unknown>)[id] = { id, a: w.a, b: w.b, thickness: w.thickness, height: w.height, ...(isNum(w.elevation) && w.elevation > 0 && w.elevation <= 20 ? { elevation: w.elevation } : {}), ...(w.locked === true ? { locked: true } : {}), ...withSurface(w.surface) };
+    (walls as Record<string, unknown>)[id] = { id, a: w.a, b: w.b, thickness: w.thickness, height: w.height, ...(isNum(w.elevation) && w.elevation > 0 && w.elevation <= 20 ? { elevation: w.elevation } : {}), ...(w.locked === true ? { locked: true } : {}), ...withSurface(w.surface), ...withInner(w.inner) };
   }
   const wallIds = new Set(Object.keys(walls));
   const openings: Record<string, Opening> = {};

@@ -49,6 +49,15 @@ export function derivePlanGeometry(plan: Plan): PlanGeometry {
  * +1 if the outside of the building is on the wall's left (+perp a→b) side,
  * -1 if on its right, 0 for interior walls.
  */
+/** Which long face of a wall is its inside: +1 for the left face (seen from corner a to b), -1 for the right one. Interior walls: the right one. */
+export function insideFaceSign(plan: Plan, wall: WallGeometry): 1 | -1 {
+  const w = plan.walls[wall.id];
+  if (!w || !wall.exterior) return -1;
+  const left = perp(normalize(sub(plan.nodes[w.b]!, plan.nodes[w.a]!)));
+  // The outward direction points away from the building: the inside is the other face.
+  return wall.outward.x * left.x + wall.outward.y * left.y > 0 ? -1 : 1;
+}
+
 export function exteriorSide(plan: Plan, wallId: Id): -1 | 0 | 1 {
   const w = derivePlanGeometry(plan).walls.find((g) => g.id === wallId);
   const wall = plan.walls[wallId];

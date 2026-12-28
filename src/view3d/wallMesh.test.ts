@@ -52,3 +52,19 @@ describe('lifted walls in 3D', () => {
     expect(Math.max(...ys)).toBeCloseTo(7);
   });
 });
+
+describe('wall faces by side', () => {
+  it('sends the chosen long face to its own mesh and keeps every triangle', () => {
+    const { plan, wallIds } = addWall(emptyPlan(), { x: 0, y: 0 }, { x: 4, y: 0 });
+    const wall = plan.walls[wallIds[0]!]!;
+    const all = wallTriangles(plan, wall);
+    const outside: number[] = [];
+    const inside: number[] = [];
+    wallTriangles(plan, wall, outside, { sign: -1, out: inside });
+    expect(inside.length).toBeGreaterThan(0);
+    expect(outside.length + inside.length).toBe(all.length);
+    // The wall runs along +x: its right face (sign -1) looks towards -z.
+    expect(areaFacing(inside, 2, -1)).toBeGreaterThan(0);
+    expect(areaFacing(inside, 2, 1)).toBe(0);
+  });
+});

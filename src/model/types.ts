@@ -28,6 +28,8 @@ export interface Wall {
   readonly elevation?: number;
   /** Own material; walls without one use the plan's wall material and colour. */
   readonly surface?: Surface;
+  /** Own material of the inside face; absent means the same as `surface`, so outside and inside can differ. */
+  readonly inner?: Surface;
   /** Fixed: cannot be moved, resized, rewired or deleted until unlocked. */
   readonly locked?: boolean;
 }

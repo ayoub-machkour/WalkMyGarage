@@ -47,3 +47,14 @@ describe('upper floors', () => {
     expect(Math.abs(layout.rotY)).toBeCloseTo(Math.PI, 6);
   });
 });
+
+describe('inside wall finish', () => {
+  it('survives a save and load and can be cleared', async () => {
+    const { setWallInner } = await import('./surfaces');
+    let plan = hall();
+    const id = Object.keys(plan.walls)[0]!;
+    plan = setWallInner(plan, id, { material: 'oak', color: '#aa8855' });
+    expect(parsePlan(serializePlan(plan)).walls[id]!.inner).toEqual({ material: 'oak', color: '#aa8855' });
+    expect(setWallInner(plan, id, null).walls[id]!.inner).toBeUndefined();
+  });
+});

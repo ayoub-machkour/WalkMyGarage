@@ -29,9 +29,22 @@ describe('App', () => {
     render(<App />);
     const wallId = Object.keys(usePlanStore.getState().plan.walls)[0]!;
     act(() => usePlanStore.getState().select({ kind: 'wall', id: wallId }));
-    fireEvent.change(screen.getByRole('combobox', { name: 'Material' }), { target: { value: 'glass' } });
+    // Two pickers: the outside finish first, then the inside one.
+    fireEvent.change(screen.getAllByRole('combobox', { name: 'Material' })[0]!, { target: { value: 'glass' } });
     expect(usePlanStore.getState().plan.walls[wallId]!.surface).toEqual({ material: 'glass', color: null });
-    fireEvent.change(screen.getByLabelText('Colour'), { target: { value: '#336699' } });
+    fireEvent.change(screen.getAllByLabelText('Colour')[0]!, { target: { value: '#336699' } });
     expect(usePlanStore.getState().plan.walls[wallId]!.surface).toEqual({ material: 'glass', color: '#336699' });
+    expect(usePlanStore.getState().plan.walls[wallId]!.inner).toBeUndefined();
+  });
+
+  it('gives the inside of a wall another material than the outside', () => {
+    render(<App />);
+    const wallId = Object.keys(usePlanStore.getState().plan.walls)[0]!;
+    act(() => usePlanStore.getState().select({ kind: 'wall', id: wallId }));
+    fireEvent.change(screen.getAllByRole('combobox', { name: 'Material' })[0]!, { target: { value: 'brick' } });
+    fireEvent.change(screen.getAllByRole('combobox', { name: 'Material' })[1]!, { target: { value: 'oak' } });
+    const wall = usePlanStore.getState().plan.walls[wallId]!;
+    expect(wall.surface).toEqual({ material: 'brick', color: null });
+    expect(wall.inner).toEqual({ material: 'oak', color: null });
   });
 });

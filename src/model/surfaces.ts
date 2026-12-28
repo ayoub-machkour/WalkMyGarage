@@ -12,6 +12,18 @@ export function wallSurface(plan: Plan, wall: Wall): Surface {
   return wall.surface ?? plan.settings.wallSurface;
 }
 
+/** The material of a wall's inside face: its own, else the same as the outside. */
+export function wallInner(plan: Plan, wall: Wall): Surface {
+  return wall.inner ?? wallSurface(plan, wall);
+}
+
+export function setWallInner(plan: Plan, id: Id, surface: Surface | null): Plan {
+  const wall = plan.walls[id];
+  if (!wall) return plan;
+  const { inner: _old, ...rest } = wall;
+  return { ...plan, walls: { ...plan.walls, [id]: (surface ? { ...rest, inner: surface } : rest) as Wall } };
+}
+
 export function setWallSurface(plan: Plan, id: Id, surface: Surface | null): Plan {
   const wall = plan.walls[id];
   return wall ? { ...plan, walls: { ...plan.walls, [id]: withSurface(wall, surface) } } : plan;

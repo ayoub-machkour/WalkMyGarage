@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
-import type { PlanGeometry, WallGeometry } from '../geometry/derive';
+import { insideFaceSign, type PlanGeometry, type WallGeometry } from '../geometry/derive';
 import { prismTriangles } from '../geometry/mesh';
 import type { Id, Plan } from '../model/types';
 import { isGlass, type Surface } from '../model/materials';
-import { wallSurface } from '../model/surfaces';
+import { wallInner, wallSurface } from '../model/surfaces';
 import { SurfaceMaterial } from './materials/SurfaceMaterial';
 import { selectOnClick } from './selectOnClick';
 import { useTriangles } from './useTriangles';
@@ -17,18 +17,28 @@ interface WallMeshProps {
 }
 
 function WallMesh({ plan, wall, selected, onSelect }: WallMeshProps) {
-  const triangles = useMemo(() => wallTriangles(plan, plan.walls[wall.id]!), [plan, wall.id]);
-  const geometry = useTriangles(triangles);
+  // The inside face goes to its own mesh so it can have another material than the rest of the wall.
+  const split = useMemo(() => {
+    const outside: number[] = [];
+    const inside: number[] = [];
+    const sign = insideFaceSign(plan, wall);
+    wallTriangles(plan, plan.walls[wall.id]!, outside, { sign, out: inside });
+    return { outside, inside };
+  }, [plan, wall]);
+  const outsideGeometry = useTriangles(split.outside);
+  const insideGeometry = useTriangles(split.inside);
   const surface = wallSurface(plan, plan.walls[wall.id]!);
+  const inner = wallInner(plan, plan.walls[wall.id]!);
+  const click = selectOnClick((additive) => onSelect(wall.id, additive));
   return (
-    <mesh
-      geometry={geometry}
-      castShadow={!isGlass(surface.material)}
-      receiveShadow
-      onClick={selectOnClick((additive) => onSelect(wall.id, additive))}
-    >
-      <SurfaceMaterial surface={surface} highlight={selected} />
-    </mesh>
+    <>
+      <mesh geometry={outsideGeometry} castShadow={!isGlass(surface.material)} receiveShadow onClick={click}>
+        <SurfaceMaterial surface={surface} highlight={selected} />
+      </mesh>
+      <mesh geometry={insideGeometry} castShadow={!isGlass(inner.material)} receiveShadow onClick={click}>
+        <SurfaceMaterial surface={inner} highlight={selected} />
+      </mesh>
+    </>
   );
 }
 
