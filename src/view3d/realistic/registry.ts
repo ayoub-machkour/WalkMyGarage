@@ -28,6 +28,7 @@ const FILES: Record<string, ModelFile> = {
   'palm-planter': { file: 'palm-planter' },
   'pendant-lamp': { file: 'pendant-lamp' },
   cctv: { file: 'cctv' },
+  'security-camera': { file: 'security-camera' },
   'glass-cabinet': { file: 'glass-cabinet' },
   sideboard: { file: 'sideboard' },
   // Sketchfab, CC Attribution (credits in public/models/CREDITS-SKETCHFAB.md).

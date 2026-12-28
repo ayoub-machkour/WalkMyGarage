@@ -372,6 +372,7 @@ export function itemSymbol(type: string, w: number, d: number, scale: number, st
           <path d={`M 0 ${hd + 2} l 0 ${m(0.35)} m -4 -5 l 4 5 l 4 -5`} fill="none" stroke="#4d8ba0" strokeWidth={1.2} />
         </g>
       );
+    case 'security-camera':
     case 'cctv':
       return (
         <g>

@@ -612,6 +612,7 @@ export function itemModel(item: Item, hl: boolean): ReactNode {
           <Box p={[0, 0.04, d / 2 - 0.03]} s={[w * 0.85, 0.02, 0.06]} m={{ color: '#d8dbd8', roughness: 0.5 }} {...p} />
         </>
       );
+    case 'security-camera':
     case 'cctv':
       return (
         <>

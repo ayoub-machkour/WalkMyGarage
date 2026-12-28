@@ -80,6 +80,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   { type: 'pendant-lamp', name: 'Chandelier', category: 'decor', width: 0.4, depth: 0.35, height: 1.3, elevation: 2.45, round: true, solid: false, keywords: 'light lustre suspension luminaire pendant lamp chandelier' },
   { type: 'neon-sign', name: 'Neon sign (coffee)', category: 'decor', width: 1.6, depth: 0.04, height: 0.6, elevation: 2.9, solid: false, keywords: 'enseigne lettres lumineuses channel letter sign storefront facade coffee cafe' },
   { type: 'menu-board', name: 'Menu board', category: 'decor', width: 1.2, depth: 0.04, height: 0.8, elevation: 1.9, solid: false, keywords: 'carte tableau sign' },
+  { type: 'security-camera', name: 'Security camera (wall)', category: 'tech', width: 0.3, depth: 0.3, height: 0.25, elevation: 2.6, solid: false, keywords: 'camera security surveillance cctv camera de surveillance' },
   { type: 'cctv', name: 'CCTV camera', category: 'tech', width: 0.17, depth: 0.55, height: 0.29, elevation: 2.6, solid: false, keywords: 'camera security surveillance' },
   { type: 'bed', name: 'Bed', category: 'living', width: 1.6, depth: 2.05, height: 0.9, keywords: 'lit' },
   { type: 'plant', name: 'Plant', category: 'decor', width: 0.5, depth: 0.5, height: 1.2, round: true, keywords: 'pot plante' },
