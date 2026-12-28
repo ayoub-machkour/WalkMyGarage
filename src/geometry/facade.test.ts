@@ -42,6 +42,21 @@ describe('upper floors facade', () => {
     expect(new Set(copings.map((c) => c.y)).size).toBe(3);
   });
 
+  it('steps the left wall in towards the rear, and its windows with it', () => {
+    const left = facade.panels.filter((p) => p.rotY !== 0);
+    const xs = [...new Set(left.map((p) => p.x.toFixed(3)))].map(Number).sort((a, b) => a - b);
+    expect(xs).toHaveLength(3);
+    expect(xs[1]! - xs[0]!).toBeCloseTo(0.2, 6);
+    expect(xs[2]! - xs[1]!).toBeCloseTo(0.2, 6);
+    // The window of the first third is the furthest out, the one at the rear the furthest in.
+    const front = left.find((p) => p.z > -16 / 3)!;
+    const rear = left.find((p) => p.z < (-16 * 2) / 3)!;
+    expect(rear.x - front.x).toBeCloseTo(0.4, 6);
+    // The right wall stays flush.
+    const rightEdge = Math.max(...facade.parts.filter((p) => p.kind === 'stucco').map((p) => p.x + p.w / 2));
+    expect(rightEdge).toBeCloseTo(4.5, 6);
+  });
+
   it('scales with the number of floors', () => {
     expect(buildFacade({ ...input, floors: 1 }).panels.filter((p) => p.rotY === 0)).toHaveLength(3);
     expect(buildFacade({ ...input, floors: 3 }).height).toBeCloseTo(9.72, 6);

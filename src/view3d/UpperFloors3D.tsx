@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import { invalidate } from '@react-three/fiber';
 import { BoxGeometry, Object3D, type InstancedMesh, type Texture } from 'three';
 import { buildFacade, type Part, type PartKind } from '../geometry/facade';
+import { BAND_HEIGHT, footStrips, PLINTH_HEIGHT } from '../geometry/plinth';
 import { upperLayout } from '../model/upperLayout';
 import type { Plan } from '../model/types';
 import { useFacadeTextures } from './facadeTextures';
@@ -64,6 +65,33 @@ function StuccoBox({ part, color, map }: { part: Part; color: string; map: Textu
   );
 }
 
+/** The foot of the left walls: weathered terracotta band with a dark painted plinth under it. */
+function FootBand({ plan }: { plan: Plan }) {
+  const strips = useMemo(() => footStrips(plan), [plan.nodes, plan.walls, plan.openings]);
+  return (
+    <>
+      {strips.map((s, i) => {
+        const angle = -Math.atan2(s.dir.y, s.dir.x);
+        // Local +z of the rotated group points to world (-dir.y, dir.x): which side is outwards?
+        const side = s.out.x * -s.dir.y + s.out.y * s.dir.x > 0 ? 1 : -1;
+        const reach = s.thickness / 2;
+        return (
+          <group key={i} position={[s.center.x, 0, s.center.y]} rotation={[0, angle, 0]}>
+            <mesh position={[0, BAND_HEIGHT / 2, side * (reach + 0.02)]} castShadow>
+              <boxGeometry args={[s.length, BAND_HEIGHT, 0.04]} />
+              <meshStandardMaterial color="#9a5242" roughness={0.98} />
+            </mesh>
+            <mesh position={[0, PLINTH_HEIGHT / 2, side * (reach + 0.035)]} castShadow>
+              <boxGeometry args={[s.length, PLINTH_HEIGHT, 0.07]} />
+              <meshStandardMaterial color="#26292d" roughness={0.7} />
+            </mesh>
+          </group>
+        );
+      })}
+    </>
+  );
+}
+
 /**
  * The residential floors standing on the ground-floor building, in the look of the real one:
  * stucco, window recesses with sliding frames behind iron bars (or a shutter under a grille in
@@ -86,6 +114,8 @@ export function UpperFloors3D({ plan }: { plan: Plan }) {
   const stucco = textures.get('stucco') ?? null;
   const by = (kind: Exclude<PartKind, 'stucco'>) => facade.parts.filter((p) => p.kind === kind && !(photo && p.detail));
   return (
+    <>
+    <FootBand plan={plan} />
     <group position={[layout.origin.x, layout.baseY, layout.origin.y]} rotation={[0, layout.rotY, 0]}>
       {facade.parts.filter((p) => p.kind === 'stucco').map((p, i) => (
         <StuccoBox key={i} part={p} color={upper.color} map={stucco} />
@@ -109,5 +139,6 @@ export function UpperFloors3D({ plan }: { plan: Plan }) {
         );
       })}
     </group>
+    </>
   );
 }

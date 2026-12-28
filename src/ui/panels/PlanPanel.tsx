@@ -4,6 +4,7 @@ import { updateBase } from '../../model/base';
 import { updateCornice, updateSettings } from '../../model/settings';
 import { updateUpper } from '../../model/upper';
 import { usePlanStore } from '../../store/planStore';
+import { useViewStore } from '../../view3d/viewStore';
 import { NumberField } from '../NumberField';
 import { SurfacePicker } from '../SurfacePicker';
 import { loadTemplate, TEMPLATES } from '../templates';
@@ -22,6 +23,7 @@ export function PlanPanel() {
   const c = settings.cornice;
   const base = settings.base;
   const upper = settings.upper;
+  const cutaway = useViewStore((s) => s.cutaway);
   return (
     <>
       <Section title="Templates">
@@ -79,7 +81,15 @@ export function PlanPanel() {
       </Section>
       <Section title="Upper floors (the real building)">
         <label className="check">
-          <input type="checkbox" checked={!!upper?.on} onChange={(e) => apply((p) => updateUpper(p, { on: e.target.checked }))} />
+          <input
+            type="checkbox"
+            checked={!!upper?.on}
+            onChange={(e) => {
+              apply((p) => updateUpper(p, { on: e.target.checked }));
+              // The cutaway view saws the building off at 1.2 m: leave it, or the new floors would stay hidden.
+              if (e.target.checked && useViewStore.getState().cutaway) useViewStore.getState().toggleCutaway();
+            }}
+          />
           Build the residential floors above the garage
         </label>
         {upper?.on && (
@@ -91,6 +101,7 @@ export function PlanPanel() {
               <span className="field-label">Stucco colour</span>
               <input type="color" value={upper.color} onChange={(e) => apply((p) => updateUpper(p, { color: e.target.value }))} />
             </label>
+            {cutaway && <p className="muted hint">Hidden while the Cutaway view is on: switch Cutaway off in the 3D view to see them.</p>}
             <p className="muted hint">
               Three bays on the street side (the wall with the garage doors), windows with sliding frames and iron bars, a shuttered window in the middle bay, a slotted parapet,
               small shuttered windows on the left side and none on the right. Shown with the roof, in the outside views and while walking.
