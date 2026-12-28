@@ -23,3 +23,4 @@ They were optimised (smaller textures, simplified meshes) for this app.
 | guest-talking.glb | [A Guy Sitting Talking](https://sketchfab.com/3d-models/a6dc6dd5dfb049f1a130022973d0346c) | farahnadiah | CC Attribution |
 | guest-man.glb | [Man Sitting](https://sketchfab.com/3d-models/d8ca320050c6494581c34292356a280b) | apexpro | CC Attribution |
 | pendant-lamp.glb | [700164 Classic Osgona chandelier](https://sketchfab.com/3d-models/0792ffb987fa4d739de75ce73193284e) | LIGHTSTAR GROUP | CC Attribution |
+| cash-register.glb | [Cash Register](https://sketchfab.com/3d-models/119e19154a6e40429c47449b7b1e2717) | nathanielmoore | CC Attribution |

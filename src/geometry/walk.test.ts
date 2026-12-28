@@ -3,7 +3,7 @@ import { addOpening } from '../model/openings';
 import { wallEnds } from '../model/queries';
 import { planFromLoop, rect } from '../test/fixtures';
 import type { Plan, Vec2 } from '../model/types';
-import { resolveMove, walkObstacles, walkStart, WALK_RADIUS } from './walk';
+import { isFree, resolveMove, walkObstacles, walkStart, WALK_RADIUS } from './walk';
 
 const room = () => planFromLoop(rect(10, 8));
 const wallAt = (plan: Plan, test: (a: Vec2, b: Vec2) => boolean) =>
@@ -58,16 +58,30 @@ describe('walking', () => {
     expect(Math.hypot(start.x - 5, start.y - 4)).toBeGreaterThan(0.3);
   });
 
-  it('starts just inside the front garage door, facing into the building', () => {
+  it('starts on the terrace outside the front garage door, facing the building', () => {
     // A 10 x 8 room whose south wall (y = 8) holds the garage door: the front.
     const plan = room();
     const south = wallAt(plan, (a, b) => a.y === 8 && b.y === 8);
     const withDoor = addOpening(plan, south.id, 'shutter', 5);
     const start = walkStart(withDoor);
-    expect(start.y).toBeGreaterThan(5.5);
-    expect(start.y).toBeLessThan(8);
+    expect(start.y).toBeGreaterThan(8.5);
+    expect(start.y).toBeLessThan(13.5);
     expect(Math.abs(start.x - 5)).toBeLessThan(1);
-    // Facing north (yaw 0), up the plan and into the room.
+    // Facing north (yaw 0), up the plan and into the building.
     expect(Math.abs(Math.atan2(Math.sin(start.yaw), Math.cos(start.yaw)))).toBeLessThan(0.01);
+  });
+
+  it('keeps clear of the terrace tables instead of starting between them', () => {
+    const base = room();
+    const south = wallAt(base, (a, b) => a.y === 8 && b.y === 8);
+    let plan = addOpening(base, south.id, 'shutter', 5);
+    // A ring of tables right in front of the door.
+    [[4, 9.4], [5, 9.4], [6, 9.4], [4.5, 10.6], [5.5, 10.6], [4, 11.8], [6, 11.8]].forEach(([x, y], i) => {
+      plan = addItem(plan, createItem('table-square', { x: x!, y: y! }, `t${i}`));
+    });
+    const start = walkStart(plan);
+    const obstacles = walkObstacles(plan);
+    expect(start.y).toBeGreaterThan(8);
+    expect(isFree(obstacles, start, 0.4)).toBe(true);
   });
 });

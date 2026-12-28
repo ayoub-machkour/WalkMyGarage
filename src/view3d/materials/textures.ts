@@ -408,6 +408,8 @@ export const FINISH_ROUGHNESS: Record<FloorFinish, number> = {
   'terrazzo-rose': 1,
   'terrazzo-dark': 1,
   slate: 1,
+  'tiles-white': 1,
+  'ash-floor': 1,
   oak: 0.55,
   stone: 0.6,
   terrazzo: 0.35,

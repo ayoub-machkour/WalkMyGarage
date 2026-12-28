@@ -56,8 +56,8 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
   the patio tables.
 - **Camera views:** Overview, Top, Front (façade), Inside (eye level at the entrance) and
   Focus (close-up on the selection); the camera glides between them.
-- **Walk:** the **Walk** button puts you at eye level (1.6 m) just inside the front garage door,
-  facing into the building (or in the middle of the biggest room when there is no garage door). W A S D (or Z Q S D on an AZERTY keyboard) or the arrows move and turn,
+- **Walk:** the **Walk** button puts you at eye level (1.6 m) on the terrace, just outside the front garage door
+  (on the free spot with the most room, never wedged between tables), facing the building (or in the middle of the biggest room when there is no garage door). W A S D (or Z Q S D on an AZERTY keyboard) or the arrows move and turn,
   dragging looks around, Shift runs, Esc or **Exit walk** leaves. Walls and furniture stop
   you (you slide along them), doors let you through, windows do not, and TVs and mirrors
   on the wall are walked under. Your position and view cone show on the 2D plan. On a touch
@@ -83,7 +83,7 @@ Draw a floor plan in 2D and watch an accurate 3D model update live beside it.
   browser, so the name of the chip really in use is shown under it. If it still says Intel on
   a laptop with an NVIDIA card, open Windows Settings, System, Display, Graphics, add Chrome,
   choose High performance and restart Chrome. `chrome://gpu` also lists what Chrome uses.
-- **Photo textures:** black slate tiles, two terrazzos and poplar bark have real photo maps
+- **Photo textures:** black slate tiles, two terrazzos, poplar bark, ash planks, oak veneer, white ceramic tiles, stone bricks, brushed steel and gold paint have real photo maps
   (colour, normal, roughness) in `public/textures/<name>/`. Pick them as a material or, for
   slate and terrazzo, as a room floor. The full-size downloads are kept in `assets-src/`
   (git-ignored). To add a set, resize it to 1024 px as `color.jpg`, `normal.jpg` and

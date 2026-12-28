@@ -43,6 +43,7 @@ const FILES: Record<string, ModelFile> = {
   'guest-blue': { file: 'guest-blue' },
   'guest-talking': { file: 'guest-talking' },
   'guest-man': { file: 'guest-man' },
+  'cash-register': { file: 'cash-register' },
   'person-waiter': { file: 'person-waiter' },
   'person-barista': { file: 'person-barista' },
   'person-dishwasher': { file: 'person-dishwasher' },

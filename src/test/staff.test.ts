@@ -69,3 +69,14 @@ describe('staffing and lighting a plan', () => {
     expect(new Set(items.filter((i) => i.type.startsWith('guest-')).map((i) => i.type)).size).toBeGreaterThanOrEqual(2);
   });
 });
+
+describe('the till', () => {
+  it('goes on the counter top, at the far end from the espresso machine', () => {
+    const plan = addItem(sample(), createItem('cafe-counter', { x: 8.37, y: 3.4 }, 'counter'));
+    const till = Object.values(staffDesign(plan).items).find((i) => i.type === 'cash-register');
+    expect(till).toBeDefined();
+    expect(till!.elevation).toBeCloseTo(1.1);
+    expect(Math.abs(till!.y - 3.4)).toBeLessThan(0.4);
+    expect(till!.x).toBeGreaterThan(8.37);
+  });
+});

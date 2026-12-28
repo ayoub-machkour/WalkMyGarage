@@ -17,6 +17,6 @@ describe('photographic materials', () => {
 
   it('are offered as materials, and the floor ones as floor finishes', () => {
     for (const id of ids) expect(MATERIALS.some((m) => m.id === id)).toBe(true);
-    for (const id of ['slate', 'terrazzo-rose', 'terrazzo-dark']) expect(FLOOR_FINISHES.some((f) => f.id === id)).toBe(true);
+    for (const id of ['slate', 'terrazzo-rose', 'terrazzo-dark', 'tiles-white', 'ash-floor']) expect(FLOOR_FINISHES.some((f) => f.id === id)).toBe(true);
   });
 });

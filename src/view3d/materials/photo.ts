@@ -2,7 +2,7 @@ import { invalidate } from '@react-three/fiber';
 import { RepeatWrapping, SRGBColorSpace, Texture, TextureLoader } from 'three';
 
 /** Photographic PBR materials shipped in public/textures/<id>/{color,normal,roughness}.jpg. */
-export type PhotoId = 'slate' | 'terrazzo-rose' | 'terrazzo-dark' | 'bark';
+export type PhotoId = 'slate' | 'terrazzo-rose' | 'terrazzo-dark' | 'bark' | 'metal-gold' | 'steel-brushed' | 'stone-bricks' | 'tiles-white' | 'ash-floor' | 'oak-veneer';
 
 export interface PhotoInfo {
   /** Real-world size one image covers (m), so it tiles at its true scale. */
@@ -16,6 +16,12 @@ export const PHOTOS: Record<PhotoId, PhotoInfo> = {
   'terrazzo-rose': { width: 1, height: 1, roughness: 1 },
   'terrazzo-dark': { width: 1, height: 1, roughness: 1 },
   bark: { width: 0.5, height: 1, roughness: 1 },
+  'metal-gold': { width: 1, height: 1, roughness: 1 },
+  'steel-brushed': { width: 1, height: 1, roughness: 1 },
+  'stone-bricks': { width: 1, height: 1, roughness: 1 },
+  'tiles-white': { width: 1.2, height: 1.2, roughness: 1 },
+  'ash-floor': { width: 1.2, height: 1.2, roughness: 1 },
+  'oak-veneer': { width: 1, height: 1, roughness: 1 },
 };
 
 export const isPhotoId = (v: string): v is PhotoId => v in PHOTOS;

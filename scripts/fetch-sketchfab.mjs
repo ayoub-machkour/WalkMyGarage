@@ -36,6 +36,7 @@ const MODELS = {
   'guest-talking': { uid: 'a6dc6dd5dfb049f1a130022973d0346c', lean: true },
   'guest-man': { uid: 'd8ca320050c6494581c34292356a280b', lean: true },
   'pendant-lamp': { uid: '0792ffb987fa4d739de75ce73193284e', lean: true, cull: 1000 },
+  'cash-register': '119e19154a6e40429c47449b7b1e2717',
 };
 
 const sourceOf = (entry) => (typeof entry === 'string' ? { uid: entry } : entry);

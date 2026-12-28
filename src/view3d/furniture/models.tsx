@@ -174,11 +174,22 @@ export function itemModel(item: Item, hl: boolean): ReactNode {
         </>
       );
     }
+    case 'cash-register':
+      return (
+        <>
+          <Box p={[0, h * 0.18, 0]} s={[w, h * 0.36, d]} m={MAT.black} {...p} />
+          <Box p={[0, h * 0.4, d * 0.15]} s={[w * 0.9, 0.03, d * 0.5]} m={MAT.steel} {...p} />
+          <Box p={[0, h * 0.72, -d * 0.2]} s={[w * 0.7, h * 0.5, 0.03]} m={MAT.black} {...p} />
+        </>
+      );
     case 'base-cabinet': {
-      // Open carcass with a kick plinth, a top rail and two shelves, to stand under a countertop.
+      // Carcass with a kick plinth and two inner shelves, closed by one door per ~45 cm, to stand under a countertop.
       const t = 0.025;
       const kick = 0.1;
       const shelfYs = [kick + (h - kick - t) / 3, kick + (2 * (h - kick - t)) / 3];
+      const doors = Math.min(12, Math.max(1, Math.round(w / 0.45)));
+      const gap = 0.004;
+      const doorW = (w - gap * (doors + 1)) / doors;
       return (
         <>
           <Box p={[0, kick / 2, -0.02]} s={[w - 0.04, kick, d - 0.06]} m={MAT.black} {...p} />
@@ -190,6 +201,18 @@ export function itemModel(item: Item, hl: boolean): ReactNode {
           {shelfYs.map((y) => (
             <Box key={y} p={[0, y, -0.01]} s={[w - 2 * t, 0.02, d - 0.04]} m={MAT.oak} {...p} />
           ))}
+          {Array.from({ length: doors }, (_, i) => {
+            const x = -w / 2 + gap + (i + 0.5) * doorW + i * gap;
+            // Handles sit on the edge facing the neighbouring door (or the free edge, for a single door).
+            const side = doors === 1 ? 1 : i < doors / 2 ? 1 : -1;
+            return (
+              <group key={i}>
+                <Box p={[x, (h + kick) / 2, d / 2 - 0.01]} s={[doorW, h - kick - 2 * gap, 0.02]} m={MAT.walnut} {...p} />
+                <Box p={[x, (h + kick) / 2, d / 2 - 0.0125]} s={[doorW - 0.07, h - kick - 0.09, 0.004]} m={MAT.oak} {...p} />
+                <Box p={[x + side * (doorW / 2 - 0.04), h * 0.6, d / 2 + 0.02]} s={[0.012, 0.16, 0.014]} m={MAT.brass} {...p} />
+              </group>
+            );
+          })}
         </>
       );
     }

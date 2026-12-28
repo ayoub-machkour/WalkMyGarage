@@ -104,6 +104,11 @@ export function staffDesign(source: Plan): Plan {
   if (sink) plan = put(plan, 'person-dishwasher', sink.x, sink.y + 0.62, NORTH);
   const espresso = all().find((i) => i.type === 'espresso-machine');
   if (espresso) plan = put(plan, 'person-barista', espresso.x + 0.25, espresso.y - 0.78, 0);
+  // The till sits on the same counter, at its far end from the espresso machine, facing the barista.
+  const counter = all()
+    .filter((i) => i.type === 'cafe-counter')
+    .sort((p, q) => Math.hypot(p.x - (espresso?.x ?? 0), p.y - (espresso?.y ?? 0)) - Math.hypot(q.x - (espresso?.x ?? 0), q.y - (espresso?.y ?? 0)))[0];
+  if (counter) plan = put(plan, 'cash-register', counter.x + counter.width / 2 - 0.35, counter.y + 0.05, Math.PI, { elevation: 1.1 });
 
   // Waiter: beside a table that has guests, on a side with room, turned to the table.
   const tables = all().filter((i) => i.type === 'table-square' || i.type === 'table-round').sort((a, b) => a.y - b.y);

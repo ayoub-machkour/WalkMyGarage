@@ -153,8 +153,11 @@ export function itemSymbol(type: string, w: number, d: number, scale: number, st
         <g>
           {body(C.walnut, C.line, 2)}
           {rect(-hw + 4, -hd + 4, w - 8, d - 8, C.wood, C.soft, { strokeWidth: 0.7 })}
-          <line x1={-hw + 4} x2={hw - 4} y1={0} y2={0} stroke={C.line} strokeWidth={0.8} />
-          <line x1={-hw + 4} x2={hw - 4} y1={hd * 0.5} y2={hd * 0.5} stroke={C.line} strokeWidth={0.8} />
+          {Array.from({ length: Math.min(12, Math.max(1, Math.round(w / m(0.45)))) - 1 }, (_, i) => {
+            const bays = Math.min(12, Math.max(1, Math.round(w / m(0.45))));
+            const x = -hw + ((i + 1) * w) / bays;
+            return <line key={i} x1={x} x2={x} y1={hd * 0.1} y2={hd - 4} stroke={C.line} strokeWidth={0.9} />;
+          })}
         </g>
       );
     case 'counter':

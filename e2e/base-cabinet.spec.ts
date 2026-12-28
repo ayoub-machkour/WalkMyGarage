@@ -9,11 +9,13 @@ test('a base cabinet with shelves can be found, placed under a countertop and dr
   await page.reload();
 
   await page.getByRole('searchbox', { name: 'Search items' }).fill('cabinet');
-  await expect(page.getByRole('button', { name: 'Add Base cabinet (shelves)', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add Base cabinet (shelves and doors)', exact: true })).toBeVisible();
   await page.getByRole('searchbox', { name: 'Search items' }).fill('');
 
-  await place(page, 'Base cabinet (shelves)', 3, 3);
+  await place(page, 'Base cabinet (shelves and doors)', 3, 3);
   await expect(page.getByRole('textbox', { name: 'Width m', exact: true })).toHaveValue('0.90');
+  await place(page, 'Cash register (POS)', 3, 3);
+  await expect(page.getByRole('textbox', { name: 'Width m', exact: true })).toHaveValue('0.38');
   await page.waitForTimeout(1500);
   await page.locator('.viewer3d').screenshot({ path: 'test-results/base-cabinet.png' });
   expect(errors).toEqual([]);

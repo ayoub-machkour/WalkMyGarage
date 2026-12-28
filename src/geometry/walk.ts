@@ -99,8 +99,13 @@ export interface WalkStart {
   yaw: number;
 }
 
-/** How far inside the entrance the walker starts. */
+/** How far inside the entrance the walker starts when there is no free spot outside. */
 const ENTRANCE_DEPTH = 1.3;
+/** The terrace search: how far out from the façade and how far to each side, with its step. */
+const TERRACE_DEPTHS = { from: 1.2, to: 5, step: 0.3 };
+const TERRACE_SIDE = { max: 4, step: 0.25 };
+/** Elbow room wanted around the walker, tried from roomy to tight. */
+const TERRACE_CLEARANCES = [0.8, 0.6, 0.45, WALK_RADIUS];
 
 /**
  * The street entrance: on the wall with the most garage-door width (or, without garage doors,
@@ -125,8 +130,32 @@ function frontEntrance(plan: Plan): Opening | null {
 }
 
 /**
- * Start just inside the front entrance, facing into the building; without an entrance,
- * in the middle of the biggest room. Always on a free spot.
+ * The spot outside the front entrance with the most room around it: close to the door,
+ * clear of tables and chairs, so a first-person walk never starts wedged between furniture.
+ */
+function terraceSpot(plan: Plan, center: Vec2, dir: Vec2, outward: Vec2): Vec2 | null {
+  const obstacles = walkObstacles(plan);
+  for (const clearance of TERRACE_CLEARANCES) {
+    let best: { p: Vec2; cost: number } | null = null;
+    for (let depth = TERRACE_DEPTHS.from; depth <= TERRACE_DEPTHS.to + 1e-9; depth += TERRACE_DEPTHS.step) {
+      for (let side = 0; side <= TERRACE_SIDE.max + 1e-9; side += TERRACE_SIDE.step) {
+        for (const sign of side === 0 ? [1] : [1, -1]) {
+          const p = add(add(center, scale(outward, depth)), scale(dir, side * sign));
+          if (!isFree(obstacles, p, clearance)) continue;
+          const cost = (depth - TERRACE_DEPTHS.from) + side * 0.6;
+          if (!best || cost < best.cost) best = { p, cost };
+        }
+      }
+    }
+    if (best) return best.p;
+  }
+  return null;
+}
+
+/**
+ * Start on the terrace, just outside the front entrance, facing the building (the walker
+ * then walks in through the door); without an entrance, in the middle of the biggest room.
+ * Always on a free spot.
  */
 export function walkStart(plan: Plan): WalkStart {
   const nodes = Object.values(plan.nodes);
@@ -135,11 +164,14 @@ export function walkStart(plan: Plan): WalkStart {
     : { x: 0, y: 0 };
   const entrance = frontEntrance(plan);
   if (entrance) {
-    const { center, normal } = openingFrame(plan, entrance);
+    const { center, dir, normal } = openingFrame(plan, entrance);
     const inward = dot(normal, sub(middle, center)) >= 0 ? normal : scale(normal, -1);
+    const yaw = Math.atan2(inward.x, -inward.y);
+    const outside = terraceSpot(plan, center, dir, scale(inward, -1));
+    if (outside) return { x: outside.x, y: outside.y, yaw };
     const at = add(center, scale(inward, ENTRANCE_DEPTH));
     const free = resolveMove(walkObstacles(plan), at, at);
-    return { x: free.x, y: free.y, yaw: Math.atan2(inward.x, -inward.y) };
+    return { x: free.x, y: free.y, yaw };
   }
   const biggest = findRooms(plan).sort((a, b) => b.area - a.area)[0];
   const centre = biggest ? biggest.center : middle;

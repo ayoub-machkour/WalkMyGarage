@@ -8,7 +8,7 @@ test('photo textures are served and the app draws them without errors', async ({
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
-  for (const id of ['slate', 'terrazzo-rose', 'terrazzo-dark', 'bark']) {
+  for (const id of ['slate', 'terrazzo-rose', 'terrazzo-dark', 'bark', 'metal-gold', 'steel-brushed', 'stone-bricks', 'tiles-white', 'ash-floor', 'oak-veneer']) {
     for (const file of ['color', 'normal', 'roughness']) {
       const res = await page.request.get(`/textures/${id}/${file}.jpg`);
       expect(res.status(), `${id}/${file}`).toBe(200);

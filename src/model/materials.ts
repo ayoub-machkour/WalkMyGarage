@@ -11,6 +11,12 @@ export type MaterialId =
   | 'terrazzo-dark'
   | 'slate'
   | 'bark'
+  | 'metal-gold'
+  | 'steel-brushed'
+  | 'stone-bricks'
+  | 'tiles-white'
+  | 'ash-floor'
+  | 'oak-veneer'
   | 'zellige'
   | 'terracotta'
   | 'oak'
@@ -51,6 +57,12 @@ export const MATERIALS: readonly MaterialInfo[] = [
   { id: 'terrazzo-dark', label: 'Terrazzo, dark large chips', group: 'Stone & tiles', base: '#3a3a3c' },
   { id: 'slate', label: 'Black slate tiles', group: 'Stone & tiles', base: '#3b3d40' },
   { id: 'bark', label: 'Poplar bark', group: 'Wood', base: '#6f665a' },
+  { id: 'ash-floor', label: 'Ash wood planks (photo)', group: 'Wood', base: '#c9b08f' },
+  { id: 'oak-veneer', label: 'Oak veneer (photo)', group: 'Wood', base: '#b98c5a' },
+  { id: 'tiles-white', label: 'White ceramic tiles (photo)', group: 'Stone & tiles', base: '#e9e9e7' },
+  { id: 'stone-bricks', label: 'Split-face stone bricks (photo)', group: 'Stone & tiles', base: '#8d8579' },
+  { id: 'steel-brushed', label: 'Brushed steel (photo)', group: 'Metal', base: '#a9aaab' },
+  { id: 'metal-gold', label: 'Gold paint metal (photo)', group: 'Metal', base: '#b8923a' },
   { id: 'zellige', label: 'Zellige tiles', group: 'Stone & tiles', base: '#a32a33' },
   { id: 'terracotta', label: 'Terracotta', group: 'Stone & tiles', base: '#c2673f' },
   { id: 'oak', label: 'Oak', group: 'Wood', base: '#d6ab7c' },
