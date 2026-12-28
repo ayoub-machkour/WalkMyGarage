@@ -86,7 +86,8 @@ export function Walls3D({ plan, geometry, selectedWalls, onSelect }: Props) {
   const exterior = useMemo(() => new Set(geometry.walls.filter((w) => w.exterior).map((w) => w.id)), [geometry]);
   return (
     <group>
-      {geometry.walls.map((w) => (
+      {/* A wall made only to hold a door is not drawn: you see the door, not a wall around it. */}
+      {geometry.walls.filter((w) => !plan.walls[w.id]?.stub).map((w) => (
         <WallMesh key={w.id} plan={plan} wall={w} selected={selectedWalls.has(w.id)} onSelect={onSelect} />
       ))}
       {geometry.hubs.map((hub) => (
