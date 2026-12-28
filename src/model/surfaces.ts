@@ -29,10 +29,24 @@ export function setWallSurface(plan: Plan, id: Id, surface: Surface | null): Pla
   return wall ? { ...plan, walls: { ...plan.walls, [id]: withSurface(wall, surface) } } : plan;
 }
 
-/** Give every wall the same material: it becomes the plan default and per-wall choices are cleared. */
+/**
+ * Give every wall the same outside finish: it becomes the plan default and per-wall choices are cleared.
+ * Inside faces that followed the outside keep their look, so only the outside changes.
+ */
 export function setAllWallsSurface(plan: Plan, surface: Surface): Plan {
-  const walls = Object.fromEntries(Object.entries(plan.walls).map(([id, w]) => [id, withSurface(w, null)]));
+  const walls = Object.fromEntries(
+    Object.entries(plan.walls).map(([id, w]) => {
+      const pinned = w.inner ? w : ({ ...w, inner: wallSurface(plan, w) } as Wall);
+      return [id, withSurface(pinned, null)];
+    }),
+  );
   return { ...plan, walls, settings: { ...plan.settings, wallSurface: surface } };
+}
+
+/** Give the inside face of every wall the same finish. */
+export function setAllWallsInner(plan: Plan, surface: Surface): Plan {
+  const walls = Object.fromEntries(Object.entries(plan.walls).map(([id, w]) => [id, { ...w, inner: surface } as Wall]));
+  return { ...plan, walls };
 }
 
 export function setOpeningSurface(plan: Plan, id: Id, surface: Surface | null): Plan {

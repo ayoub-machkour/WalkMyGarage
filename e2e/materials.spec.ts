@@ -10,7 +10,7 @@ async function newRoom(page: Page, size: string) {
   await page.keyboard.press('Enter');
 }
 
-const material = (page: Page) => page.getByRole('combobox', { name: 'Material' });
+const material = (page: Page) => page.getByRole('combobox', { name: 'Material' }).first();
 
 test('walls and objects take any material, glass included', async ({ page }) => {
   test.setTimeout(240_000);
@@ -35,11 +35,12 @@ test('walls and objects take any material, glass included', async ({ page }) => 
   await expect(walls).toHaveCount(4);
   await walls.nth(0).click();
   await page.waitForTimeout(300);
-  await expect(page.getByRole('button', { name: 'Use this finish on all walls' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Use this finish on all outside walls' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Use this finish on all inside walls' })).toBeVisible();
   await material(page).selectOption({ label: 'Brick' });
   await walls.nth(1).click();
   await material(page).selectOption({ label: 'Clear glass' });
-  await page.getByLabel('Colour').fill('#9fd3e0');
+  await page.getByLabel('Colour').first().fill('#9fd3e0');
   await expect(material(page)).toHaveValue('glass');
 
   await page.getByRole('button', { name: 'Fit' }).click();

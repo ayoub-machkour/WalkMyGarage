@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { wallLength } from '../../model/queries';
 import { setWallLength } from '../../model/stretch';
 import type { Id } from '../../model/types';
-import { setAllWallsSurface, setWallInner, setWallSurface, wallSurface } from '../../model/surfaces';
+import { setAllWallsInner, setAllWallsSurface, setWallInner, setWallSurface, wallInner, wallSurface } from '../../model/surfaces';
 import { deleteWall, updateWall } from '../../model/walls';
 import { setWallsLocked } from '../../model/locks';
 import { usePlanStore } from '../../store/planStore';
@@ -62,8 +62,11 @@ export function WallPanel({ id }: { id: Id }) {
         onChange={(s) => apply((p) => setWallInner(p, id, s))}
       />
       <p className="muted hint">For a wall with a room on both sides, the inside is the face on the right of the wall as drawn (from start to end).</p>
+      <button className="btn" onClick={() => apply((p) => setAllWallsInner(p, wallInner(p, p.walls[id]!)))}>
+        Use this finish on all inside walls
+      </button>
       <button className="btn" onClick={() => apply((p) => setAllWallsSurface(p, wallSurface(p, p.walls[id]!)))}>
-        Use this finish on all walls
+        Use this finish on all outside walls
       </button>
     </Section>
   );

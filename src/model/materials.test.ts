@@ -6,7 +6,7 @@ import { addItem, createItem } from './items';
 import { isGlass, MATERIALS, parseSurface } from './materials';
 import { addOpening } from './openings';
 import { parsePlan, serializePlan } from './serialize';
-import { setAllWallsSurface, setItemSurface, setOpeningSurface, setWallSurface, wallSurface } from './surfaces';
+import { setAllWallsInner, setAllWallsSurface, setItemSurface, setOpeningSurface, setWallSurface, wallInner, wallSurface } from './surfaces';
 
 const room = () => planFromLoop(rect(4, 3));
 const firstWall = (plan: ReturnType<typeof room>) => Object.values(plan.walls)[0]!;
@@ -36,6 +36,16 @@ describe('surfaces', () => {
     const next = setAllWallsSurface(plan, glass);
     expect(next.settings.wallSurface).toEqual(glass);
     expect(Object.values(next.walls).every((w) => wallSurface(next, w).material === 'glass')).toBe(true);
+  });
+
+  it('applies the outside finish to all walls without changing their inside', () => {
+    const plan = room();
+    const marble = { material: 'marble', color: null } as const;
+    const glass = { material: 'glass', color: null } as const;
+    const next = setAllWallsSurface(plan, glass);
+    expect(Object.values(next.walls).every((w) => wallInner(next, w).material === plan.settings.wallSurface.material)).toBe(true);
+    const inner = setAllWallsInner(next, marble);
+    expect(Object.values(inner.walls).every((w) => wallInner(inner, w) === marble && wallSurface(inner, w).material === 'glass')).toBe(true);
   });
 
   it('keeps opening and object finishes through a save and load', () => {
