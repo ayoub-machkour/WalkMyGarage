@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { emptyPlan } from '../model/defaults';
-import { setWallSurface } from '../model/surfaces';
+import { setWallInner, setWallSurface } from '../model/surfaces';
 import { addWall } from '../model/walls';
 import { hubSurface } from './Walls3D';
 
@@ -19,5 +19,12 @@ describe('junction filler finish', () => {
   it('takes the finish most of the meeting walls share', () => {
     plan = setWallSurface(plan, walls[0]!.id, { material: 'oak', color: null });
     expect(hubSurface(plan, node.id).material).toBe('brick');
+  });
+
+  it('uses the inside finishes where an inside wall meets the others', () => {
+    for (const w of walls) plan = setWallInner(plan, w.id, { material: 'paint', color: '#888888' });
+    const exterior = new Set([walls[0]!.id, walls[1]!.id]);
+    expect(hubSurface(plan, node.id, exterior)).toEqual({ material: 'paint', color: '#888888' });
+    expect(hubSurface(plan, node.id, new Set(walls.map((w) => w.id))).material).toBe('brick');
   });
 });

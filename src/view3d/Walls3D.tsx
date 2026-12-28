@@ -43,9 +43,15 @@ function WallMesh({ plan, wall, selected, onSelect }: WallMeshProps) {
   );
 }
 
-/** The filler where three or more walls meet takes the finish most of those walls have, not the plan default. */
-export function hubSurface(plan: Plan, nodeId: Id): Surface {
-  const finishes = wallsAtNode(plan, nodeId).map((w) => wallSurface(plan, w));
+/**
+ * The filler where three or more walls meet takes the finish most of those walls have, not the plan default.
+ * Where an inside wall (a partition) meets the rest, the filler is seen from inside the room, so it takes the
+ * inside finishes instead of the outside of the building.
+ */
+export function hubSurface(plan: Plan, nodeId: Id, exterior: ReadonlySet<Id> = new Set(Object.keys(plan.walls))): Surface {
+  const walls = wallsAtNode(plan, nodeId);
+  const inside = walls.some((w) => !exterior.has(w.id));
+  const finishes = walls.map((w) => (inside ? wallInner(plan, w) : wallSurface(plan, w)));
   const counts = new Map<string, { surface: Surface; n: number }>();
   for (const s of finishes) {
     const key = `${s.material}|${s.color ?? ''}`;
@@ -54,14 +60,14 @@ export function hubSurface(plan: Plan, nodeId: Id): Surface {
   return [...counts.values()].sort((p, q) => q.n - p.n)[0]?.surface ?? plan.settings.wallSurface;
 }
 
-function Hub({ plan, hub }: { plan: Plan; hub: PlanGeometry['hubs'][number] }) {
+function Hub({ plan, hub, exterior }: { plan: Plan; hub: PlanGeometry['hubs'][number]; exterior: ReadonlySet<Id> }) {
   const triangles = useMemo(() => {
     const out: number[] = [];
     prismTriangles({ polygon: hub.polygon, z0: hub.base, z1: hub.height }, out);
     return out;
   }, [hub]);
   const mesh = useTriangles(triangles);
-  const surface = hubSurface(plan, hub.nodeId);
+  const surface = hubSurface(plan, hub.nodeId, exterior);
   return (
     <mesh geometry={mesh} castShadow={!isGlass(surface.material)} receiveShadow>
       <SurfaceMaterial surface={surface} />
@@ -77,13 +83,14 @@ interface Props {
 }
 
 export function Walls3D({ plan, geometry, selectedWalls, onSelect }: Props) {
+  const exterior = useMemo(() => new Set(geometry.walls.filter((w) => w.exterior).map((w) => w.id)), [geometry]);
   return (
     <group>
       {geometry.walls.map((w) => (
         <WallMesh key={w.id} plan={plan} wall={w} selected={selectedWalls.has(w.id)} onSelect={onSelect} />
       ))}
       {geometry.hubs.map((hub) => (
-        <Hub key={hub.nodeId} plan={plan} hub={hub} />
+        <Hub key={hub.nodeId} plan={plan} hub={hub} exterior={exterior} />
       ))}
     </group>
   );
