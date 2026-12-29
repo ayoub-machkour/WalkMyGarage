@@ -669,6 +669,7 @@ export function itemModel(item: Item, hl: boolean): ReactNode {
           })}
         </>
       );
+    case 'olive-tree':
     case 'tree':
       return (
         <>

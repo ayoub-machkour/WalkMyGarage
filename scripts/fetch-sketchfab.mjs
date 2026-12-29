@@ -42,6 +42,7 @@ const MODELS = {
   'neon-sign': { uid: 'a25b1a4b6cc04c51b276e2f919e0dcca', lean: true },
   blender: { uid: '017fdf401abd42758064c32ab2fea708', lean: true },
   'security-camera': { uid: '03aa77b6c6864f3e93fc3deecbd79309', lean: true },
+  'olive-tree': { uid: '6328df8a0f214143a880a72b86db2ab4', lean: true },
   'palm-planter': { uid: '03de314c913c433ab4edf16c8345b528', lean: true },
 };
 

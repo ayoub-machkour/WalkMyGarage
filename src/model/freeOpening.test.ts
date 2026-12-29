@@ -5,8 +5,19 @@ import { addWall } from './walls';
 import { deleteOpening } from './openings';
 import { wallEnds } from './queries';
 import { parsePlan, serializePlan } from './serialize';
+import { resolveMove, walkObstacles } from '../geometry/walk';
+import { updateOpening } from './openings';
 
 describe('openings without a wall', () => {
+  it('a low door in a hidden wall can be walked through, but not when the wall is shown', () => {
+    const { plan, openingId, wallId } = addOpeningWithWall(emptyPlan(), 'door', { x: 4, y: 3 });
+    const low = updateOpening(plan, openingId!, { height: 1 });
+    const cross = (p: typeof low) => resolveMove(walkObstacles(p), { x: 4, y: 2 }, { x: 4, y: 4 });
+    expect(cross(low).y).toBeCloseTo(4, 2);
+    const shown = { ...low, walls: { ...low.walls, [wallId!]: { ...low.walls[wallId!]!, stubShown: true } } };
+    expect(cross(shown).y).toBeLessThan(3);
+  });
+
   it.each(['door', 'window', 'shutter'] as const)('a %s brings a centred wall of its own', (kind) => {
     const { plan, openingId, wallId } = addOpeningWithWall(emptyPlan(), kind, { x: 4, y: 3 });
     expect(openingId).not.toBeNull();

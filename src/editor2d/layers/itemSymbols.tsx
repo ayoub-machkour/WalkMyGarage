@@ -401,6 +401,7 @@ export function itemSymbol(type: string, w: number, d: number, scale: number, st
         </g>
       );
     case 'plant':
+    case 'olive-tree':
     case 'topiary':
     case 'palm-planter':
     case 'tree': {

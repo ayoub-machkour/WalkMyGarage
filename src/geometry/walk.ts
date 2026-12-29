@@ -38,6 +38,8 @@ function obstacle(polygon: readonly Vec2[]): Obstacle {
 export function walkObstacles(plan: Plan): Obstacle[] {
   const found: Obstacle[] = [];
   for (const wall of Object.values(plan.walls)) {
+    // A wall made only to hold a door is not drawn, so there is nothing to bump into.
+    if (wall.stub && !wall.stubShown) continue;
     for (const piece of wallPieces(plan, wall)) {
       if (piece.z1 > STEP_HEIGHT && piece.z0 < HEAD_HEIGHT) found.push(obstacle(piece.polygon));
     }

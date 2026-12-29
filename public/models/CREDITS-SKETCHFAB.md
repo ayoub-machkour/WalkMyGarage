@@ -29,4 +29,5 @@ They were optimised (smaller textures, simplified meshes) for this app.
 | neon-sign.glb | [Neon Sign - Coffee](https://sketchfab.com/3d-models/a25b1a4b6cc04c51b276e2f919e0dcca) | JustFaith | CC Attribution |
 | blender.glb | [The wall machine](https://sketchfab.com/3d-models/017fdf401abd42758064c32ab2fea708) | 张鑫 | CC Attribution |
 | security-camera.glb | [Security Camera](https://sketchfab.com/3d-models/03aa77b6c6864f3e93fc3deecbd79309) | Vladyslav Holhanov | CC Attribution |
+| olive-tree.glb | [Old olive tree](https://sketchfab.com/3d-models/6328df8a0f214143a880a72b86db2ab4) | massive-graphisme | CC Attribution |
 | palm-planter.glb | [Plam tree Planter](https://sketchfab.com/3d-models/03de314c913c433ab4edf16c8345b528) | Warrior3D | CC Attribution |
